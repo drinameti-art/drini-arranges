@@ -38,3 +38,31 @@ describe("analyseMelody", () => {
     expect(r.key).toBe("D minor");
   });
 });
+
+describe("repeated notes", () => {
+  // two notes on the same pitch, sung "da-da": the loudness dips between them
+  const SR = 44100;
+  const take = (notes: [number, number][], legato = false) => {
+    const out: number[] = [];
+    let ph = 0;
+    for (const [hz, dur] of notes) {
+      const n = Math.floor(dur * SR);
+      for (let i = 0; i < n; i++) {
+        const t = i / SR, left = (n - i) / SR;
+        ph += (2 * Math.PI * hz) / SR;
+        const env = Math.min(1, t / 0.03) * Math.min(1, left / (legato ? 0.01 : 0.06));
+        out.push(env * (0.5 * Math.sin(ph) + 0.2 * Math.sin(2 * ph)));
+      }
+    }
+    return new Float32Array(out);
+  };
+  it("keeps 'C C G G' as four notes, not two long ones", () => {
+    const m = analyseMelody(take([[261.6, 0.6], [261.6, 0.6], [392, 0.6], [392, 0.6]]), SR);
+    expect(m.notes.length).toBe(4);
+    expect(m.notes.map((n) => n.midi)).toEqual([60, 60, 67, 67]);
+  });
+  it("does not split one long note", () => {
+    const m = analyseMelody(take([[220, 0.5], [261.6, 1.8], [220, 0.5]]), SR);
+    expect(m.notes.map((n) => n.midi)).toEqual([57, 60, 57]);
+  });
+});

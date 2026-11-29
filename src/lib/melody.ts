@@ -78,6 +78,21 @@ export function extractNotes(samples: Float32Array, sampleRate: number): Note[] 
     const w = track.slice(Math.max(0, i - 2), i + 3).filter((x): x is number => x !== null).sort((x, y) => x - y);
     return w[Math.floor(w.length / 2)] ?? v;
   });
+  // short-window loudness for each hop, to hear re-attacks: a repeated note ("da-da", "hm-hm") on the same
+  // pitch shows up as a dip in loudness between the two notes, not as a change of pitch
+  const env: number[] = [];
+  for (let f = 0, i = 0; i + win <= samples.length; f++, i += hop) {
+    const c = i + win / 2 - hop / 2;
+    let e = 0;
+    for (let j = Math.max(0, c); j < Math.min(samples.length, c + hop); j++) e += samples[j]! * samples[j]!;
+    env.push(Math.sqrt(e / hop));
+  }
+  const dipAt = (f: number) => {
+    const e = env[f]!;
+    const before = Math.max(...env.slice(Math.max(0, f - 8), f));
+    const after = Math.max(...env.slice(f + 1, f + 9));
+    return e <= (env[f - 1] ?? Infinity) && e <= (env[f + 1] ?? Infinity) && e < 0.55 * before && e < 0.55 * after;
+  };
   // group consecutive frames on the same semitone
   const notes: Note[] = [];
   let cur: { midi: number; startF: number; endF: number; sum: number; count: number } | null = null;
@@ -90,15 +105,18 @@ export function extractNotes(samples: Float32Array, sampleRate: number): Note[] 
   smooth.forEach((v, f) => {
     if (v === null) { flush(); return; }
     const m = Math.round(v);
-    if (cur && Math.abs(m - cur.sum / cur.count) < 0.75) { cur.endF = f; cur.sum += v; cur.count++; }
+    if (cur && Math.abs(m - cur.sum / cur.count) < 0.75 && !dipAt(f)) { cur.endF = f; cur.sum += v; cur.count++; }
     else { flush(); cur = { midi: m, startF: f, endF: f, sum: v, count: 1 }; }
   });
   flush();
-  // merge a note into the previous one when it repeats the same pitch with almost no gap (vibrato dips)
+  // merge a note into the previous one when it repeats the same pitch with no gap and no re-attack
+  // (a pitch wobble split it); repeated notes sung on purpose are separated by a loudness dip above
   const merged: Note[] = [];
   for (const n of notes) {
     const prev = merged[merged.length - 1];
-    if (prev && prev.midi === n.midi && n.start - (prev.start + prev.dur) < 0.04) prev.dur = n.start + n.dur - prev.start;
+    const startF = Math.round(n.start / frameDur);
+    const reattack = startF > 0 && startF < env.length - 1 && [startF - 1, startF, startF + 1].some((k) => k > 0 && k < env.length - 1 && dipAt(k));
+    if (prev && prev.midi === n.midi && n.start - (prev.start + prev.dur) < 0.04 && !reattack) prev.dur = n.start + n.dur - prev.start;
     else merged.push({ ...n });
   }
   return merged;
