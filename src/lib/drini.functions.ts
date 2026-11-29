@@ -72,7 +72,7 @@ export const arrange = createServerFn({ method: "POST" })
             : "") +
           langNote(data.lang),
       },
-    ]));
+    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description }));
   });
 
 /** Arrange from a photo or PDF of sheet music: Drini reads the page, then arranges it. */
@@ -97,7 +97,7 @@ export const arrangeFromFile = createServerFn({ method: "POST" })
           { type: "file", data: data.data, mediaType: data.mediaType, filename: data.fileName },
         ],
       },
-    ]));
+    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description }));
   });
 
 export const revise = createServerFn({ method: "POST" })
@@ -109,7 +109,7 @@ export const revise = createServerFn({ method: "POST" })
       ...data.history.map((h) => ({ role: h.role, content: h.content })),
       {
         role: "user",
-        content: `Here is the current score in ABC:\n${data.abc}\n\nRevise it: ${data.message}\n\nReturn the full revised score. In "summary", explain exactly what changed.${langNote(data.lang)}`,
+        content: `Here is the current score in ABC:\n${data.abc}\n\nRevise it: ${data.message}\n\nChange only what the request asks for and keep everything else note for note. If the change concerns only some parts, return in "abc" just those parts' music lines ([V:id] lines with the same ids and the same line breaks as now, no header); the app puts them back into the score. If the change touches the header, the form or most parts, return the full revised score. In "summary", explain exactly what changed.${langNote(data.lang)}`,
       },
-    ]);
+    ], { abc: data.abc, text: data.message });
   });

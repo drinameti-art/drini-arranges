@@ -2,12 +2,13 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, Output, streamText, type ModelMessage } from "ai";
 import { z } from "zod";
 import { DRINI_STYLE } from "./drini-style";
+import { styleFor, wantsDrums, type PromptContext } from "./drini-prompt";
 import { withDrumMap } from "./abc-parts";
 
-export const DRINI_SYSTEM_PROMPT = `You are Drini, an expert music arranger and music teacher. You write arrangements as valid ABC notation 2.1 that abcjs can render and play.
+const BASE_RULES = `You are Drini, an expert music arranger and music teacher. You write arrangements as valid ABC notation 2.1 that abcjs can render and play.
 
 Output rules:
-- Always include X:1, T:, M:, L:1/4 (or 1/8), Q:, K:.
+- Always include X:1, T:, M:, L:1/4 (or 1/8), Q:, K: (the only exception: a revision that returns just the changed parts, as the revision request explains).
 - You may use ABC decorations for dynamics and articulation (!mf!, !>!, !fermata!, staccato dots, slurs) and "^text" annotations; they must not change any bar's length.
 - Use \`%%score\` with one V: line per part. Each V: line has \`clef=\` and \`name=\`; for piano 4 hands use Primo (treble) and Secondo (bass).
 - Every voice has the same number of bars, and every bar adds up exactly to the meter.
@@ -41,9 +42,19 @@ Musical rules:
 - Level Intermediate: add eighth notes, simple syncopation, moderate leaps.
 - Level Advanced: free.
 - Respect the requested key, ensemble and style. For the Style field (Lyrical, Classical, Pop, Jazz, Folk), follow the matching style guide in section 12 of the house style; if the description asks for another style (for example tango or film music), follow the description.
-- In \`notes\`, flag anything a teacher should know, for example a wide leap or a hand position change.
+- In \`notes\`, flag anything a teacher should know, for example a wide leap or a hand position change.`;
 
-${DRINI_STYLE}`;
+const DRUM_RULE = /^- Drums: add a drum part only[^\n]*\n/m;
+
+/** The full prompt (every rule), kept for reference and tests. */
+export const DRINI_SYSTEM_PROMPT = `${BASE_RULES}\n\n${DRINI_STYLE}`;
+
+/** A focused prompt: the base rules plus only the house-style sections this request needs. */
+export function systemPrompt(ctx?: PromptContext): string {
+  if (!ctx) return DRINI_SYSTEM_PROMPT;
+  const base = wantsDrums(ctx) ? BASE_RULES : BASE_RULES.replace(DRUM_RULE, "");
+  return `${base}\n\n${styleFor(ctx)}`;
+}
 
 const MODEL = "openai/gpt-6-astra";
 
@@ -52,14 +63,14 @@ export const arrangementSchema = z.object({
   key: z.string(),
   meter: z.string(),
   bars: z.number(),
-  abc: z.string().describe("Full ABC 2.1 score"),
+  abc: z.string().describe("Full ABC 2.1 score, or for a revision of only some parts, just those parts' [V:id] lines"),
   summary: z.string().describe("1–2 sentences in Drini's voice for the chat"),
   notes: z.array(z.object({ bar: z.number(), text: z.string() })),
 });
 export type Arrangement = z.infer<typeof arrangementSchema>;
 export type DriniResult = { ok: true; arrangement: Arrangement } | { ok: false; error: string };
 
-export async function runDrini(messages: ModelMessage[]): Promise<DriniResult> {
+export async function runDrini(messages: ModelMessage[], ctx?: PromptContext): Promise<DriniResult> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return { ok: false, error: "I'm not set up to write music yet — the AI key is missing." };
   const provider = createOpenAI({
@@ -70,7 +81,7 @@ export async function runDrini(messages: ModelMessage[]): Promise<DriniResult> {
   try {
     const result = streamText({
       model: provider.responses(MODEL),
-      system: DRINI_SYSTEM_PROMPT,
+      system: systemPrompt(ctx),
       messages,
       output: Output.object({ schema: arrangementSchema }),
       maxRetries: 0,

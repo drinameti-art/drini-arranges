@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { arrange as arrangeFn, arrangeFromFile as arrangeFileFn, revise as reviseFn } from "@/lib/drini.functions";
 import { checkAbc, type Check } from "@/lib/abc-check";
+import { autoFix } from "@/lib/abc-autofix";
+import { resolveRevision } from "@/lib/abc-merge";
 import { keyName as abcKeyName, transposeAbc } from "@/lib/abc-tools";
 import { getLang, tr } from "@/lib/i18n";
 import { beamAbc } from "@/lib/abc-beam";
@@ -112,20 +114,31 @@ export function useDrini() {
     remember(next, result.checks, label, fresh);
   };
 
-  /** Validate an AI result, ask Drini to fix it once if a hard check fails, then show it. */
-  const apply = useCallback(async (res: DriniResult, meta: Meta, isNew: boolean, label = "") => {
+  /**
+   * Validate an AI result: merge a part-only revision into the score, fix simple mistakes in code,
+   * and only if serious problems remain ask Drini to fix them once. Then show it.
+   */
+  const apply = useCallback(async (res: DriniResult, meta: Meta, isNew: boolean, label = "", base = "") => {
     if (!res.ok) { say(res.error + (/credit/i.test(res.error) ? tr("msg.credits") : "")); return; }
-    let a = { ...res.arrangement, abc: beamAbc(res.arrangement.abc) };
+    const tidy = async (abc: string, from: string) => {
+      const merged = resolveRevision(from, abc).abc;
+      const fixed = await autoFix(beamAbc(merged)).catch(() => ({ abc: beamAbc(merged), fixes: [] as string[] }));
+      return fixed.abc;
+    };
+    let a = { ...res.arrangement, abc: await tidy(res.arrangement.abc, base) };
     let result = await checkAbc(a.abc);
-    if (result.problems.length) {
+    // voice-leading notes alone are not worth a second AI call
+    const serious = (r: typeof result) => r.problems.filter((p) => !/^Voice-leading/i.test(p));
+    if (serious(result).length) {
       try {
         const fix = await reviseFn({
           data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], lang: getLang() },
         });
         if (fix.ok) {
-          const fixed = await checkAbc(beamAbc(fix.arrangement.abc));
-          if (fixed.problems.length <= result.problems.length) {
-            a = { ...fix.arrangement, abc: beamAbc(fix.arrangement.abc), summary: a.summary };
+          const fixedAbc = await tidy(fix.arrangement.abc, a.abc);
+          const fixed = await checkAbc(fixedAbc);
+          if (serious(fixed).length <= serious(result).length) {
+            a = { ...fix.arrangement, abc: fixedAbc, summary: a.summary };
             result = fixed;
           }
         }
@@ -231,7 +244,7 @@ export function useDrini() {
       setRevising(true);
       try {
         const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, lang: getLang() } });
-        await apply(res, current.current ?? { id: newId(), ensemble: "Piano 4 hands", level: "Easy" }, false, v.slice(0, 60));
+        await apply(res, current.current ?? { id: newId(), ensemble: "Piano 4 hands", level: "Easy" }, false, v.slice(0, 60), score.abc);
       } catch {
         say(tr("msg.fail"));
       } finally {
