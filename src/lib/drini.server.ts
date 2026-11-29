@@ -2,6 +2,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, Output, streamText, type ModelMessage } from "ai";
 import { z } from "zod";
 import { DRINI_STYLE } from "./drini-style";
+import { DRINI_CRAFT } from "./drini-craft";
 
 export const DRINI_SYSTEM_PROMPT = `You are Drini, an expert music arranger and music teacher. You write arrangements as valid ABC notation 2.1 that abcjs can render and play.
 
@@ -37,7 +38,9 @@ Musical rules:
 - Respect the requested key, ensemble and style.
 - In \`notes\`, flag anything a teacher should know, for example a wide leap or a hand position change.
 
-${DRINI_STYLE}`;
+${DRINI_STYLE}
+
+${DRINI_CRAFT}`;
 
 const MODEL = "openai/gpt-6-astra";
 
