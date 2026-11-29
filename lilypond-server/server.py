@@ -1,6 +1,7 @@
 """LilyPond engraving service for DriniArranges.
 
-POST /render   body: {"scores": ["<MusicXML>", ...], "title": "...", "staffSize": 19}
+POST /render   body: {"ly": "<LilyPond source>"}  (what the website sends: DriniArranges writes LilyPond itself)
+               or   {"scores": ["<MusicXML>", ...], "staffSize": 19}  (MusicXML through musicxml2ly)
                header: X-Render-Key: <RENDER_KEY>
                → application/pdf (several scores become one PDF, each starting on a new page)
 GET  /         → "ok" (health check)
@@ -73,6 +74,21 @@ def run(cmd, cwd, timeout):
     return subprocess.run(cmd, cwd=cwd, timeout=timeout, capture_output=True, text=True)
 
 
+def render_ly(source):
+    work = tempfile.mkdtemp(prefix="ly-")
+    try:
+        with open(os.path.join(work, "score.ly"), "w", encoding="utf-8") as f:
+            f.write(source)
+        r = run(["lilypond", "-dno-point-and-click", "-o", "score", "score.ly"], work, 150)
+        out = os.path.join(work, "score.pdf")
+        if not os.path.exists(out):
+            raise RuntimeError("lilypond failed: " + r.stderr[-2000:])
+        with open(out, "rb") as f:
+            return f.read()
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def render(scores, staff_size):
     work = tempfile.mkdtemp(prefix="ly-")
     try:
@@ -129,6 +145,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(413, b"too large")
         try:
             data = json.loads(self.rfile.read(size).decode("utf-8"))
+            ly = data.get("ly")
+            if isinstance(ly, str) and ly.strip():
+                # LilyPond can run Scheme; refuse file, shell and system access from the source
+                if re.search(r"\\include|ly:system|system\*?|open-(input|output)|primitive-load|load-from-path|getenv|delete-file|rename-file|chdir|ly:gulp-file|ly:parse-file|eval-string", ly):
+                    return self._send(400, b"not allowed")
+                if not JOBS.acquire(timeout=90):
+                    return self._send(503, b"busy")
+                try:
+                    pdf = render_ly(ly)
+                except subprocess.TimeoutExpired:
+                    return self._send(504, b"timeout")
+                except Exception as e:  # noqa: BLE001
+                    return self._send(500, str(e).encode("utf-8", "replace")[:3000])
+                finally:
+                    JOBS.release()
+                return self._send(200, pdf, "application/pdf")
             scores = data.get("scores") or []
             if not isinstance(scores, list) or not scores or len(scores) > MAX_SCORES or not all(isinstance(s, str) and s.lstrip().startswith("<?xml") for s in scores):
                 return self._send(400, b"bad request")

@@ -22,16 +22,21 @@ jobs:
             code=$(curl -s -o out/$f.pdf -w '%{http_code}' -H 'X-Render-Key: test' -H 'Content-Type: application/json' --data-binary @out/$f.json http://localhost:7860/render)
             echo "$f: HTTP $code"; if [ "$code" != "200" ]; then cat out/$f.pdf; docker logs ly; exit 1; fi
           done
+          for f in carol band parts; do
+            python3 -c "import json;print(json.dumps({'ly':open('lilypond-server/test/$f.ly').read()}))" > out/ly-$f.json
+            code=$(curl -s -o out/ly-$f.pdf -w '%{http_code}' -H 'X-Render-Key: test' --data-binary @out/ly-$f.json http://localhost:7860/render)
+            echo "ly-$f: HTTP $code"; if [ "$code" != "200" ]; then cat out/ly-$f.pdf; exit 1; fi
+          done
           python3 -c "import json;print(json.dumps({'scores':[open('lilypond-server/test/carol.musicxml').read(),open('lilypond-server/test/band.musicxml').read()]}))" > out/both.json
           curl -sf -o out/both.pdf -H 'X-Render-Key: test' --data-binary @out/both.json http://localhost:7860/render
           code=$(curl -s -o /dev/null -w '%{http_code}' --data-binary @out/carol.json http://localhost:7860/render); test "$code" = "401"
           ls -la out
       - name: Preview (page images in the log)
         run: |
-          for f in carol band both; do
+          for f in ly-carol ly-band ly-parts; do
             docker cp out/$f.pdf ly:/tmp/$f.pdf
-            docker exec ly gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r60 -dFirstPage=1 -dLastPage=2 -sOutputFile=/tmp/$f-%d.png /tmp/$f.pdf
-            for p in 1 2; do docker exec ly sh -c "test -f /tmp/$f-$p.png && base64 -w0 /tmp/$f-$p.png" > out/$f-$p.b64 || true; if [ -s out/$f-$p.b64 ]; then echo "BEGIN-PNG $f-$p"; cat out/$f-$p.b64; echo; echo "END-PNG"; fi; done
+            docker exec ly gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r60 -dFirstPage=1 -dLastPage=3 -sOutputFile=/tmp/$f-%d.png /tmp/$f.pdf
+            for p in 1 2 3; do docker exec ly sh -c "test -f /tmp/$f-$p.png && base64 -w0 /tmp/$f-$p.png" > out/$f-$p.b64 || true; if [ -s out/$f-$p.b64 ]; then echo "BEGIN-PNG $f-$p"; cat out/$f-$p.b64; echo; echo "END-PNG"; fi; done
           done
       - uses: actions/upload-artifact@v4
         if: always()
