@@ -1,5 +1,5 @@
 \version "2.24.0"
-#(set-global-staff-size 18)
+#(set-global-staff-size 19)
 \header { tagline = ##f copyright = "© DriniArranges" }
 \paper {
   #(set-paper-size "a4")
@@ -16,11 +16,11 @@
 }
 \layout {
   \context { \Score
-    \override BarNumber.break-visibility = ##(#f #t #t)
     \override MetronomeMark.font-size = #0
     \override VoltaBracket.font-size = #-1
   }
-  \context { \Staff \consists "Merge_rests_engraver" }
+  \context { \Staff \consists "Merge_rests_engraver" \override TimeSignature.style = #'numbered }
+  \context { \DrumStaff \override TimeSignature.style = #'numbered }
   \context { \Lyrics \override LyricText.font-size = #0 }
 }
 \bookpart {
@@ -33,7 +33,7 @@
     bes'4\mf^\markup \italic "dolce"( a'8. bes'16) g'4\< |
     \set Score.repeatCommands = #'(start-repeat) \grace { a'8 } bes'2 c''4\!\trill |
     \set Score.repeatCommands = #'((volta "1.")) d''2.\fermata |
-    \set Score.repeatCommands = #'(end-repeat (volta #f) (volta "2.")) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
+    \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
     bes'4 a'4 g'4 |
     f'2. |
     g'2. \bar "|." |

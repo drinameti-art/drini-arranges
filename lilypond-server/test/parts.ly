@@ -16,23 +16,23 @@
 }
 \layout {
   \context { \Score
-    \override BarNumber.break-visibility = ##(#f #t #t)
     \override MetronomeMark.font-size = #0
     \override VoltaBracket.font-size = #-1
   }
-  \context { \Staff \consists "Merge_rests_engraver" }
+  \context { \Staff \consists "Merge_rests_engraver" \override TimeSignature.style = #'numbered }
+  \context { \DrumStaff \override TimeSignature.style = #'numbered }
   \context { \Lyrics \override LyricText.font-size = #0 }
 }
 \bookpart {
   \header { title = "Carol" subtitle = "Violin 1" composer = "Trad." arranger = "arr. DriniArranges" }
   \score {
   <<
-  \new Staff = "v0-staff" \with { instrumentName = "" shortInstrumentName = "" } \new Voice = "v0" {
+  \new Staff = "v0-staff" \with { instrumentName = "Violin 1" shortInstrumentName = "Vln. 1" } \new Voice = "v0" {
     \clef treble \key g \minor \time 3/4 \tempo 4 = 96 \compressEmptyMeasures
     bes'4\mf^\markup \italic "dolce"( a'8. bes'16) g'4\< |
     \set Score.repeatCommands = #'(start-repeat) \grace { a'8 } bes'2 c''4\!\trill |
     \set Score.repeatCommands = #'((volta "1.")) d''2.\fermata |
-    \set Score.repeatCommands = #'(end-repeat (volta #f) (volta "2.")) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
+    \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
     bes'4 a'4 g'4 |
     f'2. |
     g'2. \bar "|." |
@@ -46,16 +46,16 @@
   \header { title = "Carol" subtitle = "Clarinet" composer = "Trad." arranger = "arr. DriniArranges" }
   \score {
   <<
-  \new Staff = "v0-staff" \with { instrumentName = "" shortInstrumentName = "" } \new Voice = "v0" {
+  \new Staff = "v0-staff" \with { instrumentName = "Clarinet" shortInstrumentName = "Cl." } \new Voice = "v0" { \transposition bes \transpose bes c' {
     \clef treble \key g \minor \time 3/4 \tempo 4 = 96 \compressEmptyMeasures
     r2. |
     \set Score.repeatCommands = #'(start-repeat) c''4\p-. d''4-> es''4-- |
     \set Score.repeatCommands = #'((volta "1.")) d''2. |
-    \set Score.repeatCommands = #'(end-repeat (volta #f)) d''2. |
+    \set Score.repeatCommands = #'((volta #f) end-repeat) d''2. |
     d''4 c''4 bes'4 |
     a'2. |
     bes'2. \bar "|." |
-  }
+  } }
   >>
   \layout { }
   }
@@ -70,7 +70,7 @@
     <g' bes' d''>2.\mp^\markup \sans \concat { "Gm" } |
     \set Score.repeatCommands = #'(start-repeat) <fis'! a' c''>2.^\markup \sans \concat { "D7/F" \raise #0.6 \fontsize #-3 \sharp } |
     \set Score.repeatCommands = #'((volta "1.")) <g' bes' d''>2.^\markup \sans \concat { "Gm" } |
-    \set Score.repeatCommands = #'(end-repeat (volta #f) (volta "2.")) <d' f' a'>2.^\markup \sans \concat { "B" \raise #0.5 \fontsize #-2 \flat "maj7" } |
+    \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) <d' f' a'>2.^\markup \sans \concat { "B" \raise #0.5 \fontsize #-2 \flat "maj7" } |
     <g' bes' d''>2. |
     <f' a' c''>2. |
     <g' bes' d''>2. \bar "|." |

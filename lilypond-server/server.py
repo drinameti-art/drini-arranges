@@ -44,14 +44,12 @@ PAPER = r"""
   evenHeaderMarkup = \markup \fill-line { \if \should-print-page-number \fromproperty #'page:page-number-string \unless \on-first-page \italic \fromproperty #'header:title }
   oddFooterMarkup = \markup \fill-line { \abs-fontsize #8 \fromproperty #'header:copyright }
   evenFooterMarkup = \markup \fill-line { \abs-fontsize #8 \fromproperty #'header:copyright }
-  #(define fonts (set-global-fonts #:roman "TeX Gyre Schola" #:sans "TeX Gyre Heros" #:factor (/ staff-height pt 20)))
 }
 """
 
 LAYOUT = r"""
 \layout {
   \context { \Score
-    \override BarNumber.break-visibility = ##(#f #t #t)
     \override MetronomeMark.font-size = #0
   }
   \context { \Staff \override InstrumentName.self-alignment-X = #RIGHT }

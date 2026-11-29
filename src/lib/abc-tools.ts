@@ -128,16 +128,49 @@ async function engraveForPdf(abc: string): Promise<import("./score-pdf").SvgNode
   } finally { box.remove(); }
 }
 
-/** Downloads the full score as a PDF file: vector engraving on A4, page numbers, running header, copyright. */
-export async function downloadPdf(title: string, abc: string, fileBase: string) {
+/**
+ * Engraves scores with LilyPond (the site writes the LilyPond source; the server compiles it). Returns the PDF, or null when the
+ * LilyPond service is not set up, the user is signed out, or it fails, so callers fall back to the built-in PDF.
+ */
+async function lilypondPdf(abcs: string[], title: string, parts = false, instruments: string[] = []): Promise<Uint8Array | null> {
+  try {
+    const lib = await abcjs();
+    const { abcToLilypond } = await import("./lilypond");
+    const { engraveWithLilypond } = await import("./lilypond.functions");
+    const ly = abcToLilypond(lib, abcs.map((abc, i) => ({ abc, title, ...(instruments[i] ? { instrument: instruments[i] } : {}) })), { copyright: COPYRIGHT, parts });
+    const res = await engraveWithLilypond({ data: { ly, title } });
+    if (!res.ok) return null;
+    const bin = atob(res.pdf);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Which engraver made the last PDF ("lilypond" or the built-in "drini" engine), for the toast. */
+export type PdfEngine = "lilypond" | "drini";
+
+/** Downloads the full score as a PDF file: LilyPond engraving when available, otherwise the built-in vector engine. */
+export async function downloadPdf(title: string, abc: string, fileBase: string): Promise<PdfEngine> {
+  const ly = await lilypondPdf([abc], title);
+  if (ly) { download(new Blob([ly as BlobPart], { type: "application/pdf" }), `${fileBase}.pdf`); return "lilypond"; }
   const { svgScoresToPdf } = await import("./score-pdf");
   const root = await engraveForPdf(oneLabelPerInstrument(abc));
   const pdf = await svgScoresToPdf([root], { title, footer: COPYRIGHT });
   download(new Blob([pdf as BlobPart], { type: "application/pdf" }), `${fileBase}.pdf`);
+  return "drini";
 }
 
 /** Downloads the parts as one PDF (each player starts a new page), or a single player's part. Transposing instruments at written pitch. */
-export async function downloadPartsPdf(title: string, abc: string, fileBase: string, only?: string[]) {
+export async function downloadPartsPdf(title: string, abc: string, fileBase: string, only?: string[]): Promise<PdfEngine> {
+  const chosen = scoreParts(abc).filter((p) => !only || only.includes(p.name));
+  if (!chosen.length) throw new Error("no parts");
+  const partLabel = only && chosen.length === 1 ? chosen[0]!.label : "parts";
+  // LilyPond shows transposing instruments at written pitch itself (\transpose), from the concert-pitch part
+  const ly = await lilypondPdf(chosen.map((p) => partAbc(abc, p.ids, p.label)), `${title} — ${partLabel}`, true, chosen.map((p) => p.name));
+  if (ly) { download(new Blob([ly as BlobPart], { type: "application/pdf" }), `${fileBase}-${fileSlug(partLabel)}.pdf`); return "lilypond"; }
   const lib = await abcjs();
   const { svgScoresToPdf } = await import("./score-pdf");
   const roots: import("./score-pdf").SvgNode[] = [];
@@ -158,6 +191,7 @@ export async function downloadPartsPdf(title: string, abc: string, fileBase: str
   if (!roots.length) throw new Error("no parts");
   const pdf = await svgScoresToPdf(roots, { title: `${title} — ${label}`, footer: COPYRIGHT });
   download(new Blob([pdf as BlobPart], { type: "application/pdf" }), `${fileBase}-${fileSlug(label)}.pdf`);
+  return "drini";
 }
 
 /** The players of a score (piano hands together), for the parts menu. */

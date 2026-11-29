@@ -104,9 +104,10 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
   const pdf = async (only?: string[]) => {
     toast(t("dl.pdfWorking"));
     try {
-      if (only === undefined) await downloadPdf(score.title, score.abc, fileSlug(score.title));
-      else await downloadPartsPdf(score.title, score.abc, fileSlug(score.title), only.length ? only : undefined);
-      toast(t("dl.pdfDone"));
+      const engine = only === undefined
+        ? await downloadPdf(score.title, score.abc, fileSlug(score.title))
+        : await downloadPartsPdf(score.title, score.abc, fileSlug(score.title), only.length ? only : undefined);
+      toast(t(engine === "lilypond" ? "dl.pdfDoneLy" : "dl.pdfDone"));
     } catch {
       toast(t("dl.failed"));
     }

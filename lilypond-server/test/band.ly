@@ -1,5 +1,5 @@
 \version "2.24.0"
-#(set-global-staff-size 18)
+#(set-global-staff-size 19)
 \header { tagline = ##f copyright = "© DriniArranges" }
 \paper {
   #(set-paper-size "a4")
@@ -16,11 +16,11 @@
 }
 \layout {
   \context { \Score
-    \override BarNumber.break-visibility = ##(#f #t #t)
     \override MetronomeMark.font-size = #0
     \override VoltaBracket.font-size = #-1
   }
-  \context { \Staff \consists "Merge_rests_engraver" }
+  \context { \Staff \consists "Merge_rests_engraver" \override TimeSignature.style = #'numbered }
+  \context { \DrumStaff \override TimeSignature.style = #'numbered }
   \context { \Lyrics \override LyricText.font-size = #0 }
 }
 \bookpart {

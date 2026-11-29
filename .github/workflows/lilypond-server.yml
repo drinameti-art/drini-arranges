@@ -14,6 +14,7 @@ jobs:
         run: |
           docker run -d --name ly -p 7860:7860 -e RENDER_KEY=test drini-lilypond
           for i in $(seq 1 30); do curl -fs http://localhost:7860/ && break; sleep 1; done
+          docker exec ly fc-list : family | sort -u | head -40
       - name: Render test scores
         run: |
           mkdir -p out
