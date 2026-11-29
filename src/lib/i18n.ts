@@ -617,6 +617,12 @@ const CHECK_SQ: [RegExp, string][] = [
   [/^Notes beyond the staff: (.+)$/, "Nota jashtë pentagramit: $1"],
   [/^No starting dynamic: (.+)$/, "Pa dinamikë në fillim: $1"],
   [/^Final fermata$/, "Koronë në fund"],
+  [/^Fits Easy level$/, "Në nivelin e lehtë"],
+  [/^Fits Intermediate level$/, "Në nivelin mesatar"],
+  [/^Fits Advanced level$/, "Në nivelin e avancuar"],
+  [/^Harder than Easy$/, "Më e vështirë se niveli i lehtë"],
+  [/^Harder than Intermediate$/, "Më e vështirë se niveli mesatar"],
+  [/^Harder than Advanced$/, "Më e vështirë se niveli i avancuar"],
   [/^No fermata on the final chord$/, "Pa koronë në akordin e fundit"],
 ];
 

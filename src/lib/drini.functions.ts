@@ -38,6 +38,7 @@ const reviseInput = z.object({
   abc: z.string().min(1).max(20000),
   message: z.string().min(1).max(4000),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(20),
+  level: z.string().max(30).optional(),
   lang,
 });
 
@@ -109,7 +110,7 @@ export const revise = createServerFn({ method: "POST" })
       ...data.history.map((h) => ({ role: h.role, content: h.content })),
       {
         role: "user",
-        content: `Here is the current score in ABC:\n${data.abc}\n\nRevise it: ${data.message}\n\nChange only what the request asks for and keep everything else note for note. If the change concerns only some parts, return in "abc" just those parts' music lines ([V:id] lines with the same ids and the same line breaks as now, no header); the app puts them back into the score. If the change touches the header, the form or most parts, return the full revised score. In "summary", explain exactly what changed.${langNote(data.lang)}`,
+        content: `Here is the current score in ABC:\n${data.abc}\n\nRevise it: ${data.message}\n\n${data.level ? `The piece is at level ${data.level}: keep it within that level's limits unless the request asks to change the level. ` : ""}Change only what the request asks for and keep everything else note for note. If the change concerns only some parts, return in "abc" just those parts' music lines ([V:id] lines with the same ids and the same line breaks as now, no header); the app puts them back into the score. If the change touches the header, the form or most parts, return the full revised score. In "summary", explain exactly what changed.${langNote(data.lang)}`,
       },
-    ], { abc: data.abc, text: data.message });
+    ], { abc: data.abc, text: data.message, level: data.level });
   });

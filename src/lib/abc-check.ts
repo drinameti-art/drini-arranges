@@ -1,4 +1,5 @@
 // Client-side sanity checks for Drini's ABC output (parse, bar lengths, voice alignment, ranges).
+import { checkLevelWith, levelOf } from "./levels";
 import { checkVoiceLeading, keyAccidentals, makeSpeller, type NoteEvent } from "./harmony";
 
 export type Check = { ok: boolean; label: string };
@@ -35,7 +36,7 @@ function voiceNames(abc: string): string[] {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function checkAbcWith(abcjs: any, abc: string): CheckResult {
+export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResult {
   const fail = (msg: string): CheckResult => ({ checks: [{ ok: false, label: "Score didn't parse" }], problems: [msg] });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let tune: any;
@@ -173,6 +174,17 @@ export function checkAbcWith(abcjs: any, abc: string): CheckResult {
     if (issues.length) problems.push(`Voice-leading problems: ${issues.slice(0, 6).map((x) => x.text).join("; ")}.`);
   }
 
+  // Difficulty: the level's rhythm, key, leap and hand-span limits (src/lib/levels.ts).
+  const lv = levelOf(level);
+  if (lv) {
+    const lvIssues = checkLevelWith(tune, abc, names, level);
+    const lvName = lv[0]!.toUpperCase() + lv.slice(1);
+    if (lvIssues.length) {
+      problems.push(`Level ${lvName}: ${lvIssues.join("; ")}. Simplify these spots to fit the level and keep everything else.`);
+      checks.push({ ok: false, label: `Harder than ${lvName}` });
+    } else checks.push({ ok: true, label: `Fits ${lvName} level` });
+  }
+
   // Notation habits (shown as pills only; never sent to the fix pass, which would cost AI credits).
   const music = voiceMusic(abc);
   const noDyn = [...music.entries()]
@@ -214,7 +226,7 @@ function voiceLabel(abc: string, id: string) {
   return re.exec(abc)?.[1] ?? `Voice ${id}`;
 }
 
-export async function checkAbc(abc: string): Promise<CheckResult> {
+export async function checkAbc(abc: string, level?: string): Promise<CheckResult> {
   const mod = await import("abcjs");
-  return checkAbcWith(mod.default ?? mod, abc);
+  return checkAbcWith(mod.default ?? mod, abc, level);
 }

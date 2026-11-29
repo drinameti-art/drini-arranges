@@ -126,17 +126,17 @@ export function useDrini() {
       return fixed.abc;
     };
     let a = { ...res.arrangement, abc: await tidy(res.arrangement.abc, base) };
-    let result = await checkAbc(a.abc);
+    let result = await checkAbc(a.abc, meta.level);
     // voice-leading notes alone are not worth a second AI call
     const serious = (r: typeof result) => r.problems.filter((p) => !/^Voice-leading/i.test(p));
     if (serious(result).length) {
       try {
         const fix = await reviseFn({
-          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], lang: getLang() },
+          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], level: meta.level, lang: getLang() },
         });
         if (fix.ok) {
           const fixedAbc = await tidy(fix.arrangement.abc, a.abc);
-          const fixed = await checkAbc(fixedAbc);
+          const fixed = await checkAbc(fixedAbc, meta.level);
           if (serious(fixed).length <= serious(result).length) {
             a = { ...fix.arrangement, abc: fixedAbc, summary: a.summary };
             result = fixed;
@@ -243,7 +243,7 @@ export function useDrini() {
       if (await needSignIn()) return;
       setRevising(true);
       try {
-        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, lang: getLang() } });
+        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, level: current.current?.level, lang: getLang() } });
         await apply(res, current.current ?? { id: newId(), ensemble: "Piano 4 hands", level: "Easy" }, false, v.slice(0, 60), score.abc);
       } catch {
         say(tr("msg.fail"));
@@ -261,7 +261,7 @@ export function useDrini() {
     const abc = beamAbc(saved.abc);
     const opened: Score = { title: saved.title, key: saved.key, meter: saved.meter, bars: saved.bars, abc, notes: saved.notes };
     setScore(opened);
-    const c = (await checkAbc(abc).catch(() => null))?.checks ?? [];
+    const c = (await checkAbc(abc, saved.level).catch(() => null))?.checks ?? [];
     setChecks(c);
     remember(opened, c, "", true);
     say(tr("msg.opened", { title: saved.title }));
@@ -272,7 +272,7 @@ export function useDrini() {
     async (semitones: number, label: string) => {
       try {
         const abc = beamAbc(await transposeAbc(score.abc, semitones));
-        const result = await checkAbc(abc);
+        const result = await checkAbc(abc, current.current?.level);
         if (result.checks[0]?.label === "Score didn't parse") throw new Error("unreadable");
         const next: Score = { ...score, abc, key: abcKeyName(abc) ?? score.key, notes: score.notes };
         setScore(next);
