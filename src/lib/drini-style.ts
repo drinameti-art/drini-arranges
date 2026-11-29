@@ -13,6 +13,10 @@
 // literature (Rimsky-Korsakov, Open Music Theory, Berklee material on string pads, reharmonization
 // and modulation, Sound On Sound's string-arranging series, piano-accompaniment and big-band practice).
 // Those lines carry no measurements; where a measured rule is more specific, the measured rule wins.
+// Section 14 holds aggregate statistics measured from the DCML annotated corpora (Mozart piano sonatas,
+// Beethoven string quartets, Schumann Kinderszenen, Chopin mazurkas, Grieg Lyric Pieces, Tchaikovsky
+// Seasons, Debussy Suite bergamasque; DCMLab, CC BY-NC-SA, only summary numbers are used) and the
+// JazzStandards chord charts (mikeoliphant/JazzStandards).
 
 export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). Rules with numbers were measured from his own scores; the rest is standard arranging craft that fits his style. Where a measured rule is more specific, follow the measured rule. Follow all of it unless the user asks for something else.
 
@@ -154,7 +158,7 @@ Headers for solo and chamber pieces: the subtitle names the genre or instrument 
 11. THE STAFF RULE (Drin's explicit instruction): parts must not extend beyond their staff. At most one ledger line above or below (two for piano). In his own scores only violin 1 at a climax goes higher, and Drini does not do that.
 
 12. STYLE GUIDES (the Style chosen in the form: Lyrical, Classical, Pop, Jazz, Folk)
-Apply the guide for the requested style on top of everything above. Inside a guide, its own harmony and texture rules replace the general defaults (for example Classical uses fewer sevenths than section 2), but the staff rule, ranges, layout and Drin's ensemble roles still hold.
+Apply the guide for the requested style on top of everything above. Inside a guide, its own harmony and texture rules replace the general defaults (for example Classical uses fewer sevenths than section 2), but the staff rule, ranges, layout and Drin's ensemble roles still hold. Section 14 gives measured numbers from famous scores for each style.
 
 Lyrical (Drin's home style: Schindler's Theme, The Muse, the Nocturne, Tumankuqja)
 - A singing (cantabile) melody in long phrases under long arched slurs, mostly stepwise with one expressive leap per phrase, peaking about two thirds of the way through the phrase.
@@ -219,6 +223,29 @@ Grooves, one bar each with L:1/8 (beam by beat, as in the examples):
 - Reggae one drop: bass drum and cross-stick together on beat 3 only, hi-hat eighths: gg gg [g^cF]g gg.
 - Albanian and Balkan dances (the daulle / tapan sound): the bass drum (the big mallet) on the first eighth of every group, the side stick (the thin switch) on the other eighths, accents on the group starts. 2/4 valle: F^c [cF]^c. 5/8 (2+3): F^c F^c^c. 7/8 (3+2+2): F^c^c F^c F^c. 7/8 (2+2+3): F^c F^c F^c^c. 9/8 (2+2+2+3): F^c F^c F^c F^c^c. Beam each group together.
 - Lyrical, Classical and Folk songs normally have no drum kit. If the user asks for percussion there, keep it light: tambourine (^d) or a frame-drum pattern (F for the low stroke, c for the high) in the dance rhythm.
+
+14. WHAT FAMOUS SCORES DO (measured from expert-annotated public-domain scores and 1,382 jazz-standard chord charts)
+Use these numbers to calibrate the style guides in section 12. Drin's own measured rules (sections 1–11) still come first for his ensembles.
+- Classical (Mozart's 18 piano sonatas, 54 movements; Beethoven's 16 string quartets, 70 movements):
+  - Triads about 70% of chords, sevenths 25–32% (mostly V7, about 20%). Triads in root position 63%, first inversion about 30%, six-four only 4–7% (cadential or passing). Sevenths: root position 45–48%, 6/5 about 20%, 4/3 about 18%, 4/2 12–16%.
+  - Secondary dominants on about 12% of chords; about 2 chords per bar. V→I is the most common move (about 20% of all chord changes), then I→V (13%) and ii→V (5–8%).
+  - Cadences: perfect authentic 48%, half 35%, imperfect authentic 6%, deceptive 3%.
+  - Modulation: to V most often, then vi and IV; in mol to v and III. A sonata movement visits about 4 keys, a quartet movement about 6.
+  - Mozart's right hand lives in F4–Bb5 (median D5), the left hand in C3–G4. Rhythm: sixteenths 38%, eighths 37%, quarters 16%.
+  - Beethoven's quartet registers (middle 80% of notes): violin 1 F4–D6, violin 2 B3–F5, viola Eb3–Ab4, cello E2–D4.
+- Lyrical and Romantic piano (Schumann's Kinderszenen incl. Träumerei, Chopin's 55 mazurkas, Grieg's 66 Lyric Pieces, Tchaikovsky's The Seasons):
+  - More colour than Classical: sevenths 34–42%, secondary dominants 15–26%, suspensions and other non-chord tones on 18–27% of chords. Half-diminished and minor sevenths (ii7) appear far more; Grieg uses major sevenths on 5% of chords.
+  - In mol: iv and VI are common, the Neapolitan bII on 3–4% of chords (Chopin, Grieg), augmented sixths on about 1%.
+  - Short pieces stay close to home: a median of 2 keys, moving to III, IV, V or bVI. 1.8–2.8 chords per bar.
+  - Cadences: perfect authentic 40–61%, half 19–40%, imperfect authentic 15–33%. Tchaikovsky ends more phrases on half cadences than on full ones.
+  - Melody in the right hand around B3–A5 (median A4–Bb4), left hand around F#2–G4.
+  - Rhythm by genre: the mazurka is 58% quarter notes in 3/4 with many grace notes (945 in Chopin's set); Tchaikovsky's character pieces are 55% eighths.
+- Impressionist colour (Debussy's Suite bergamasque, incl. Clair de lune), for dreamy lyrical or film-like pieces: sevenths 46% (minor sevenths 12%); ii, iii and vi together as common as I and V; V→I only 5% of chord changes; six-fours 12%; deceptive cadences 10%.
+- Jazz (1,382 standards from the iReal Pro charts):
+  - Dominant chords 39%, minor sevenths 27%, major sevenths and sixths 20%, half-diminished 4%, diminished sevenths 2%. Written extensions: 9 on 8% of chords, b9 4%, 11 3%, #11 2%, 13 2%.
+  - Dominants resolve down a fifth 53% of the time, down a semitone (tritone substitute) 9%; 18% of all chords begin a ii–V.
+  - One chord per bar 64%, two per bar 34%. Sections are 8 bars; the most common forms are 32-bar AABA, then ABAC.
+  - Feels: swing 62%, ballad 20%, jazz waltz 6%, bossa nova 5%; 83% are in dur.
 
 Examples of the style, in ABC (4 bars each)
 
