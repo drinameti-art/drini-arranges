@@ -20,3 +20,24 @@ describe("styleFor", () => {
     expect(styleFor({ abc, text: "make it softer" })).toMatch(/^13\. /m);
   });
 });
+
+describe("own examples", () => {
+  it("picks Drin's flute and piano pieces for a flute request", async () => {
+    const { ownExamples } = await import("./drini-prompt");
+    const ids = ownExamples({ ensemble: "Flute + piano", style: "Lyrical", level: "Intermediate" }).map((e) => e.id);
+    expect(ids).toEqual(["muse", "eksperienca"]);
+  });
+  it("picks a solo piano piece at the right level and skips jazz", async () => {
+    const { ownExamples } = await import("./drini-prompt");
+    expect(ownExamples({ ensemble: "Solo piano", style: "Lyrical", level: "Easy" })[0]?.id).toBe("time");
+    expect(ownExamples({ ensemble: "Solo piano", style: "Jazz" }, true)).toEqual([]);
+  });
+  it("every excerpt parses with lined-up parts", async () => {
+    const { OWN_EXAMPLES } = await import("./drini-examples");
+    const { checkAbc } = await import("./abc-check");
+    for (const e of OWN_EXAMPLES) {
+      const r = await checkAbc(e.abc);
+      expect(r.problems.filter((p) => /parse|add up|bar counts/.test(p))).toEqual([]);
+    }
+  });
+});

@@ -3,6 +3,7 @@
 // The core rules (form, harmony, voice leading, ranges, dynamics, layout, staff rule) always go in and
 // come first, so the shared beginning of the prompt can be cached by the AI service.
 import { DRINI_STYLE } from "./drini-style";
+import { OWN_EXAMPLES, type OwnExample } from "./drini-examples";
 
 export type PromptContext = {
   ensemble?: string;
@@ -131,6 +132,13 @@ export function styleFor(ctx: PromptContext): string {
   const chosen = ranked.filter((r) => r.s > 0).slice(0, 3);
   const finalEx = (chosen.length ? chosen : ranked.slice(0, 2)).sort((a, b) => a.i - b.i).map((r) => r.e);
   out.push([exHead, ...finalEx].join("\n\n"));
+  const own = ownExamples(ctx, jazz);
+  if (own.length) {
+    out.push([
+      "Excerpts from Drin's own arrangements, the closest to this request. Follow how they are written: the accompaniment patterns, voicing and spacing, register, how the parts share the music and how the texture changes between sections. Never copy their melodies or harmonies into a new piece. Dynamics, slurs and articulations were not included; add them as the rules say. Where an excerpt differs from the rules above, the rules win.",
+      ...own.map((e) => `${e.title} (${e.ensemble}, ${e.style}, ${e.level}): ${e.about}\n${e.abc}`),
+    ].join("\n\n"));
+  }
 
   return out.filter((x) => x && x.trim()).join("\n\n");
 }
@@ -139,4 +147,29 @@ export function styleFor(ctx: PromptContext): string {
 export function wantsDrums(ctx: PromptContext): boolean {
   const all = `${ctx.ensemble ?? ""} ${scoreInstruments(ctx.abc)} ${ctx.text ?? ""}`;
   return /drum|perc|bateri|daull|tapan|band|trio|groove/i.test(all) || /clef=perc/.test(ctx.abc ?? "");
+}
+
+/** The one or two of Drin's own pieces closest to a request (none if nothing is close). */
+export function ownExamples(ctx: PromptContext, jazz = false): OwnExample[] {
+  if (jazz) return [];
+  const ens = `${ctx.ensemble ?? ""} ${scoreInstruments(ctx.abc)}`.toLowerCase();
+  const style = (ctx.style ?? "").toLowerCase();
+  const level = (ctx.level ?? "").toLowerCase();
+  const flute = /flute|flaut|piccolo|wind/.test(ens);
+  const strings = /string|violin|viola|cello|quartet|orchestra/.test(ens);
+  const piano = /piano|keyboard|\b(rh|lh)\b/.test(ens);
+  const solo = piano && !flute && !strings && !/choir|guitar|drum|band|voice|soprano/.test(ens);
+  const scored = OWN_EXAMPLES.map((e, i) => {
+    const ee = e.ensemble.toLowerCase();
+    let s = 0;
+    if (flute && /flute|piccolo/.test(ee)) s += 4;
+    if (strings && /string/.test(ee)) s += 4;
+    if (solo && ee === "solo piano") s += 3;
+    if (piano && /piano/.test(ee)) s += 1;
+    if (style && e.style.toLowerCase() === style) s += 2;
+    if (/romantic|lyric/.test(style) && e.style === "Lyrical") s += 1;
+    if (level && e.level.toLowerCase() === level) s += 1;
+    return { e, i, s };
+  });
+  return scored.filter((x) => x.s >= 4).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 2).map((x) => x.e);
 }
