@@ -39,6 +39,11 @@ jobs:
             docker exec ly gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r60 -dFirstPage=1 -dLastPage=3 -sOutputFile=/tmp/$f-%d.png /tmp/$f.pdf
             for p in 1 2 3; do docker exec ly sh -c "test -f /tmp/$f-$p.png && base64 -w0 /tmp/$f-$p.png" > out/$f-$p.b64 || true; if [ -s out/$f-$p.b64 ]; then echo "BEGIN-PNG $f-$p"; cat out/$f-$p.b64; echo; echo "END-PNG"; fi; done
           done
+      - name: Close-up and fonts
+        run: |
+          docker exec ly gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r150 -dFirstPage=1 -dLastPage=1 -sOutputFile=/tmp/zoom.png /tmp/ly-carol.pdf
+          echo "BEGIN-PNG zoom"; docker exec ly base64 -w0 /tmp/zoom.png; echo; echo "END-PNG"
+          strings out/ly-carol.pdf | grep -o "/FontName */[A-Za-z0-9+_-]*" | sort -u
       - uses: actions/upload-artifact@v4
         if: always()
         with:

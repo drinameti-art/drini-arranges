@@ -33,7 +33,7 @@
     \set Score.repeatCommands = #'(start-repeat) \grace { a'8 } bes'2 c''4\!\trill |
     \set Score.repeatCommands = #'((volta "1.")) d''2.\fermata |
     \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
-    bes'4 a'4 g'4 |
+    \set Score.repeatCommands = #'((volta #f)) bes'4 a'4 g'4 |
     f'2. |
     g'2. \bar "|." |
   }
@@ -71,7 +71,7 @@
     \set Score.repeatCommands = #'(start-repeat) <fis'! a' c''>2.^\markup \sans \concat { "D7/F" \raise #0.6 \fontsize #-3 \sharp } |
     \set Score.repeatCommands = #'((volta "1.")) <g' bes' d''>2.^\markup \sans \concat { "Gm" } |
     \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) <d' f' a'>2.^\markup \sans \concat { "B" \raise #0.5 \fontsize #-2 \flat "maj7" } |
-    <g' bes' d''>2. |
+    \set Score.repeatCommands = #'((volta #f)) <g' bes' d''>2. |
     <f' a' c''>2. |
     <g' bes' d''>2. \bar "|." |
   }

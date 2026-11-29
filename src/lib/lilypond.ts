@@ -303,8 +303,9 @@ function bookpart(abcjs: any, abcIn: string, titleOverride: string | undefined, 
           if (tup.left <= 0 || el.endTriplet) { bar.items.push("}"); tupOpen = false; tup = null; }
         }
       }
-      // close the voice's last bar
+      // close the voice's last bar (an ending still open at the end of the piece is closed here)
       if (tupOpen) bar.items.push("}");
+      if (lead && endingOpen) { bar.items.push("\\set Score.repeatCommands = #'((volta #f))"); endingOpen = false; }
       void inWord;
     });
   }

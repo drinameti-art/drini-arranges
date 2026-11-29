@@ -34,7 +34,7 @@
     \set Score.repeatCommands = #'(start-repeat) \grace { a'8 } bes'2 c''4\!\trill |
     \set Score.repeatCommands = #'((volta "1.")) d''2.\fermata |
     \set Score.repeatCommands = #'((volta #f) (volta "2.") end-repeat) \tuplet 3/2 { d''8 es''8 d''8 } c''4 bes'4 |
-    bes'4 a'4 g'4 |
+    \set Score.repeatCommands = #'((volta #f)) bes'4 a'4 g'4 |
     f'2. |
     g'2. \bar "|." |
   }
