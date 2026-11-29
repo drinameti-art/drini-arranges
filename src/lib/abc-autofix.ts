@@ -163,15 +163,18 @@ export function autoFixWith(abcjs: any, abc: string): { abc: string; fixes: stri
   });
 
   // 4. starting dynamic and final fermata
+  const DYN = /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/;
+  // a piano left hand shares the right hand's dynamics (they print between the staves)
+  const isLH = (i: number) => voices.length > 1 && /\b(lh|left)\b/i.test(names[i] ?? "");
   voices.forEach((v, vi) => {
     const first = v.notes.find((n) => !n.rest);
     const hasDyn = v.notes.slice(0, first ? v.notes.indexOf(first) + 1 : 6).some((n) => n.decos.some((d) => /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/.test(d)));
-    if (first && !hasDyn) fixes.push({ at: noteAt(first.start), text: v.perc ? "!mp!" : "!mf!" });
+    if (first && !hasDyn && !isLH(vi)) fixes.push({ at: noteAt(first.start), text: v.perc ? "!mp!" : "!mf!" });
     const lastNote = [...v.notes].reverse().find((n) => !n.rest);
     if (lastNote && !padded.has(vi) && !lastNote.decos.includes("fermata")) fixes.push({ at: noteAt(lastNote.start), text: "!fermata!" });
   });
   if (voices.some((v) => { const l = [...v.notes].reverse().find((n) => !n.rest); return l && !l.decos.includes("fermata"); })) said.push("added the final fermata");
-  if (voices.some((v) => !v.notes.slice(0, 6).some((n) => n.decos.some((d) => /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/.test(d))))) said.push("added starting dynamics");
+  if (voices.some((v, i) => !isLH(i) && !v.notes.slice(0, 6).some((n) => n.decos.some((d) => DYN.test(d))))) said.push("added starting dynamics");
 
   // the feel is marked once, in the tempo (Q:"Swing" 1/4=132); drop a second "Swing" annotation
   if (/^Q:[^\n]*swing/im.test(abc)) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
 import { ScoreSheet, type ScoreSheetHandle, type PlayOptions } from "./ScoreSheet";
@@ -297,8 +297,8 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
           ),
         )}
         {score.notes.map((n) => (
-          <span key={`${n.bar}-${n.text}`} className="pill bg-warning-soft text-warning">
-            <AlertTriangle className="h-3.5 w-3.5" />{t("score.notePill", { n: n.bar, text: n.text })}
+          <span key={`${n.bar}-${n.text}`} className="pill bg-muted text-muted-foreground">
+            <Lightbulb className="h-3.5 w-3.5" />{t("score.notePill", { n: n.bar, text: n.text })}
           </span>
         ))}
       </div>

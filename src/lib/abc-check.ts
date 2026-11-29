@@ -195,7 +195,9 @@ export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResu
       const head = m.slice(0, Math.max(0, masked.search(/[A-Ga-g]/)));
       return !/!(p{1,3}|mp|mf|f{1,3}|sfz|fp)!/.test(head);
     })
-    .map(([id]) => voiceLabel(abc, id));
+    .map(([id]) => voiceLabel(abc, id))
+    // a piano left hand shares the right hand's dynamics (they print between the staves)
+    .filter((name) => !/\b(lh|left)\b/i.test(name));
   if (music.size) checks.push(noDyn.length ? { ok: false, label: `No starting dynamic: ${noDyn.slice(0, 3).join(", ")}` } : { ok: true, label: "Dynamics marked" });
   if (music.size) checks.push(/!fermata!|(^|[\s|[(])H[\^_=]?[A-Ga-g]/.test(abc) ? { ok: true, label: "Final fermata" } : { ok: false, label: "No fermata on the final chord" });
 

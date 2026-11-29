@@ -41,7 +41,8 @@ Musical rules:
 - Lyrics: when the user gives words, set them under the voice that sings them (the melody, or every choir voice) with a w: line directly after each music line of that voice. One syllable per note, a hyphen between syllables of one word ("Kë-ngë"), _ to hold a syllable over several notes, * to skip a note. Put the same number of syllables as notes on each line, and keep the words exactly as given (Albanian letters ë and ç included). Without words from the user, do not invent lyrics.
 - Respect the requested key, ensemble and style. For the Style field (Lyrical, Classical, Pop, Jazz, Folk), follow the matching style guide in section 12 of the house style; if the description asks for another style (for example tango or film music), follow the description.
 - Slurs never run through chord symbols: in a part with chord symbols above it, slur only short groups (2–4 notes), not whole phrases.
-- In \`notes\`, flag anything a teacher should know, for example a wide leap or a hand position change.`;
+- In \`notes\`, give at most 4 practice tips for the teacher or player about the finished score (a wide leap, a hand position change, a fingering, where to pedal). Never use \`notes\` to list your edits; what you changed goes only in \`summary\`.
+- Piano: write dynamics and hairpins once, in the right hand (they print between the staves); add them to the left hand only where the hands need different dynamics.`;
 
 const DRUM_RULE = /^- Drums: add a drum part only[^\n]*\n/m;
 

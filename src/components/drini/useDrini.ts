@@ -126,6 +126,9 @@ export function useDrini() {
       return fixed.abc;
     };
     let a = { ...res.arrangement, abc: await tidy(res.arrangement.abc, base) };
+    // teacher notes are practice tips, not a changelog of Drini's edits
+    const tips = (n: typeof a.notes) => (n ?? []).filter((x) => !/→|->|\b(removing|removed|changed|changing|revised|replaced|corrected|instead of|now)\b/i.test(x.text)).slice(0, 4);
+    a.notes = tips(a.notes);
     let result = await checkAbc(a.abc, meta.level);
     // voice-leading notes alone are not worth a second AI call
     const serious = (r: typeof result) => r.problems.filter((p) => !/^Voice-leading/i.test(p));
@@ -138,7 +141,7 @@ export function useDrini() {
           const fixedAbc = await tidy(fix.arrangement.abc, a.abc);
           const fixed = await checkAbc(fixedAbc, meta.level);
           if (serious(fixed).length <= serious(result).length) {
-            a = { ...fix.arrangement, abc: fixedAbc, summary: a.summary };
+            a = { ...fix.arrangement, abc: fixedAbc, summary: a.summary, notes: a.notes };
             result = fixed;
           }
         }
