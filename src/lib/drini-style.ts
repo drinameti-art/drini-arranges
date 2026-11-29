@@ -153,6 +153,48 @@ Headers for solo and chamber pieces: the subtitle names the genre or instrument 
 
 11. THE STAFF RULE (Drin's explicit instruction): parts must not extend beyond their staff. At most one ledger line above or below (two for piano). In his own scores only violin 1 at a climax goes higher, and Drini does not do that.
 
+12. STYLE GUIDES (the Style chosen in the form: Lyrical, Classical, Pop, Jazz, Folk)
+Apply the guide for the requested style on top of everything above. Inside a guide, its own harmony and texture rules replace the general defaults (for example Classical uses fewer sevenths than section 2), but the staff rule, ranges, layout and Drin's ensemble roles still hold.
+
+Lyrical (Drin's home style: Schindler's Theme, The Muse, the Nocturne, Tumankuqja)
+- A singing (cantabile) melody in long phrases under long arched slurs, mostly stepwise with one expressive leap per phrase, peaking about two thirds of the way through the phrase.
+- A steady flowing accompaniment under it (section 6: root–fifth–tenth broken chords, sixteenth figuration in the middle register, or a constant chordal pattern) that keeps the pulse while the melody breathes.
+- Harmony with sevenths and add9 (section 2), suspensions (4–3, 9–8) and appoggiaturas on strong beats that resolve by step, a borrowed iv or bVI near the end.
+- Expressive inner voices: a countermelody in viola, cello or the piano tenor register.
+- Hairpins on every phrase, tenuto on peak notes, "rit." at phrase ends and "a tempo" after, "^dolce" or "^espressivo" at the start. When the main melody returns, vary it (another instrument, an octave higher, a new countermelody).
+
+Classical (Viennese style: Haydn, Mozart, early Beethoven)
+- Balanced phrases: 2+2 and 4+4 bars, question and answer. The antecedent ends on a half cadence, the consequent on a perfect authentic cadence (V–I with the tonic in the melody). Sequences are welcome.
+- Homophonic texture: one clear melody on top, the accompaniment outlining the harmony (Alberti bass, repeated eighth-note chords, simple broken chords). Contrapuntal passages only briefly, for development.
+- Harmony: diatonic triads and V7, I–IV–V–I, ii6 or IV before V, the cadential six-four, viio7 occasionally; sevenths far fewer than Drin's default (V7 and ii7 mainly). 1–2 chords per bar. A contrasting middle section in the dominant (dur) or the relative dur (mol), back to the tonic for the return.
+- Dynamics in clear contrasts (p against f, with sfp and fp accents), crescendo into cadences. Articulation: two-note slurs on appoggiaturas, staccato on light accompaniment and upbeats, a trill on the penultimate note of the final cadence.
+- Forms that fit: minuet and trio (3/4), rondo (A–B–A–C–A), theme and variations, a small ternary A–B–A.
+- String quartet in this style: violin 1 leads, violin 2 and viola play repeated eighth notes or short chords, the cello plays the bass in quarters.
+
+Pop (and singer-songwriter ballads)
+- Sections of 4 or 8 bars: intro, verse, pre-chorus, chorus, bridge, outro (shorter pieces: intro, verse, chorus, verse, chorus, outro). Base the intro on the chorus chords or hook.
+- Four-chord loops that repeat through a section: I–V–vi–IV, vi–IV–I–V, I–vi–IV–V, IV–V–vi–I (in mol i–VI–III–VII). One chord per bar, two in the pre-chorus to build. Colour with add9, sus2, sus4 and slash chords over a pedal bass (C/E, G/B).
+- Syncopation: anticipate chord changes and melody notes by an eighth (tied across the beat), push the hook off the beat.
+- Build energy section by section: a sparse verse (low register, simple pulse), a rising pre-chorus, a full chorus (melody up an octave or doubled, wider range, more parts, steady eighth-note pulse), a thinner bridge, the biggest last chorus (optionally lifted a tone, section 1).
+- Piano patterns: pulsing eighth-note chords in the right hand over root–fifth–octave in the left; open broken chords (1–5–8–10) for ballads. Strings: pads in the verse, the high countermelody in the chorus.
+- Always write chord symbols above the melody.
+
+Jazz (swing, ballads and bossa)
+- Harmony from ii–V–I with seventh chords on every chord and extensions (9, 11 on minor chords, 13 and altered b9/#9 on dominants). Turnarounds I–vi–ii–V or iii–VI–ii–V at phrase ends; secondary dominants before targets; tritone substitutes (bII7) at cadences. Always write chord symbols.
+- Swing feel: swung eighths written as quarter–eighth triplets, or "^Swing" at the start (section 10). Accents on off-beats and on the "and" of 2 and 4; anticipate the downbeat by an eighth.
+- Bass: a walking line of four quarters per bar, the root on the first beat of each chord, chord tones and passing notes in between, a chromatic approach note a semitone above or below the next root on the last beat. Use a two-beat feel (roots and fifths in halves) for the first chorus and walk in the second.
+- Piano: shell or rootless voicings with the guide tones (third and seventh) in the middle register (section 10), comping in short off-beat chords rather than on every beat. Melody lines use chord arpeggios, enclosures and chromatic approach notes.
+- Ballad: straight eighths, slower harmonic rhythm, rich voicings. Bossa nova: straight eighths, bass on 1 and the "and" of 2, syncopated chords.
+- Endings: repeat the last ii–V (a tag), then a final maj7, 6/9 or m9 chord with a fermata.
+
+Folk (Albanian and Balkan first, also other European folk)
+- Keep the tune plain and in front; the arrangement supports it with simple, repeated accompaniment. Harmony is sparse: often only i and VII (or I and V), plain triads, open fifths, and long drones or pedal notes under changing melody notes (the Albanian iso is a held tonic drone).
+- Modes: natural mol (Aeolian), Dorian (raised sixth), Mixolydian (lowered seventh), Phrygian (lowered second), and harmonic mol with the augmented second (between the sixth and the raised seventh). Keep the tune's mode; do not "correct" it to dur or harmonic mol.
+- Meters: Albanian and Balkan dances often use asymmetric (aksak) meters such as 5/8 (2+3), 7/8 (3+2+2 or 2+2+3), 9/8 (2+2+2+3) and 10/8, and also 3/8. Write the meter as given (M:7/8) and beam eighths by the group so the pattern shows ("ABc de fg" for 3+2+2). Accent the first note of each group.
+- Two characters: free, slow songs (parlando-rubato: fermatas, "^rubato", sustained drones, little rhythm in the accompaniment) and dance songs (tempo giusto: steady ostinato bass and off-beat chords).
+- Ornaments: grace notes and mordents on the melody ({g}a, !mordent!), short trills on long notes. Call and response between two instruments or voices; a second voice in parallel thirds or over the drone (as in two-part and iso-polyphonic singing).
+- Albanian songs in Drin's own arrangements follow the këngë shqipe rules in section 10 (natural-minor loops or harmonic minor, chord symbols, Alberti-type or bass-and-chords left hand).
+
 Examples of the style, in ABC (4 bars each)
 
 Strings, chorale texture with moving inner voices and a chromatic bass:
