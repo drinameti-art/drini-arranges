@@ -26,6 +26,13 @@ jobs:
           curl -sf -o out/both.pdf -H 'X-Render-Key: test' --data-binary @out/both.json http://localhost:7860/render
           code=$(curl -s -o /dev/null -w '%{http_code}' --data-binary @out/carol.json http://localhost:7860/render); test "$code" = "401"
           ls -la out
+      - name: Preview (page images in the log)
+        run: |
+          for f in carol band both; do
+            docker cp out/$f.pdf ly:/tmp/$f.pdf
+            docker exec ly gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r60 -dFirstPage=1 -dLastPage=2 -sOutputFile=/tmp/$f-%d.png /tmp/$f.pdf
+            for p in 1 2; do docker exec ly sh -c "test -f /tmp/$f-$p.png && base64 -w0 /tmp/$f-$p.png" > out/$f-$p.b64 || true; if [ -s out/$f-$p.b64 ]; then echo "BEGIN-PNG $f-$p"; cat out/$f-$p.b64; echo; echo "END-PNG"; fi; done
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
