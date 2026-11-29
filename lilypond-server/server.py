@@ -39,8 +39,8 @@ PAPER = r"""
   markup-system-spacing.basic-distance = #10
   print-page-number = ##t
   print-first-page-number = ##f
-  oddHeaderMarkup = \markup \fill-line { \on-the-fly #not-first-page \italic \fromproperty #'header:title \on-the-fly #print-page-number-check-first \fromproperty #'page:page-number-string }
-  evenHeaderMarkup = \markup \fill-line { \on-the-fly #print-page-number-check-first \fromproperty #'page:page-number-string \on-the-fly #not-first-page \italic \fromproperty #'header:title }
+  oddHeaderMarkup = \markup \fill-line { \unless \on-first-page \italic \fromproperty #'header:title \if \should-print-page-number \fromproperty #'page:page-number-string }
+  evenHeaderMarkup = \markup \fill-line { \if \should-print-page-number \fromproperty #'page:page-number-string \unless \on-first-page \italic \fromproperty #'header:title }
   oddFooterMarkup = \markup \fill-line { \abs-fontsize #8 \fromproperty #'header:copyright }
   evenFooterMarkup = \markup \fill-line { \abs-fontsize #8 \fromproperty #'header:copyright }
   #(define fonts (set-global-fonts #:roman "TeX Gyre Schola" #:sans "TeX Gyre Heros" #:factor (/ staff-height pt 20)))
