@@ -140,7 +140,7 @@ export async function printParts(title: string, meta: string, abc: string, only?
 
 // General MIDI programs per instrument. Sections (plural names: "Violins 1", "Violas") use the string ensemble
 // sound, solo parts (string quartet, piano and strings) the solo instrument.
-const PROGRAMS: [RegExp, number][] = [
+export const PROGRAMS: [RegExp, number][] = [
   [/piccolo/i, 72], [/flute|flaut/i, 73], [/oboe/i, 68], [/english horn|cor anglais/i, 69], [/clarinet|klarinet/i, 71],
   [/bassoon|fagot/i, 70], [/horn|korno/i, 60], [/trumpet|trumbet/i, 56], [/trombone|trombon/i, 57], [/tuba/i, 58],
   [/sax/i, 65], [/recorder|fyell/i, 74],
