@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
             ly = data.get("ly")
             if isinstance(ly, str) and ly.strip():
                 # LilyPond can run Scheme; refuse file, shell and system access from the source
-                if re.search(r"\\include|ly:system|system\*?|open-(input|output)|primitive-load|load-from-path|getenv|delete-file|rename-file|chdir|ly:gulp-file|ly:parse-file|eval-string", ly):
+                if re.search(r"\\include|\(\s*(system\*?|ly:system|open-input-file|open-output-file|open-file|open-input-pipe|open-output-pipe|primitive-load|load|load-from-path|getenv|delete-file|rename-file|chdir|ly:gulp-file|ly:parse-file|eval-string|eval|ly:command-line-options)[\s)]", ly):
                     return self._send(400, b"not allowed")
                 if not JOBS.acquire(timeout=90):
                     return self._send(503, b"busy")
