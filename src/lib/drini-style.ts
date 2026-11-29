@@ -195,6 +195,31 @@ Folk (Albanian and Balkan first, also other European folk)
 - Ornaments: grace notes and mordents on the melody ({g}a, !mordent!), short trills on long notes. Call and response between two instruments or voices; a second voice in parallel thirds or over the drone (as in two-part and iso-polyphonic singing).
 - Albanian songs in Drin's own arrangements follow the këngë shqipe rules in section 10 (natural-minor loops or harmonic minor, chord symbols, Alberti-type or bass-and-chords left hand).
 
+13. DRUM GROOVES (only when there is a drum part; notes as in the drum rules: F bass drum, c snare, ^c side stick, g hi-hat, ^g open hi-hat, D hi-hat foot, f ride, a crash, A/d/e toms)
+How the drums behave in an arrangement:
+- The drums support and never cover the melody: mp–mf in verses, f only at the climax, written dynamics like every other part.
+- The bass drum locks with the bass line (same rhythm on the main beats).
+- Keep one groove through a section and repeat it with small variations; change the groove or move the hi-hat to the ride for the chorus or climax.
+- Mark sections: a crash with the bass drum ([aF]) on beat 1 of a new section, a short fill (snare and toms in eighths or sixteenths, high to low: e d A) in the last bar of an 8-bar phrase, never in every bar.
+- Intro: the drums may start alone for 1–2 bars or enter with the band; ending: crash and bass drum on the final chord with a fermata, or a short last hit after a rest.
+- Easy level: quarter- and eighth-note grooves only, no sixteenth fills.
+
+Grooves, one bar each with L:1/8 (beam by beat, as in the examples):
+- Rock / pop, straight eighths: [gF]g [gc]g [gF]g [gc]g (bass drum on 1 and 3, snare on 2 and 4, hi-hat eighths). Variation: [gF]g [gc]g [gF][gF] [gc]g.
+- Pop ballad (slow, straight eighths): cross-stick in the verse, snare in the chorus: [gF]g [g^c]g g[gF] [g^c]g.
+- Four on the floor (dance pop, disco): bass drum on every beat, open hi-hat on the off-beats: F^g [cF]^g F^g [cF]^g.
+- Funk: syncopated bass drum on 1, the "and" of 1, the "and" of 3 and on 4, snare on 2 and 4: [gF][gF] [gc]g g[gF] [gcF]g. Use L:1/16 for sixteenth hi-hats in faster funk.
+- Shuffle / blues (M:12/8, or swung eighths in 4/4): [gF]zg [gc]zg [gF]zg [gc]zg.
+- 6/8 or 12/8 ballad: [gF]gg [gc]gg per half bar.
+- Waltz (3/4): bass drum on 1, light hi-hat or snare on 2 and 3: [gF]2 g2 g2. For a lyrical waltz use brushes ("^brushes") on the snare: F2 c2 c2.
+- March (2/4): bass drum on each beat, snare eighths with an accent on the beat: [cF]c [cF]c.
+- Jazz swing (4/4): the ride "spang-a-lang" (quarter notes with the swung skip into 2 and 4) and the hi-hat foot on 2 and 4, bass drum only light or for accents: f2 (3:2:2[fD]2f f2 (3:2:2[fD]2f. A cross-stick on 4 for a relaxed medium swing. Fast swing: f2 [fD]2 f2 [fD]2.
+- Jazz ballad: brushes on the snare in quarters, hi-hat foot on 2 and 4: c2 [cD]2 c2 [cD]2 (write "^brushes" at the start).
+- Bossa nova (straight eighths): bass drum on 1, the "and" of 2, 3 and the "and" of 4, cross-stick on 2 and 4, hi-hat eighths: [gF]g [g^c][gF] [gF]g [g^c][gF].
+- Reggae one drop: bass drum and cross-stick together on beat 3 only, hi-hat eighths: gg gg [g^cF]g gg.
+- Albanian and Balkan dances (the daulle / tapan sound): the bass drum (the big mallet) on the first eighth of every group, the side stick (the thin switch) on the other eighths, accents on the group starts. 2/4 valle: F^c [cF]^c. 5/8 (2+3): F^c F^c^c. 7/8 (3+2+2): F^c^c F^c F^c. 7/8 (2+2+3): F^c F^c F^c^c. 9/8 (2+2+2+3): F^c F^c F^c F^c^c. Beam each group together.
+- Lyrical, Classical and Folk songs normally have no drum kit. If the user asks for percussion there, keep it light: tambourine (^d) or a frame-drum pattern (F for the low stroke, c for the high) in the dance rhythm.
+
 Examples of the style, in ABC (4 bars each)
 
 Strings, chorale texture with moving inner voices and a chromatic bass:

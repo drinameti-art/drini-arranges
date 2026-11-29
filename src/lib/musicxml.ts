@@ -26,7 +26,7 @@ type XNote = { q: number; pitches: { step: string; alter: number; octave: number
 type XMeasure = XNote[];
 type XPart = { name: string; clef: string; measures: XMeasure[] };
 
-const CLEF: Record<string, [string, number]> = { treble: ["G", 2], bass: ["F", 4], alto: ["C", 3], tenor: ["C", 4] };
+const CLEF: Record<string, [string, number]> = { treble: ["G", 2], bass: ["F", 4], alto: ["C", 3], tenor: ["C", 4], perc: ["percussion", 2] };
 
 function voiceNames(abc: string): string[] {
   const defs = new Map<string, string>();

@@ -7,8 +7,71 @@ export type ParsedScore = { header: string[]; voices: Voice[] };
 
 const HAND = /^(.*?)[\s-]*(?:\b(?:RH|LH)\b|right hand|left hand|dora e djathtë|dora e majtë)$/i;
 
+/**
+ * Drum kit on a percussion staff (clef=perc), in the standard drum-set positions (Weinberg / PAS):
+ * bass drum in the bottom space, snare in the second space from the top, toms around it, cymbals with
+ * x heads on and above the top line, the pedal hi-hat below the staff. Each ABC note maps to a General
+ * MIDI drum sound, which abcjs plays on the percussion channel.
+ */
+export const DRUM_MAP: [string, string, string?][] = [
+  ["F", "bass-drum-1"], ["E", "acoustic-bass-drum"],
+  ["c", "acoustic-snare"], ["^c", "side-stick", "x"],
+  ["A", "high-floor-tom"], ["d", "low-mid-tom"], ["e", "high-tom"],
+  ["g", "closed-hi-hat", "x"], ["^g", "open-hi-hat", "x"], ["D", "pedal-hi-hat", "x"],
+  ["f", "ride-cymbal-1", "x"], ["^f", "ride-bell", "x"], ["a", "crash-cymbal-1", "x"],
+  ["^A", "hand-clap", "x"], ["b", "cowbell", "x"], ["^d", "tambourine", "x"],
+];
+
+/**
+ * Makes drum parts render and play: puts the %%percmap lines in the header (keeping any the score
+ * already has) and gives each percussion voice no key signature ([K:none clef=perc] on its first music
+ * line). Scores without a clef=perc voice are returned unchanged.
+ */
+export function withDrumMap(abc: string): string {
+  const lines = abc.split("\n");
+  const percIds = new Set<string>();
+  for (const l of lines) {
+    const m = /^V:\s*(\S+)(.*)$/.exec(l);
+    if (m && /\bclef=perc\b/.test(m[2] ?? "")) percIds.add(m[1]!);
+  }
+  if (!percIds.size) return abc;
+  const existing = lines.filter((l) => /^%%percmap\s/.test(l));
+  const have = new Set(existing.map((l) => l.split(/\s+/)[1]));
+  const map = [...existing, ...DRUM_MAP.filter(([k]) => !have.has(k)).map(([k, snd, head]) => `%%percmap ${k} ${snd}${head ? ` ${head}` : ""}`)];
+  const out: string[] = [];
+  let placed = false;
+  let cur = "";
+  const patched = new Set<string>();
+  for (const l of lines) {
+    if (/^%%percmap\s/.test(l)) continue;
+    if (!placed && (/^%%score/.test(l) || /^V:/.test(l) || /^\s*\[V:/.test(l))) { out.push(...map); placed = true; }
+    const def = /^V:\s*(\S+)/.exec(l);
+    if (def) { cur = def[1]!; out.push(l); continue; }
+    const inl = /^(\s*\[V:\s*([^\]\s]+)[^\]]*\]\s*)(.*)$/.exec(l);
+    if (inl) {
+      cur = inl[2]!;
+      if (percIds.has(cur) && !patched.has(cur)) {
+        patched.add(cur);
+        if (!/\[K:/.test(inl[3] ?? "")) { out.push(`${inl[1]}[K:none clef=perc] ${inl[3]}`); continue; }
+      }
+      out.push(l);
+      continue;
+    }
+    const isMusic = l.trim() && !/^[A-Za-z]:/.test(l) && !/^%/.test(l);
+    if (isMusic && percIds.has(cur) && !patched.has(cur)) {
+      patched.add(cur);
+      out.push(/\[K:/.test(l) ? l : `[K:none clef=perc] ${l}`);
+      continue;
+    }
+    out.push(l);
+  }
+  if (!placed) out.push(...map);
+  return out.join("\n");
+}
+
 /** Splits an ABC tune into its header and its voices (definition, per-voice directives and music lines). */
 export function parseScore(abc: string): ParsedScore {
+  abc = withDrumMap(abc);
   const header: string[] = [];
   const voices: Voice[] = [];
   const byId = new Map<string, Voice>();

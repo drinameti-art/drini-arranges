@@ -116,8 +116,8 @@ export function beamAbc(abc: string): string {
       }
       if (!inBody || /^\s*%/.test(line) || !line.trim()) return line;
       const beat = den === 8 && num % 3 === 0 ? 3 / 8 : 1 / den;
-      // keep a leading inline voice tag, then beam bar by bar
-      const tag = /^\s*\[V:[^\]]*\]\s*/.exec(line)?.[0] ?? "";
+      // keep leading inline fields (voice tag, a drum staff's [K:none clef=perc]), then beam bar by bar
+      const tag = /^\s*(?:\[[A-Za-z]:[^\]]*\]\s*)+/.exec(line)?.[0] ?? "";
       const body = line.slice(tag.length);
       const parts = body.split(/(\|\]|\|\||\[\||\|:|:\||::|\|\d?|\[\d)/);
       return tag + parts.map((p, i) => (i % 2 === 1 ? p : beamBar(p, unit, beat))).join("");

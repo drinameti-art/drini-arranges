@@ -32,3 +32,11 @@ describe("checkAbc", () => {
     expect(r.problems.join(" ")).not.toMatch(/beyond the staff/);
   });
 });
+
+describe("drum parts", () => {
+  it("does not count a drum staff in ranges, staff or voice-leading checks", async () => {
+    const abc = `X:1\nM:4/4\nL:1/8\nK:C\n%%score [G Dr]\nV:G clef=treble name="Guitar"\nV:Dr clef=perc name="Drums"\n[V:G] !mf! c2 e2 g2 e2 | !fermata!c8 |]\n[V:Dr] !mp! [gF]g [gc]g [gF]g [gc]g | !fermata![aF]8 |]\n`;
+    const r = await checkAbc(abc);
+    expect(r.problems).toEqual([]);
+  });
+});

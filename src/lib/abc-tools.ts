@@ -1,6 +1,6 @@
 // Small helpers on top of abcjs: transposing a score and exporting MIDI.
 
-import { parseScore, partAbc, playerGroups, writtenPitch } from "./abc-parts";
+import { parseScore, partAbc, playerGroups, withDrumMap, writtenPitch } from "./abc-parts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function abcjs(): Promise<any> {
@@ -49,6 +49,7 @@ export async function downloadMusicXml(abc: string, title: string, fileBase: str
 export const COPYRIGHT = "© DriniArranges";
 
 export function downloadAbc(abc: string, fileBase: string) {
+  abc = withDrumMap(abc);
   // %%footer puts the label at the bottom of every page in ABC tools that print pages (abcm2ps and similar)
   const withFooter = /^%%footer/m.test(abc) ? abc : abc.replace(/^(X:.*)$/m, `$1\n%%footer \t${COPYRIGHT}\t`);
   download(new Blob([withFooter], { type: "text/vnd.abc;charset=utf-8" }), `${fileBase}.abc`);
@@ -75,7 +76,7 @@ async function systemsSvg(abc: string): Promise<string[]> {
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;left:-10000px;top:0;width:800px";
   document.body.appendChild(box);
-  lib.renderAbc(box, abc, { oneSvgPerLine: true, staffwidth: 720, paddingtop: 8, paddingbottom: 8, foregroundColor: "#17162B" });
+  lib.renderAbc(box, withDrumMap(abc), { oneSvgPerLine: true, staffwidth: 720, paddingtop: 8, paddingbottom: 8, foregroundColor: "#17162B" });
   const svgs = Array.from(box.querySelectorAll("svg")).map((svg) => {
     svg.removeAttribute("style");
     svg.setAttribute("width", "100%");
@@ -144,6 +145,7 @@ const PROGRAMS: [RegExp, number][] = [
   [/bassoon|fagot/i, 70], [/horn|korno/i, 60], [/trumpet|trumbet/i, 56], [/trombone|trombon/i, 57], [/tuba/i, 58],
   [/sax/i, 65], [/recorder|fyell/i, 74],
   [/contrabass|double bass|kontrabas/i, 43],
+  [/bass guitar|electric bass|bas elektrik|kitarë bas/i, 33],
   [/violins|violas|cellos|violoncellos|strings|harqe/i, 48],
   [/cello|violonçel/i, 42], [/viola|violë/i, 41], [/violin|violinë/i, 40],
   [/soprano|alto|tenor|baritone|choir|kor|^bass$|^bass\b|voice|zë/i, 52],
@@ -168,7 +170,7 @@ const SEATING: [RegExp, number][] = [
   [/viola|violë/i, 0.2], [/cello|violonçel/i, 0.4], [/contrabass|double bass|kontrabas/i, 0.6],
   [/piccolo|flute ?1|flaut/i, -0.3], [/flute ?2|oboe/i, 0.1], [/clarinet/i, -0.15], [/bassoon|fagot/i, 0.25], [/horn/i, 0.45],
   [/soprano/i, -0.45], [/alto/i, -0.15], [/tenor/i, 0.15], [/bass/i, 0.45],
-  [/piano|pno|\b(rh|lh)\b|secondo|player/i, 0],
+  [/piano|pno|\b(rh|lh)\b|secondo|player/i, 0], [/drum|perc|bateri|daull/i, 0],
 ];
 
 /** Synth options for the score: better samples, stereo seating, and no extra chord-symbol accompaniment in ensembles. */
@@ -213,6 +215,7 @@ export function oneLabelPerInstrument(abc: string): string {
 
 /** Adds a MIDI instrument per voice so playback sounds like the ensemble (violins, cello, flute…) instead of piano. */
 export function withInstruments(abc: string): string {
+  abc = withDrumMap(abc);
   if (/%%MIDI\s+program/.test(abc)) return abc;
   const seen = new Set<string>();
   const out: string[] = [];
@@ -222,11 +225,13 @@ export function withInstruments(abc: string): string {
     if (!m || seen.has(m[1]!)) continue;
     seen.add(m[1]!);
     const name = /(?:name|nm)="([^"]+)"/.exec(m[2] ?? "")?.[1] ?? "";
+    // drum kit: the General MIDI percussion channel, sounds chosen by the %%percmap lines
+    if (/\bclef=perc\b/.test(m[2] ?? "")) { out.push("%%MIDI channel 10"); continue; }
     const prog = PROGRAMS.find(([re]) => re.test(name))?.[1];
     if (prog !== undefined) out.push(`%%MIDI program ${prog}`); // directly after the voice's first V: line
     // parts written at a different octave from the sound
     if (/piccolo/i.test(name)) out.push("%%MIDI transpose 12");
-    else if (/contrabass|double bass|kontrabas/i.test(name)) out.push("%%MIDI transpose -12");
+    else if (/contrabass|double bass|kontrabas|bass guitar|electric bass|bas elektrik|kitarë bas/i.test(name)) out.push("%%MIDI transpose -12");
   }
   return out.join("\n");
 }

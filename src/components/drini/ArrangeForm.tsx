@@ -23,7 +23,7 @@ export type ArrangeRequest = {
 };
 
 const selects = [
-  { id: "ensemble", label: "sel.ensemble", options: ["Piano 4 hands", "Solo piano", "Piano + strings (2 violins, viola)", "String quartet", "String orchestra", "Flute + piano", "Wind quartet", "SATB choir", "SA choir + piano", "Guitar", "Lead sheet"] },
+  { id: "ensemble", label: "sel.ensemble", options: ["Piano 4 hands", "Solo piano", "Piano + strings (2 violins, viola)", "String quartet", "String orchestra", "Flute + piano", "Wind quartet", "SATB choir", "SA choir + piano", "Guitar", "Guitar + drums", "Pop band (piano, guitar, bass, drums)", "Jazz trio (piano, double bass, drums)", "Lead sheet"] },
   { id: "level", label: "sel.level", options: ["Easy", "Intermediate", "Advanced"] },
   { id: "key", label: "sel.key", options: ["Keep original", "C major", "G major", "D major", "A major", "F major", "Bb major", "Eb major", "A minor", "E minor", "D minor", "G minor"] },
   { id: "style", label: "sel.style", options: ["Lyrical", "Classical", "Pop", "Jazz", "Folk"] },

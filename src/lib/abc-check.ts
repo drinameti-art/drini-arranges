@@ -14,6 +14,7 @@ const RANGES: { match: RegExp; lo: number; hi: number; label: string }[] = [
   { match: /soprano/i, lo: 0, hi: 11, label: "C4–G5" },
   { match: /alto/i, lo: -3, hi: 8, label: "G3–D5" },
   { match: /tenor/i, lo: -7, hi: 4, label: "C3–G4" },
+  { match: /bass guitar|electric bass/i, lo: -12, hi: 4, label: "E2–G4 written" },
   { match: /^bass\b|choir bass|\bbass$/i, lo: -12, hi: 0, label: "E2–C4" },
   { match: /viola/i, lo: -7, hi: 9, label: "C3–E5" },
   { match: /violin/i, lo: -3, hi: 19, label: "G3–A6" },
@@ -111,6 +112,7 @@ export function checkAbcWith(abcjs: any, abc: string): CheckResult {
 
   const rangeIssues: string[] = [];
   voices.forEach((v, i) => {
+    if (v.clef === "perc") return; // drum kit: unpitched, positions are drums, not notes
     const name = names[i] ?? "";
     const r = RANGES.find((x) => x.match.test(name));
     if (!r) return;
@@ -151,7 +153,10 @@ export function checkAbcWith(abcjs: any, abc: string): CheckResult {
   // Voice leading: parallels, crossing, spacing, piano stretches.
   if (voices.length >= 1) {
     const issues = checkVoiceLeading(
-      voices.map((v, i) => ({ name: names[i] ?? `Voice ${i + 1}`, events: v.events })),
+      voices
+        .map((v, i) => ({ name: names[i] ?? `Voice ${i + 1}`, events: v.events, perc: v.clef === "perc" }))
+        .filter((v) => !v.perc)
+        .map(({ name, events }) => ({ name, events })),
       barLen,
     );
     const first = (k: string) => issues.find((x) => x.kind === k);
@@ -173,7 +178,7 @@ export function checkAbcWith(abcjs: any, abc: string): CheckResult {
   const noDyn = [...music.entries()]
     .filter(([, m]) => {
       // mask decorations and annotations so "!mf!" or "^text" letters don't count as notes
-      const masked = m.replace(/![^!]*!|"[^"]*"/g, (x) => " ".repeat(x.length));
+      const masked = m.replace(/![^!]*!|"[^"]*"|\[[A-Za-z]:[^\]]*\]/g, (x) => " ".repeat(x.length));
       const head = m.slice(0, Math.max(0, masked.search(/[A-Ga-gz]/)));
       return !/!(p{1,3}|mp|mf|f{1,3}|sfz|fp)!/.test(head);
     })
