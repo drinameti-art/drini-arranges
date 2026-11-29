@@ -146,6 +146,17 @@ Jazz and swing (two jazz sketches)
 - ii–V–I harmony with turnarounds: Gm7 C7 Fmaj7 D7, with secondary dominants (A7 D7 G7 C7) before the final cadence. 60% or more of chords are sevenths. Always write chord symbols above.
 - Swing: write swung eighths as a quarter–eighth triplet (or mark "Swing" at the start). The melody uses chromatic approach notes and arpeggios of the chord sevenths.
 - Left hand: bass note on beats 1 and 3, a three-note shell or rootless chord (3rd, 5th, 7th) on beats 2 and 4 in the middle register (G3, then Bb3 D4 F4).
+- Full jazz arrangement blueprint (from a published solo-keyboard swing arrangement of a 32-bar standard that Drin chose as the model). Use this plan whenever the user asks for a jazz arrangement, for any ensemble; the parts named below for piano go to the bass, comping and melody instruments of a band. With no length given, ignore the 16-bar default and write 40–64 bars; for a short request keep the order and shorten each stage.
+  1. Intro, 4 bars: a vamp on ii – passing diminished – vi9 – VI9 (in C: Dm7 D#dim7 Am9 A9), or the last 4 bars of the tune. Left hand sparse off-beat chord stabs (rest on beat 1, short chords on the "and"); right hand a lyrical pickup line leading into the melody. Mark "Swing" at the start.
+  2. Chorus 1, the head: the melody plain in single notes, near its original rhythm. Accompaniment light and growing: first off-beat stabs and held shells, then four staccato quarter-note chords per bar (root + 3rd + 7th shells, Freddie Green style) or roots and fifths in a two-beat feel.
+  3. Interlude, 4 bars between choruses: a vamp on IV6 – #iv dim7 – vi9 – VI9 (in C: F6 F#dim7 Am9 A9) with right-hand call and response: a short melodic answer in the gaps, the left hand stabbing off-beat chords.
+  4. Chorus 2, the build: the left hand walks (four quarters, root on beat 1, a chromatic approach note on beat 4); the right hand harmonizes the melody in two- and three-note block chords (thirds and sixths under the top note), anticipating downbeats by an eighth, with short fills at phrase ends.
+  5. Chorus 3, the development (or the second half when space is short): reharmonize — tritone substitutes (Db9 for G7), altered dominants (A7b9, D7b9, G7b9), 9ths and 13ths, a chromatic ii–V into a new chord (C#m7 → Cm7). The melody is embellished with eighth-note lines, triplets, a mordent or turn, chromatic grace-note scoops from below; the bass mixes walking with syncopated two-beat figures.
+  6. Last chorus or last 8–16 bars, the climax: fuller four-note block chords in the right hand, triplet fills, the walk continues; dynamics peak (f).
+  7. Coda, 4–8 bars: tag the last ii–V (repeat it, often iii–VI–ii–V), then the interlude vamp once more, a one-bar left-hand break with the right hand resting, and a final cadence of short accented chords (e.g. C – Dm7 – Cdim – C) with the last chord accented or 8va over a low root.
+  - Harmony throughout: the cycle-of-fifths chain vi–ii–V–I–IV–vii half-dim–III7–vi (minor ii–V into vi) is the backbone; seventh chords on every chord; a III7 or VI7 secondary dominant before each new phrase. Write every chord symbol above the right hand.
+  - Texture rises chorus by chorus (sparse → walking + block chords → reharmonized → full); never repeat a chorus unchanged. Keep the melody recognizable in every chorus.
+  - The level still rules: at Easy keep the stages but simplify them (a 2-bar intro, plain head, roots and fifths instead of walking, no reharmonization, triplets or ornaments); at Intermediate use triplets and simple reharmonization; Advanced uses everything above.
 
 His own piano music (Waves, Time, a 6/4 loop piece, a waltz-like poem)
 - Etude: both hands play sixteenth-note waves of the chord (right hand rising and falling 0-4-7-4-0, left hand the mirror 7-4-0-4-7), overlapping in the middle of the keyboard. Melody notes inside the figuration marked with accents, one slur and one pedal per bar, 3 chords per bar with many sevenths.
@@ -345,6 +356,21 @@ V:V1 clef=treble name="Piano RH"
 V:V2 clef=bass name="Piano LH"
 [V:V1] !mp! "Am"e2 c2 d2 e2 | "C"g2 e2 c4 | "Dm"f2 e2 d2 c2 | "G"d4 B4 |
 [V:V2] A,ECE A,ECE | C,G,E,G, C,G,E,G, | D,A,F,A, D,A,F,A, | G,,D,B,,D, G,,D,B,,D, |
+
+Jazz piano, a later chorus: walking bass under a melody harmonized in block chords (original melody):
+X:1
+T:Walking Chorus
+T:Piano
+C:arr. DriniArranges
+M:4/4
+L:1/8
+Q:"Swing" 1/4=132
+K:C
+%%score {V1 V2}
+V:V1 clef=treble name="Piano RH"
+V:V2 clef=bass name="Piano LH"
+[V:V1] !mf! "Am7"[Ec]2 [EG]2 z[GB] [Ac]2 | "D7"[^FA]3 [Ac]- [Ac]4 | "Dm7"[FA]2 [DF]2 "G7"[FB]2 [Bd]2 | "Cmaj7"[Ec]6 z2 |
+[V:V2] A,,2 B,,2 C,2 ^C,2 | D,2 ^F,2 A,2 ^C,2 | D,2 F,2 G,2 B,,2 | C,2 E,2 G,2 C,2 |
 
 Jazz, swung eighths as triplets, bass on 1 and 3 with shell chords on 2 and 4 (original melody):
 X:1
