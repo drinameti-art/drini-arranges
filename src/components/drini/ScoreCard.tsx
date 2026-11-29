@@ -3,7 +3,7 @@ import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, 
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
 import { ScoreSheet, type ScoreSheetHandle, type PlayOptions } from "./ScoreSheet";
-import { COPYRIGHT, downloadAbc, downloadMidi, downloadMusicXml, fileSlug, printParts, printScore, scoreParts } from "@/lib/abc-tools";
+import { COPYRIGHT, downloadAbc, downloadMidi, downloadMusicXml, downloadPartsPdf, downloadPdf, fileSlug, printScore, scoreParts } from "@/lib/abc-tools";
 import { checkLabel, keyName, useLang } from "@/lib/i18n";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -101,6 +101,16 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
 
   const metaLine = [t("score.by"), keyName(score.key, lang), score.meter, t("score.bars", { n: score.bars })].filter(Boolean).join(" · ");
   const print = () => void printScore(score.title, metaLine, score.abc);
+  const pdf = async (only?: string[]) => {
+    toast(t("dl.pdfWorking"));
+    try {
+      if (only === undefined) await downloadPdf(score.title, score.abc, fileSlug(score.title));
+      else await downloadPartsPdf(score.title, score.abc, fileSlug(score.title), only.length ? only : undefined);
+      toast(t("dl.pdfDone"));
+    } catch {
+      toast(t("dl.failed"));
+    }
+  };
 
   const highlights = score.notes.map((n) => ({ bar: n.bar, label: t("score.note", { n: n.bar }) }));
 
@@ -143,14 +153,15 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
               <button className="btn btn-ghost"><Download className="h-4 w-4" />{t("score.download")}<ChevronDown className="h-3.5 w-3.5 opacity-60" /></button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={print}>{t("dl.pdf")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void pdf()}>{t("dl.pdf")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={print}>{t("dl.print")}</DropdownMenuItem>
               {parts.length > 1 && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{t("dl.parts")}</DropdownMenuLabel>
-                  <DropdownMenuItem onSelect={() => void printParts(score.title, metaLine, score.abc)}>{t("dl.allParts")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void pdf([])}>{t("dl.allParts")}</DropdownMenuItem>
                   {parts.map((p) => (
-                    <DropdownMenuItem key={p.name} onSelect={() => void printParts(score.title, metaLine, score.abc, [p.name])}>{p.label}</DropdownMenuItem>
+                    <DropdownMenuItem key={p.name} onSelect={() => void pdf([p.name])}>{p.label}</DropdownMenuItem>
                   ))}
                   <DropdownMenuSeparator />
                 </>

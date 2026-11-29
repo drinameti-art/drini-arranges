@@ -110,6 +110,56 @@ export async function printScore(title: string, meta: string, abc: string) {
   printWindow(w, title, [{ heading: title, meta, svgs }]);
 }
 
+/** Engraves ABC off screen as one SVG for the PDF writer (print fonts; the score keeps its own line breaks). */
+async function engraveForPdf(abc: string): Promise<import("./score-pdf").SvgNode> {
+  const lib = await abcjs();
+  const { fromDom } = await import("./score-pdf");
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:-10000px;top:0;width:800px";
+  document.body.appendChild(box);
+  try {
+    lib.renderAbc(box, withDrumMap(abc), {
+      staffwidth: 720, paddingtop: 6, paddingbottom: 6, paddingleft: 15, paddingright: 15,
+      format: { titlefont: "Times 26", subtitlefont: "Times 16", composerfont: "Times-Italic 14", partsfont: "Times 14", voicefont: "Times-Bold 13", vocalfont: "Times 14", gchordfont: "Helvetica 13", annotationfont: "Times-Italic 13", tempofont: "Times-Bold 13" },
+    });
+    const svg = box.querySelector("svg");
+    if (!svg) throw new Error("engraving failed");
+    return fromDom(svg);
+  } finally { box.remove(); }
+}
+
+/** Downloads the full score as a PDF file: vector engraving on A4, page numbers, running header, copyright. */
+export async function downloadPdf(title: string, abc: string, fileBase: string) {
+  const { svgScoresToPdf } = await import("./score-pdf");
+  const root = await engraveForPdf(oneLabelPerInstrument(abc));
+  const pdf = await svgScoresToPdf([root], { title, footer: COPYRIGHT });
+  download(new Blob([pdf as BlobPart], { type: "application/pdf" }), `${fileBase}.pdf`);
+}
+
+/** Downloads the parts as one PDF (each player starts a new page), or a single player's part. Transposing instruments at written pitch. */
+export async function downloadPartsPdf(title: string, abc: string, fileBase: string, only?: string[]) {
+  const lib = await abcjs();
+  const { svgScoresToPdf } = await import("./score-pdf");
+  const roots: import("./score-pdf").SvgNode[] = [];
+  let label = "parts";
+  for (const p of scoreParts(abc)) {
+    if (only && !only.includes(p.name)) continue;
+    let part = partAbc(abc, p.ids, p.label);
+    const wp = writtenPitch(p.name);
+    if (wp) {
+      try {
+        const t: unknown = lib.strTranspose(part, lib.renderAbc("*", part)[0], wp.semitones);
+        if (typeof t === "string" && t.trim()) part = t;
+      } catch { /* keep concert pitch if transposing fails */ }
+    }
+    roots.push(await engraveForPdf(part));
+    label = only ? p.label : "parts";
+  }
+  if (!roots.length) throw new Error("no parts");
+  const pdf = await svgScoresToPdf(roots, { title: `${title} — ${label}`, footer: COPYRIGHT });
+  download(new Blob([pdf as BlobPart], { type: "application/pdf" }), `${fileBase}-${fileSlug(label)}.pdf`);
+}
+
 /** The players of a score (piano hands together), for the parts menu. */
 export function scoreParts(abc: string): { name: string; ids: string[]; label: string }[] {
   return playerGroups(parseScore(abc)).map((g) => ({ ...g, label: writtenPitch(g.name)?.label ?? g.name }));
