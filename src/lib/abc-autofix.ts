@@ -165,13 +165,19 @@ export function autoFixWith(abcjs: any, abc: string): { abc: string; fixes: stri
   // 4. starting dynamic and final fermata
   voices.forEach((v, vi) => {
     const first = v.notes.find((n) => !n.rest);
-    const hasDyn = v.notes.slice(0, 6).some((n) => n.decos.some((d) => /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/.test(d)));
+    const hasDyn = v.notes.slice(0, first ? v.notes.indexOf(first) + 1 : 6).some((n) => n.decos.some((d) => /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/.test(d)));
     if (first && !hasDyn) fixes.push({ at: noteAt(first.start), text: v.perc ? "!mp!" : "!mf!" });
     const lastNote = [...v.notes].reverse().find((n) => !n.rest);
     if (lastNote && !padded.has(vi) && !lastNote.decos.includes("fermata")) fixes.push({ at: noteAt(lastNote.start), text: "!fermata!" });
   });
   if (voices.some((v) => { const l = [...v.notes].reverse().find((n) => !n.rest); return l && !l.decos.includes("fermata"); })) said.push("added the final fermata");
   if (voices.some((v) => !v.notes.slice(0, 6).some((n) => n.decos.some((d) => /^(p{1,4}|mp|mf|f{1,4}|sfz?|fp|sfp)$/.test(d))))) said.push("added starting dynamics");
+
+  // the feel is marked once, in the tempo (Q:"Swing" 1/4=132); drop a second "Swing" annotation
+  if (/^Q:[^\n]*swing/im.test(abc)) {
+    for (const m of abc.matchAll(/"\^\s*swing\s*"/gi)) fixes.push({ at: m.index ?? 0, del: m[0].length, text: "" });
+    if (/"\^\s*swing\s*"/i.test(abc)) said.push("removed the second Swing marking");
+  }
 
   if (!fixes.length) return { abc, fixes: [] };
   // apply from the end so earlier positions stay valid; an octave move replaces its note, inserts at the same spot go before it

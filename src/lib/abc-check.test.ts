@@ -40,3 +40,11 @@ describe("drum parts", () => {
     expect(r.problems).toEqual([]);
   });
 });
+
+describe("starting dynamic", () => {
+  it("accepts a dynamic at a part's entry after rests", async () => {
+    const abc = `X:1\nM:4/4\nL:1/4\nK:G\n%%score {RH LH}\nV:RH clef=treble name="Piano RH"\nV:LH clef=bass name="Piano LH"\n[V:RH] z4 | !mf! G A B d | !fermata!G4 |]\n[V:LH] !mp! G,4 | G,4 | !fermata!G,4 |]\n`;
+    const r = await checkAbc(abc);
+    expect(r.checks.some((c) => /No starting dynamic/.test(c.label))).toBe(false);
+  });
+});

@@ -189,9 +189,10 @@ export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResu
   const music = voiceMusic(abc);
   const noDyn = [...music.entries()]
     .filter(([, m]) => {
-      // mask decorations and annotations so "!mf!" or "^text" letters don't count as notes
+      // mask decorations and annotations so "!mf!" or "^text" letters don't count as notes;
+      // rests before a part's entry are skipped, its dynamic belongs on its first note
       const masked = m.replace(/![^!]*!|"[^"]*"|\[[A-Za-z]:[^\]]*\]/g, (x) => " ".repeat(x.length));
-      const head = m.slice(0, Math.max(0, masked.search(/[A-Ga-gz]/)));
+      const head = m.slice(0, Math.max(0, masked.search(/[A-Ga-g]/)));
       return !/!(p{1,3}|mp|mf|f{1,3}|sfz|fp)!/.test(head);
     })
     .map(([id]) => voiceLabel(abc, id));

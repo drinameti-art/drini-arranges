@@ -144,7 +144,7 @@ Two flutes and piano (sketch)
 
 Jazz and swing (two jazz sketches)
 - ii–V–I harmony with turnarounds: Gm7 C7 Fmaj7 D7, with secondary dominants (A7 D7 G7 C7) before the final cadence. 60% or more of chords are sevenths. Always write chord symbols above.
-- Swing: write swung eighths as a quarter–eighth triplet (or mark "Swing" at the start). The melody uses chromatic approach notes and arpeggios of the chord sevenths.
+- Swing: write swung eighths as a quarter–eighth triplet, or straight eighths with "Swing" marked once, in the tempo line (Q:"Swing" 1/4=132), never also as a "^Swing" annotation. The melody uses chromatic approach notes and arpeggios of the chord sevenths.
 - Left hand: bass note on beats 1 and 3, a three-note shell or rootless chord (3rd, 5th, 7th) on beats 2 and 4 in the middle register (G3, then Bb3 D4 F4).
 - Full jazz arrangement blueprint (from a published solo-keyboard swing arrangement of a 32-bar standard that Drin chose as the model). Use this plan whenever the user asks for a jazz arrangement, for any ensemble; the parts named below for piano go to the bass, comping and melody instruments of a band. With no length given, ignore the 16-bar default and write 40–64 bars; for a short request keep the order and shorten each stage.
   1. Intro, 4 bars: a vamp on ii – passing diminished – vi9 – VI9 (in C: Dm7 D#dim7 Am9 A9), or the last 4 bars of the tune. Left hand sparse off-beat chord stabs (rest on beat 1, short chords on the "and"); right hand a lyrical pickup line leading into the melody. Mark "Swing" at the start.
@@ -196,7 +196,7 @@ Pop (and singer-songwriter ballads)
 
 Jazz (swing, ballads and bossa)
 - Harmony from ii–V–I with seventh chords on every chord and extensions (9, 11 on minor chords, 13 and altered b9/#9 on dominants). Turnarounds I–vi–ii–V or iii–VI–ii–V at phrase ends; secondary dominants before targets; tritone substitutes (bII7) at cadences. Always write chord symbols.
-- Swing feel: swung eighths written as quarter–eighth triplets, or "^Swing" at the start (section 10). Accents on off-beats and on the "and" of 2 and 4; anticipate the downbeat by an eighth.
+- Swing feel: swung eighths written as quarter–eighth triplets, or "Swing" marked once in the tempo line (Q:"Swing" 1/4=132; section 10). Accents on off-beats and on the "and" of 2 and 4; anticipate the downbeat by an eighth.
 - Bass: a walking line of four quarters per bar, the root on the first beat of each chord, chord tones and passing notes in between, a chromatic approach note a semitone above or below the next root on the last beat. Use a two-beat feel (roots and fifths in halves) for the first chorus and walk in the second.
 - Piano: shell or rootless voicings with the guide tones (third and seventh) in the middle register (section 10), comping in short off-beat chords rather than on every beat. Melody lines use chord arpeggios, enclosures and chromatic approach notes.
 - Ballad: straight eighths, slower harmonic rhythm, rich voicings. Bossa nova: straight eighths, bass on 1 and the "and" of 2, syncopated chords.

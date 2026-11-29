@@ -38,3 +38,11 @@ describe("autoFix combined", () => {
     expect(r.abc).toContain("[V:1] !mf!G A B | c d e | !fermata!d3 |]");
   });
 });
+
+describe("autoFix swing marking", () => {
+  it("keeps Swing once, in the tempo line", async () => {
+    const r = await autoFix(`X:1\nM:4/4\nL:1/8\nQ:"Swing" 1/4=132\nK:A\nV:1 clef=treble name="Piano RH"\n[V:1] "^Swing""Amaj9" !mf! c2 B2 A4 | !fermata!A8 |]\n`);
+    expect(r.abc).not.toMatch(/\^Swing/);
+    expect(r.abc).toMatch(/Q:"Swing"/);
+  });
+});
