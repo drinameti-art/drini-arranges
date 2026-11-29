@@ -37,3 +37,4 @@ use the editor.
 - Custom Paddle Billing uses authenticated server-created transactions and customer ownership matching, never browser checkout success as proof of entitlement; raw signed webhooks are the only payment-to-plan authority.
 - Keep Paddle catalogs and subscription event ordering durable and environment-scoped; catalog leases avoid concurrent setup and atomic event processing ignores duplicates/stale events without canceling another active subscription.
 - Load Paddle.js dynamically on a checkout gesture and initialize it once per page; retain past-due access during Paddle payment recovery until the subscription is effectively paused or canceled.
+- Every route declares staticData.sitemap; /sitemap.xml is derived from the router (src/lib/sitemap.ts) so public pages stay listed automatically.

@@ -9,6 +9,7 @@ import { useAccount } from "@/components/drini/auth";
 import { keyName, optionLabel, useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/scores")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "My scores · DriniArranges" },

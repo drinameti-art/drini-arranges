@@ -18,6 +18,7 @@ import { Route as RecordRouteImport } from './routes/record'
 import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScoresRouteImport } from './routes/scores'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -68,6 +69,11 @@ const ScoresRoute = ScoresRouteImport.update({
   path: '/scores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudioRoute = StudioRouteImport.update({
   id: '/studio',
   path: '/studio',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scores': typeof ScoresRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scores': typeof ScoresRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scores': typeof ScoresRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/refunds'
     | '/reset-password'
     | '/scores'
+    | '/sitemap.xml'
     | '/studio'
     | '/templates'
     | '/terms'
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/refunds'
     | '/reset-password'
     | '/scores'
+    | '/sitemap.xml'
     | '/studio'
     | '/templates'
     | '/terms'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/refunds'
     | '/reset-password'
     | '/scores'
+    | '/sitemap.xml'
     | '/studio'
     | '/templates'
     | '/terms'
@@ -193,6 +205,7 @@ export interface RootRouteChildren {
   RefundsRoute: typeof RefundsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScoresRoute: typeof ScoresRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudioRoute: typeof StudioRoute
   TemplatesRoute: typeof TemplatesRoute
   TermsRoute: typeof TermsRoute
@@ -264,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studio': {
       id: '/studio'
       path: '/studio'
@@ -305,6 +325,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundsRoute: RefundsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ScoresRoute: ScoresRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudioRoute: StudioRoute,
   TemplatesRoute: TemplatesRoute,
   TermsRoute: TermsRoute,

@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { PageShell } from "@/components/drini/TopBar";
 
 export const Route = createFileRoute("/templates")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Templates · DriniArranges" },

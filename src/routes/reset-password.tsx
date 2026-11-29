@@ -6,8 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Reset password · DriniArranges" },
+    { name: "robots", content: "noindex" },
     { name: "description", content: "Securely reset the password for your DriniArranges account." },
     { property: "og:title", content: "Reset password · DriniArranges" },
     { property: "og:description", content: "Securely reset the password for your DriniArranges account." },

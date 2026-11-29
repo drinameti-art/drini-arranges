@@ -3,6 +3,7 @@ import { PageShell } from "@/components/drini/TopBar";
 import { CONTACT_EMAIL, LegalPage, type LegalSection } from "@/components/drini/Legal";
 
 export const Route = createFileRoute("/refunds")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Refund policy · DriniArranges" },

@@ -6,6 +6,7 @@ import { PaddleCheckoutButton } from "@/components/drini/PaddleCheckout";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/pricing")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Pricing · DriniArranges" },

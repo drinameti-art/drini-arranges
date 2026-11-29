@@ -14,6 +14,7 @@ import { DriniProgress } from "@/components/drini/DriniProgress";
 import { scoreParts } from "@/lib/abc-tools";
 
 export const Route = createFileRoute("/studio")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Studio · DriniArranges" },

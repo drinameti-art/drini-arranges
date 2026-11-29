@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { paddleEnvironment, PADDLE_EVENTS, subscriptionEventSchema } from "@/lib/paddle-rules";
 
 export const Route = createFileRoute("/api/public/paddle-webhook")({
+  staticData: { sitemap: false },
   server: { handlers: {
     POST: async ({ request }) => {
       const secret = process.env["PADDLE_WEBHOOK_SECRET"];

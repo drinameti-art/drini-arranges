@@ -3,6 +3,7 @@ import { PageShell } from "@/components/drini/TopBar";
 import { CONTACT_EMAIL, LegalPage, type LegalSection } from "@/components/drini/Legal";
 
 export const Route = createFileRoute("/copyright")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Copyright · DriniArranges" },

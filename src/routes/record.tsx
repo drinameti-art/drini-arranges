@@ -7,6 +7,7 @@ import { formatTime, storeEnsemble, useMelodyRecorder } from "@/components/drini
 import { keyName, noteName, useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/record")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Hum your melody · DriniArranges" },

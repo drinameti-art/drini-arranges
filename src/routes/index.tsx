@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { PaddleCheckoutButton } from "@/components/drini/PaddleCheckout";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "DriniArranges — your music, arranged" },
