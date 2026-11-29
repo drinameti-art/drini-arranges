@@ -12,5 +12,7 @@ Verification limitations: Google browser authorization, delivered signup/reset e
 - [x] Wire signed-in overlay checkout on pricing and landing cards, login return, success notification and plan refresh.
 - [x] Add signed webhook, account/subscription mapping and customer portal with EN/SQ text; preserve plan protection and limits.
 - [x] Verify signature/status/catalog rules, rollback-only database mapping and access rules, and signed-in/out browser flows; provide exact webhook URL and domain-approval instructions in PADDLE_SETUP.md.
-- [ ] Owner adds PADDLE_API_KEY, PADDLE_CLIENT_TOKEN and PADDLE_WEBHOOK_SECRET through Project Settings → Secrets. Blocker: owner credentials; never request them in chat.
-- [ ] Exercise real Paddle catalog creation, notification delivery, an approved-domain purchase, and a real portal session. Blockers: owner credentials, publishing, and Paddle domain approval. No real checkout, product creation, or publication was performed in this task.
+- [x] Owner credentials configured securely: PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, PADDLE_ENV, and PADDLE_WEBHOOK_SECRET.
+- [x] Create Pro and Studio in the owner's Paddle account and connect pricing to their persisted production price IDs. Verified EUR 29.99 week/1 and EUR 59.99 month/1 via Paddle API; 26 Paddle tests pass.
+- [x] Exercise both pricing buttons while signed in; diagnose the provider refusal without submitting a payment. Paddle returns transaction_checkout_not_enabled because account onboarding is incomplete.
+- [ ] Complete Paddle onboarding and checkout approval, then verify overlay checkout, notification delivery, a purchase, and a real portal session. Blocker: owner must complete Paddle onboarding; publishing and domain approval remain unverified. No payment or publication performed.
