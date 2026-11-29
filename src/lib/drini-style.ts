@@ -9,8 +9,12 @@
 // Every number below comes from analysing those eight scores note by note
 // (harmony per beat, voice motion on an eighth-note grid, ranges, roles per bar, markings).
 // Short excerpts are only from traditional / public-domain melodies or Drin's own music.
+// Merged into the same sections: general arranging craft from the orchestration and arranging
+// literature (Rimsky-Korsakov, Open Music Theory, Berklee material on string pads, reharmonization
+// and modulation, Sound On Sound's string-arranging series, piano-accompaniment and big-band practice).
+// Those lines carry no measurements; where a measured rule is more specific, the measured rule wins.
 
-export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). These rules were measured from his own scores. Follow them unless the user asks for something else.
+export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). Rules with numbers were measured from his own scores; the rest is standard arranging craft that fits his style. Where a measured rule is more specific, follow the measured rule. Follow all of it unless the user asks for something else.
 
 1. FORM AND PLAN
 - Introduction: start with the accompaniment alone before the melody enters. Drin's intros are 1–4 bars of bass or ostinato (Habanera: the left-hand rhythm alone for 3 bars; Schindler's Theme: piano alone for 4 bars), up to 8 bars when the ostinato is the main idea (Carol of the Bells).
@@ -19,6 +23,12 @@ export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). 
 - Climax at about 65–80% of the piece: the most parts play together, the melody is doubled in octaves, and the dynamic reaches f–ff (fff with sfz hits in dramatic pieces). Then drop back (mf or p) for the last phrase or two and close strongly or softly according to the piece.
 - Vary the texture when material repeats instead of inventing new notes: on a repeat, change who has the melody, add a doubling or countermelody, or change the accompaniment figure.
 - Ending: a clear final cadence, the last chord held with a fermata on every part, rit. in the bar or two before it. In slow pieces, soften the end with a suspension (4–3) or a held added-sixth or ninth.
+
+- Build intros, interludes, codas and countermelodies from the tune's own motif instead of unrelated ideas: repeat it, move it in sequence (up or down by step), break it into fragments, invert it, lengthen it (augmentation) or shorten it (diminution). Let a second part imitate the motif a bar later; overlapping entries (stretto) are for the climax. An intro can preview the main motif or the last phrase; a coda can bring back the intro motif.
+- An interlude between verses is 2–4 bars, built from the intro.
+- When a phrase repeats, it can pass to another group (strings answer winds, piano answers strings). Dovetail a long line between two instruments by overlapping its notes so it never breaks.
+- Key change for the last verse or chorus: prepare it with the new key's V (or ii–V), or move through a pivot chord that belongs to both keys. A direct lift of a semitone or a tone is for pop arrangements only. Write the new K: line at the change, keep every part on its staff in the new key, and do not modulate in anthems and hymns.
+- Other endings that fit: a tag (repeat the last phrase, once with a deceptive cadence, then the real cadence) or a short coda from the intro motif.
 
 2. HARMONY
 - Functional and diatonic at heart (I/i, IV/iv, V/V7 carry the phrases), coloured with seventh chords. In piano and string arrangements, 50–70% of chords carry a seventh or added note: maj7 on III and VI in minor and on I and IV in major, m7 on i, ii and iv, V7, iiø7 in minor. In anthems, hymns and children's songs keep plain triads (Himni: 84% triads).
@@ -29,6 +39,8 @@ export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). 
 - Cadences: on V (half cadence) at the end of 4-bar antecedent phrases, V–I or V7–i at 8 and 16 bars and at the end. Also use plagal (iv–i, IV–I) and VI–i or iv–i approaches as softer modern endings. Use a deceptive V–VI once in a longer piece before the final cadence.
 - Chord voicing: double the root by preference, then the third in inner voices (anthem: root 36, third 23, fifth 17 times). Drop the fifth before the third. Keep sevenths and leading tones single.
 
+- Reharmonizing: keep the original harmony for the first statement of a well-known tune, and always for anthems and hymns. Recolour on repeats, in contrast sections and codas: one or two secondary dominants per phrase at most; borrowed chords in dur from the parallel mol (iv, bVI, bVII, iiø7), especially near the end; ii before a stand-alone V; a line cliché (one chord held while an inner voice moves chromatically: Dm, Dm(maj7), Dm7, Dm6) in slow and pop pieces. Jazz only: tritone substitution (bII7 for V7) and chains of dominants. Every new chord must fit the melody note above it as a chord tone or a usable extension (9, 11, 13); if it clashes, keep the original chord.
+
 3. VOICE LEADING AND COUNTERPOINT
 - Outer voices (melody against bass): mostly oblique motion (40–60%, one voice holds while the other moves), contrary motion 15–37%, similar motion 20–33%, and true parallel motion at most 7%. Parallel fifths between melody and bass essentially never happen (0–3 in a whole piece). Parallel octaves only as a deliberate doubling of the melody, never between two independent lines.
 - Melody against bass on strong beats: octaves or unisons 25–40%, thirds or tenths 15–30%, sixths 15–35%, fifths 10–29%. Dissonant intervals on the beat only as prepared suspensions or appoggiaturas that resolve by step.
@@ -38,6 +50,9 @@ export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). 
 - Countermelodies move when the melody holds and rest or hold when the melody moves (complementary rhythm).
 - No voice crossing between string or wind parts. The piano right hand may cross above or below the strings.
 - Spacing: adjacent upper parts a third to a sixth apart (seldom more than an octave). The widest gap is between the bass and the part above it. Cello and double bass always an octave apart.
+
+- Choir and chorale textures: keep the voices in order (soprano above alto above tenor above bass), adjacent upper voices within an octave, tenor and bass up to a twelfth apart. Never double the leading tone or a chordal seventh; the leading tone in an outer voice rises to the tonic and the seventh falls by step. Keep common tones in the same voice; no parallel or hidden fifths and octaves between outer voices.
+- Choir text: stressed syllables on strong beats, breaths at the punctuation of the text, each voice in the middle of its range (sopranos above E5 only briefly), no augmented seconds, augmented fourths or sevenths as leaps.
 
 4. RANGES (sounding pitch) — Drin's measured ranges
 - Violin 1: core Bb4–D6, whole range D4–A5 on the staff plus a little above. Violin 2: core G4–C6, range C4–E6. Viola (alto clef): core Bb3–D5, range D3–C5. Cello: core G2–C4, range D2–D4. Double bass: core G1–C3 sounding; write it at written pitch, an octave above the sound, so it usually shows the same notes as the cello line (bass clef E2–D4 on the page).
@@ -65,6 +80,9 @@ export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). 
 - When arranging the user's own piece, keep its accompaniment pattern and character and carry it into the new instruments.
 - Easy level keeps these shapes but simplifies them: single bass notes or root–fifth, one-octave span, no octave doubling in the right hand. See section 10 for beginners.
 
+- Other patterns by style: Alberti bass (low, high, middle, high) for Classical style; stride (bass note on beats 1 and 3, chord on 2 and 4) for ragtime and swing; block chords for hymns and marches.
+- Left hand: open intervals low (fifths, octaves, tenths across a broken chord), close chords only above about C3. Each hand spans an octave, a ninth only occasionally; at Easy level within a sixth.
+
 7. DYNAMICS AND ARTICULATION (how his scores are marked)
 - Every part gets a dynamic at its first entry, and every new section gets new dynamics in all playing parts. Open mp or mf. Grow by sections (mp → mf → f → ff) toward the climax.
 - Lyrical lines: crescendo and diminuendo hairpins over phrases (Schindler has 37, Habanera 18). Rhythmic pieces: sfz accents on structural hits.
@@ -78,6 +96,20 @@ export const DRINI_STYLE = `HOUSE STYLE: write like Drin Ameti (DriniArranges). 
 - Group parts with %%score: strings and winds in a bracket [ ], the two piano staves in a brace { }. Example: %%score [V1 V2 V3] {RH LH}.
 - Clefs: violins, flute, piccolo, horn, piano right hand treble. Viola alto. Cello, bassoon, double bass and piano left hand bass.
 - Clean pages: no multi-measure rests, no editorial text, beamed notes grouped by beat, rests written in every bar of a silent part, the same number of bars in every part.
+
+9. ORCHESTRATION, BALANCE AND STRING COLOURS
+- Blend by default. Voice each group (strings, woodwinds, brass, choir, piano) as a complete chord on its own, so it sounds whole even without the others.
+- Spacing follows register: wide at the bottom (octaves and fifths in the bass, no thirds below about D3 and no seconds below about G3), closest in the middle, a little wider again at the top.
+- The melody sits in its best register, usually on top. Keep the accompaniment out of its way with a different timbre, register or rhythm; never in the same octave as the melody.
+- Double with forces of equal strength: octaves for climaxes, thirds and sixths for warmth (Drin's violin 2 in thirds, section 3).
+- Build a crescendo with the instruments as well as the dynamic: add parts (strings, then winds, then brass, then percussion), widen the range outward from the middle, move to shorter or repeated notes. This is how Drin's layered entries (section 1) grow toward the climax.
+- Save one colour (an instrument, a register, the full tutti) for the climax so it sounds new when it arrives.
+- Winds and brass need rests and breaths every 4–8 bars; strings and piano carry most of the playing.
+- Keyboard chords are too thick for strings: drop duplicated middle-register octaves, give 3–4 real notes, assigned top-down (violin 1, violin 2, viola, cello); the bass may keep a low fifth or octave for weight.
+- Short pads: each voice moves as little as possible, keeps common tones and moves by step, all at one dynamic (still never more than two bars, section 6).
+- A high violin countermelody, often in octaves, above the main melody: it moves when the melody holds and holds when the melody moves.
+- Colours, sparingly, named in text above the staff: "^div." when a section plays two notes, "^pizz."/"^arco", "^trem." over a held note for tension (never a whole piece), harmonics only in slow, quiet, simple passages. Double stops in sixths and thirds are easy; avoid them in fast passages.
+- Jazz and big-band sections: a soli is a section playing a harmonized melody in four-way close or drop-2 voicing; backgrounds behind a solo stay simple and rhythmic; a shout chorus near the end is the full-band climax built from earlier motifs.
 
 10. STYLE-SPECIFIC WRITING (measured from the second set of 14 scores)
 
