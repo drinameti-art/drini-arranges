@@ -7,13 +7,16 @@ import { Link } from "@tanstack/react-router";
 
 type Props = {
   msgs: Msg[]; busy: boolean; onSend: (text: string) => void;
+  /** Chat changes left for the current score (undefined = unknown). */
+  left?: { n: number; limit: number } | undefined;
   /** Versions of the score on screen; clicking one goes back to it. */
   drafts?: Draft[]; current?: number; onRestore?: (n: number) => void;
   /** Suggestions that fit the score on screen. */
   chips?: string[];
 };
 
-export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore, chips }: Props) {
+export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore, chips, left }: Props) {
+  const out = left?.n === 0;
   const [text, setText] = useState("");
   const { t } = useLang();
   const end = useRef<HTMLDivElement>(null);
@@ -22,7 +25,7 @@ export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore,
 
   const send = (q: string) => {
     const v = q.trim();
-    if (!v || busy) return;
+    if (!v || busy || out) return;
     setText("");
     onSend(v);
   };
@@ -80,19 +83,21 @@ export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore,
 
       <div className="flex flex-wrap gap-2 pb-3">
         {(chips?.length ? chips : [t("chat.q1"), t("chat.q2"), t("chat.q3")]).map((q) => (
-          <button key={q} disabled={busy} onClick={() => send(q)} className="pill disabled:opacity-50 min-h-9 border border-cream/20 text-cream/90 transition-colors hover:border-gold hover:text-gold">{q}</button>
+          <button key={q} disabled={busy || out} onClick={() => send(q)} className="pill disabled:opacity-50 min-h-9 border border-cream/20 text-cream/90 transition-colors hover:border-gold hover:text-gold">{q}</button>
         ))}
       </div>
 
+      {left && <p className={`pb-2 text-xs ${out ? "text-gold" : "text-cream/55"}`}>{out ? t("chat.none", { limit: left.limit }) : t("chat.left", { n: left.n, limit: left.limit })}</p>}
       <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex items-center gap-2 rounded-xl bg-ink-soft p-1.5">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t("chat.ph")}
+          placeholder={out ? t("chat.limitPh") : t("chat.ph")}
+          disabled={out}
           aria-label={t("chat.label")}
           className="min-h-11 flex-1 bg-transparent px-2.5 text-sm text-cream placeholder:text-cream/45 focus:outline-none"
         />
-        <button type="submit" disabled={busy} aria-label={t("chat.send")} className="flex disabled:opacity-50 h-11 w-11 items-center justify-center rounded-[10px] bg-primary text-primary-foreground hover:bg-primary-hover">
+        <button type="submit" disabled={busy || out} aria-label={t("chat.send")} className="flex disabled:opacity-50 h-11 w-11 items-center justify-center rounded-[10px] bg-primary text-primary-foreground hover:bg-primary-hover">
           <ArrowUp className="h-4 w-4" />
         </button>
       </form>

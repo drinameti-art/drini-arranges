@@ -48,6 +48,23 @@ const defaultRequest: ArrangeRequest = {
 
 type Meta = { ensemble: string; level: string; id: string };
 
+// Revision tickets from the server, per score id: they carry how many chat changes are left.
+const TICKETS = "drini.tickets";
+type TicketInfo = { ticket: string; left: number; limit: number };
+function loadTickets(): Record<string, TicketInfo> {
+  try { return JSON.parse(localStorage.getItem(TICKETS) ?? "{}") as Record<string, TicketInfo>; } catch { return {}; }
+}
+function saveTicket(id: string, info: TicketInfo) {
+  try {
+    const all = loadTickets();
+    all[id] = info;
+    // keep the 200 most recent
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 200))) delete all[k];
+    localStorage.setItem(TICKETS, JSON.stringify(all));
+  } catch { /* storage full or blocked */ }
+}
+
 /** All Studio state for talking to Drini: the current score, its checks, the chat and loading flags. */
 export function useDrini() {
   const [score, setScore] = useState<Score>(initialScore);
@@ -66,6 +83,14 @@ export function useDrini() {
   };
   const [arranging, setArranging] = useState(false);
   const [revising, setRevising] = useState(false);
+  const [left, setLeft] = useState<{ n: number; limit: number } | undefined>(undefined);
+  const keepTicket = (id: string, r: { ticket?: string | undefined; revisionsLeft?: number | undefined }, isNew: boolean) => {
+    if (!r.ticket || r.revisionsLeft === undefined) return;
+    const prev = loadTickets()[id];
+    const limit = isNew || !prev ? r.revisionsLeft : Math.max(prev.limit, r.revisionsLeft);
+    saveTicket(id, { ticket: r.ticket, left: r.revisionsLeft, limit });
+    if (current.current?.id === id || isNew) setLeft({ n: r.revisionsLeft, limit });
+  };
   // which saved score is on screen, so revisions update it instead of adding a new one
   const current = useRef<Meta | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -119,7 +144,13 @@ export function useDrini() {
    * and only if serious problems remain ask Drini to fix them once. Then show it.
    */
   const apply = useCallback(async (res: DriniResult, meta: Meta, isNew: boolean, label = "", base = "") => {
-    if (!res.ok) { say(res.error + (/credit/i.test(res.error) ? tr("msg.credits") : "")); return; }
+    keepTicket(meta.id, res, isNew);
+    if (!res.ok) {
+      const lim = /^REVISION_LIMIT:(\d+)/.exec(res.error);
+      if (lim) { setLeft({ n: 0, limit: Number(lim[1]) }); say(tr("chat.none", { limit: lim[1]! })); return; }
+      say(res.error + (/credit/i.test(res.error) ? tr("msg.credits") : ""));
+      return;
+    }
     const tidy = async (abc: string, from: string) => {
       const merged = resolveRevision(from, abc).abc;
       const fixed = await autoFix(beamAbc(merged)).catch(() => ({ abc: beamAbc(merged), fixes: [] as string[] }));
@@ -135,8 +166,9 @@ export function useDrini() {
     if (serious(result).length) {
       try {
         const fix = await reviseFn({
-          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], level: meta.level, lang: getLang() },
+          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], level: meta.level, ticket: loadTickets()[meta.id]?.ticket, kind: "fix", lang: getLang() },
         });
+        keepTicket(meta.id, fix, false);
         if (fix.ok) {
           const fixedAbc = await tidy(fix.arrangement.abc, a.abc);
           const fixed = await checkAbc(fixedAbc, meta.level);
@@ -246,7 +278,7 @@ export function useDrini() {
       if (await needSignIn()) return;
       setRevising(true);
       try {
-        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, level: current.current?.level, lang: getLang() } });
+        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, level: current.current?.level, ticket: current.current ? loadTickets()[current.current.id]?.ticket : undefined, kind: "chat", lang: getLang() } });
         await apply(res, current.current ?? { id: newId(), ensemble: "Piano 4 hands", level: "Easy" }, false, v.slice(0, 60), score.abc);
       } catch {
         say(tr("msg.fail"));
@@ -260,6 +292,7 @@ export function useDrini() {
   /** Show a saved score again. */
   const open = useCallback(async (saved: SavedScore) => {
     current.current = { id: saved.id, ensemble: saved.ensemble, level: saved.level };
+    { const k = loadTickets()[saved.id]; setLeft(k ? { n: k.left, limit: k.limit } : undefined); }
     setCurrentId(saved.id);
     const abc = beamAbc(saved.abc);
     const opened: Score = { title: saved.title, key: saved.key, meter: saved.meter, bars: saved.bars, abc, notes: saved.notes };
@@ -310,13 +343,14 @@ export function useDrini() {
     const bars = (fixed.match(/^\[V:[^\]]+\][^\n]*/m)?.[0].match(/\|/g)?.length ?? 8);
     current.current = null;
     setCurrentId(null);
+    setLeft(undefined);
     const next: Score = { title, key: abcKeyName(fixed) ?? "", meter, bars, abc: fixed, notes: [], example: true };
     setScore(next);
     setChecks(result.checks);
     remember(next, result.checks, "", true);
   }, []);
 
-  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, preview };
+  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, preview, left };
 }
 
 // ---- demo helpers ----

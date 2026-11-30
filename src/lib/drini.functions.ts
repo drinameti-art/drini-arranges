@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { REVISION_LIMIT, REVISION_LIMITS } from "./revision-limits";
+import type { Plan } from "./plan-limits";
 import { meterArrangement } from "./plan-limits";
 
 const lang = z.enum(["en", "sq"]).optional();
@@ -39,13 +41,20 @@ const reviseInput = z.object({
   message: z.string().min(1).max(4000),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(20),
   level: z.string().max(30).optional(),
+  ticket: z.string().max(600).optional(),
+  kind: z.enum(["chat", "fix"]).default("chat"),
   lang,
 });
 
 /** Limit check before the AI call; one usage row only after a successful arrangement. */
 async function metered<T extends { ok: boolean }>(ctx: { supabase: Parameters<typeof import("./usage.server").fetchUsage>[0]; userId: string }, run: () => Promise<T>) {
   const { fetchUsage, recordUsage } = await import("./usage.server");
-  return meterArrangement({ usage: () => fetchUsage(ctx.supabase, ctx.userId), record: () => recordUsage(ctx.userId) }, run);
+  let plan: Plan = "free";
+  const res = await meterArrangement({ usage: async () => { const u = await fetchUsage(ctx.supabase, ctx.userId); plan = u.plan; return u; }, record: () => recordUsage(ctx.userId) }, run);
+  if (!res.ok) return { ...res, ticket: undefined as string | undefined, revisionsLeft: undefined as number | undefined };
+  // a fresh chat allowance for this arrangement
+  const { signTicket, newTicket } = await import("./revision-ticket.server");
+  return { ...res, ticket: await signTicket(newTicket(ctx.userId)), revisionsLeft: REVISION_LIMITS[plan] };
 }
 
 export const getUsage = createServerFn({ method: "GET" })
@@ -104,13 +113,25 @@ export const arrangeFromFile = createServerFn({ method: "POST" })
 export const revise = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => reviseInput.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { runDrini } = await import("./drini.server");
-    return runDrini([
+    const { fetchUsage } = await import("./usage.server");
+    const { readTicket, signTicket, newTicket } = await import("./revision-ticket.server");
+    const limit = REVISION_LIMITS[(await fetchUsage(context.supabase, context.userId)).plan];
+    // scores made before tickets existed start with a fresh allowance
+    const ticket = (await readTicket(data.ticket, context.userId)) ?? newTicket(context.userId);
+    const fix = data.kind === "fix" && ticket.f === 0;
+    if (!fix && ticket.n >= limit) {
+      return { ok: false as const, error: `${REVISION_LIMIT}:${limit}`, ticket: data.ticket, revisionsLeft: 0 };
+    }
+    const res = await runDrini([
       ...data.history.map((h) => ({ role: h.role, content: h.content })),
       {
         role: "user",
         content: `Here is the current score in ABC:\n${data.abc}\n\nRevise it: ${data.message}\n\n${data.level ? `The piece is at level ${data.level}: keep it within that level's limits unless the request asks to change the level. ` : ""}Change only what the request asks for and keep everything else note for note. If the request names bars without saying what is wrong ("fix bar 5"), look at those bars in every part for real musical problems (melody against the chord symbol, voice leading, rhythm and syncopation, voicing and register, playability, a weak or awkward line) and make a clear, audible improvement there; never reply that the bars are already fine while changing only an accidental's spelling. If you truly find nothing to improve, change nothing and ask what the user would like different in those bars. If the change concerns only some parts, return in "abc" just those parts' music lines ([V:id] lines with the same ids and the same line breaks as now, no header); the app puts them back into the score. If the change touches the header, the form or most parts, return the full revised score. In "summary", explain exactly what changed.${langNote(data.lang)}`,
       },
     ], { abc: data.abc, text: data.message, ...(data.level ? { level: data.level } : {}) });
+    if (!res.ok) return { ...res, ticket: await signTicket(ticket), revisionsLeft: Math.max(0, limit - ticket.n) };
+    const next = fix ? { ...ticket, f: 1 as const } : { ...ticket, n: ticket.n + 1, f: 0 as const };
+    return { ...res, ticket: await signTicket(next), revisionsLeft: Math.max(0, limit - next.n) };
   });

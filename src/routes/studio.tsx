@@ -98,7 +98,7 @@ function Studio() {
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
           {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
         </div>
-        <div className="lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} /></div>
+        <div className="lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} /></div>
       </main>
       <Link
         to="/record"
