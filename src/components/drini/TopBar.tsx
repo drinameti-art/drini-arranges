@@ -93,8 +93,8 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           {user && left && (
-            <span className="hidden text-sm text-graphite lg:inline" title={t("usage.left", { n: left.left, max: left.limit })}>
-              {t("usage.short", { n: left.left, max: left.limit })}
+            <span className="hidden text-sm text-graphite lg:inline" title={left.unlimited ? t("usage.unlimited") : t("usage.left", { n: left.left, max: left.limit })}>
+              {left.unlimited ? t("usage.unlimited") : t("usage.short", { n: left.left, max: left.limit })}
               {left.plan !== "free" && <> · {t(left.plan === "pro" ? "plan.pro" : "plan.studio")}</>}
             </span>
           )}

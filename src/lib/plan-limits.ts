@@ -3,7 +3,9 @@ export type Plan = "free" | "pro" | "studio";
 export const PLAN_LIMITS: Record<Plan, number> = { free: 3, pro: 15, studio: 30 };
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-export type Usage = { plan: Plan; limit: number; used: number; left: number; resetsAt: string };
+export type Usage = { plan: Plan; limit: number; used: number; left: number; resetsAt: string; unlimited?: boolean };
+/** Stand-in number for accounts without limits (JSON has no Infinity). */
+export const UNLIMITED = 9999;
 
 export function toPlan(p: unknown): Plan {
   return p === "pro" || p === "studio" ? p : "free";

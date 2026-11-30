@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { computeUsage, periodStart, toPlan, type Usage } from "./plan-limits";
+import { computeUsage, periodStart, toPlan, UNLIMITED, type Usage } from "./plan-limits";
 
 /** The signed-in user's plan and usage, read with their own (RLS-scoped) client. */
 export async function fetchUsage(supabase: SupabaseClient<Database>, userId: string, now = new Date()): Promise<Usage> {
@@ -15,7 +15,13 @@ export async function fetchUsage(supabase: SupabaseClient<Database>, userId: str
     .order("created_at", { ascending: true })
     .limit(200);
   if (e2) throw new Error("Could not read your usage");
-  return computeUsage(plan, (rows ?? []).map((r) => new Date(r.created_at)), now);
+  const usage = computeUsage(plan, (rows ?? []).map((r) => new Date(r.created_at)), now);
+  // accounts given the "unlimited" role (and the admin) are never limited
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  if ((roles ?? []).some((r) => r.role === "unlimited" || r.role === "admin")) {
+    return { ...usage, unlimited: true, limit: UNLIMITED, left: UNLIMITED };
+  }
+  return usage;
 }
 
 /** Count one new arrangement (service role: users cannot insert usage rows). */

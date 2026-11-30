@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { REVISION_LIMIT, REVISION_LIMITS } from "./revision-limits";
 import { asksFormationChange, changesFormation, FORMATION_LOCKED } from "./formation";
 import type { Plan } from "./plan-limits";
-import { meterArrangement } from "./plan-limits";
+import { meterArrangement, UNLIMITED } from "./plan-limits";
 
 const lang = z.enum(["en", "sq"]).optional();
 
@@ -52,11 +52,12 @@ const reviseInput = z.object({
 async function metered<T extends { ok: boolean }>(ctx: { supabase: Parameters<typeof import("./usage.server").fetchUsage>[0]; userId: string }, run: () => Promise<T>) {
   const { fetchUsage, recordUsage } = await import("./usage.server");
   let plan: Plan = "free";
-  const res = await meterArrangement({ usage: async () => { const u = await fetchUsage(ctx.supabase, ctx.userId); plan = u.plan; return u; }, record: () => recordUsage(ctx.userId) }, run);
+  let unlimited = false;
+  const res = await meterArrangement({ usage: async () => { const u = await fetchUsage(ctx.supabase, ctx.userId); plan = u.plan; unlimited = !!u.unlimited; return u; }, record: () => recordUsage(ctx.userId) }, run);
   if (!res.ok) return { ...res, ticket: undefined as string | undefined, revisionsLeft: undefined as number | undefined };
   // a fresh chat allowance for this arrangement
   const { signTicket, newTicket } = await import("./revision-ticket.server");
-  return { ...res, ticket: await signTicket(newTicket(ctx.userId)), revisionsLeft: REVISION_LIMITS[plan] };
+  return { ...res, ticket: await signTicket(newTicket(ctx.userId)), revisionsLeft: unlimited ? UNLIMITED : REVISION_LIMITS[plan] };
 }
 
 export const getUsage = createServerFn({ method: "GET" })
@@ -119,7 +120,8 @@ export const revise = createServerFn({ method: "POST" })
     const { runDrini } = await import("./drini.server");
     const { fetchUsage, fetchRevisionCounts, recordRevision } = await import("./usage.server");
     const { readTicket, signTicket } = await import("./revision-ticket.server");
-    const limit = REVISION_LIMITS[(await fetchUsage(context.supabase, context.userId)).plan];
+    const usage = await fetchUsage(context.supabase, context.userId);
+    const limit = usage.unlimited ? UNLIMITED : REVISION_LIMITS[usage.plan];
     // which arrangement this is: from the server-signed ticket, or (scores made before tickets) the score id
     const known = await readTicket(data.ticket, context.userId);
     if (!known) {

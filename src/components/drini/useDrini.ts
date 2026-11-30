@@ -89,7 +89,7 @@ export function useDrini() {
     const prev = loadTickets()[id];
     const limit = isNew || !prev ? r.revisionsLeft : Math.max(prev.limit, r.revisionsLeft);
     saveTicket(id, { ticket: r.ticket, left: r.revisionsLeft, limit });
-    if (current.current?.id === id || isNew) setLeft({ n: r.revisionsLeft, limit });
+    if (current.current?.id === id || isNew) setLeft(limit >= 1000 ? undefined : { n: r.revisionsLeft, limit });
   };
   // which saved score is on screen, so revisions update it instead of adding a new one
   const current = useRef<Meta | null>(null);
@@ -295,7 +295,7 @@ export function useDrini() {
   /** Show a saved score again. */
   const open = useCallback(async (saved: SavedScore) => {
     current.current = { id: saved.id, ensemble: saved.ensemble, level: saved.level };
-    { const k = loadTickets()[saved.id]; setLeft(k ? { n: k.left, limit: k.limit } : undefined); }
+    { const k = loadTickets()[saved.id]; setLeft(k && k.limit < 1000 ? { n: k.left, limit: k.limit } : undefined); }
     setCurrentId(saved.id);
     const abc = beamAbc(saved.abc);
     const opened: Score = { title: saved.title, key: saved.key, meter: saved.meter, bars: saved.bars, abc, notes: saved.notes };
