@@ -64,6 +64,20 @@
       "when": 1796026315852,
       "tag": "0008_drop_public_preview_read",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796055927772,
+      "tag": "0009_create_revision_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796055951708,
+      "tag": "0010_lock_revision_usage_writes",
+      "breakpoints": true
     }
   ]
 }
