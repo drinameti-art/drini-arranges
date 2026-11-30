@@ -148,6 +148,9 @@ export function useDrini() {
     if (!res.ok) {
       const lim = /^REVISION_LIMIT:(\d+)/.exec(res.error);
       if (lim) { setLeft({ n: 0, limit: Number(lim[1]) }); say(tr("chat.none", { limit: lim[1]! })); return; }
+      if (res.error === "FORMATION_LOCKED") { say(tr("chat.formation")); return; }
+      if (res.error === "FIX_USED") return;
+      if (res.error === "NO_TICKET") { say(tr("chat.noTicket")); return; }
       say(res.error + (/credit/i.test(res.error) ? tr("msg.credits") : ""));
       return;
     }
@@ -166,7 +169,7 @@ export function useDrini() {
     if (serious(result).length) {
       try {
         const fix = await reviseFn({
-          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], level: meta.level, ticket: loadTickets()[meta.id]?.ticket, kind: "fix", lang: getLang() },
+          data: { abc: a.abc.slice(0, 20000), message: `Fix these problems: ${result.problems.join(" ")}`, history: [], level: meta.level, ticket: loadTickets()[meta.id]?.ticket, scoreId: meta.id, kind: "fix", lang: getLang() },
         });
         keepTicket(meta.id, fix, false);
         if (fix.ok) {
@@ -278,7 +281,7 @@ export function useDrini() {
       if (await needSignIn()) return;
       setRevising(true);
       try {
-        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, level: current.current?.level, ticket: current.current ? loadTickets()[current.current.id]?.ticket : undefined, kind: "chat", lang: getLang() } });
+        const res = await reviseFn({ data: { abc: score.abc.slice(0, 20000), message: v.slice(0, 4000), history: prior, level: current.current?.level, ticket: current.current ? loadTickets()[current.current.id]?.ticket : undefined, scoreId: current.current?.id, kind: "chat", lang: getLang() } });
         await apply(res, current.current ?? { id: newId(), ensemble: "Piano 4 hands", level: "Easy" }, false, v.slice(0, 60), score.abc);
       } catch {
         say(tr("msg.fail"));

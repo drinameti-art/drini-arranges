@@ -1,7 +1,6 @@
-// Signed "revision tickets": each arrangement gets a ticket from the server, and every chat revision
-// trades it for the next one with the count increased. The browser can't edit the count (the HMAC
-// would no longer match), so the per-arrangement chat limit is enforced on the server without a
-// database table. One automatic fix pass is allowed per step and does not count.
+// Signed "revision tickets": each new arrangement gets a ticket from the server naming its arrangement
+// id. The browser can't forge or change it (HMAC), and the chat revisions used for that id are counted
+// in the revision_usage table, so the per-arrangement chat limit is enforced on the server.
 type Ticket = { a: string; u: string; n: number; f: 0 | 1; t: number };
 
 const enc = new TextEncoder();
