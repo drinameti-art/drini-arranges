@@ -1,6 +1,6 @@
 // Client-side sanity checks for Drini's ABC output (parse, bar lengths, voice alignment, ranges).
 import { checkLevelWith, levelOf } from "./levels";
-import { checkVoiceLeading, keyAccidentals, makeSpeller, type NoteEvent } from "./harmony";
+import { checkVoiceLeading, isFourPart, keyAccidentals, makeSpeller, type NoteEvent } from "./harmony";
 
 export type Check = { ok: boolean; label: string };
 export type CheckResult = { checks: Check[]; problems: string[] };
@@ -33,6 +33,18 @@ function voiceNames(abc: string): string[] {
   const score = /^%%(?:score|staves)\s+(.+)$/m.exec(abc)?.[1];
   const order = score ? score.replace(/[{}()[\]|]/g, " ").split(/\s+/).filter(Boolean) : [...defs.keys()];
   return order.map((id) => defs.get(id) ?? id);
+}
+
+/** Pitch class of the tonic (C = 0) from the tune's key, if abcjs reports one. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function tonicOf(tune: any): number | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const key = tune?.lines?.find((l: any) => l.staff)?.staff?.[0]?.key;
+  const root = String(key?.root ?? "");
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[root.toUpperCase()[0] ?? ""];
+  if (base === undefined) return undefined;
+  const acc = key?.acc === "sharp" || key?.acc === "#" ? 1 : key?.acc === "flat" || key?.acc === "b" ? -1 : 0;
+  return (base + acc + 12) % 12;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -159,8 +171,14 @@ export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResu
         .filter((v) => !v.perc)
         .map(({ name, events }) => ({ name, events })),
       barLen,
+      { tonicPc: tonicOf(tune) },
     );
     const first = (k: string) => issues.find((x) => x.kind === k);
+    if (isFourPart(voices.map((_, i) => names[i] ?? ""))) {
+      const fp = issues.find((x) => ["contrary", "hidden", "overlap", "melodic", "doubling"].includes(x.kind));
+      const LABEL: Record<string, string> = { contrary: "Contrary 5ths / 8ves", hidden: "Hidden 5th / 8ve", overlap: "Voices overlap", melodic: "Awkward leap", doubling: "Doubled leading tone" };
+      checks.push(fp ? { ok: false, label: `${LABEL[fp.kind]} in bar ${fp.bar}` } : { ok: true, label: "Four-part rules" });
+    }
     const par = first("parallel");
     if (voices.length >= 2) {
       checks.push(par ? { ok: false, label: `Parallel 5ths / 8ves in bar ${par.bar}` } : { ok: true, label: "No parallel 5ths / 8ves" });

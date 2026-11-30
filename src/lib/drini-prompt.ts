@@ -113,6 +113,8 @@ export function styleFor(ctx: PromptContext): string {
     (/^- Impressionist/.test(b) && (named("lyrical") || has(/film|dream|impression|debussy|ambient/i, ctx.text))) ||
     (/^- Jazz/.test(b) && jazz));
   if (meas.length) out.push([fourteen[0], ...meas].join("\n"));
+  const fourPart = has(/choir|satb|chorale|hymn|himn|anthem|quartet|kuartet|soprano|alto\b|tenor|brass|four.part|kor\b/i, all);
+  if (fourPart) out.push(sec(15));
 
   // examples: the closest two or three
   const [exHead, ...examples] = P.examples;
