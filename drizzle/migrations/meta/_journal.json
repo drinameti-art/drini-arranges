@@ -57,6 +57,13 @@
       "when": 1796024275056,
       "tag": "0007_sheet_shop_explicit_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796026315852,
+      "tag": "0008_drop_public_preview_read",
+      "breakpoints": true
     }
   ]
 }

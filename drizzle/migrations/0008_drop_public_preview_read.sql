@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS sheet_previews_read ON storage.objects;
