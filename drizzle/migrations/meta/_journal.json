@@ -78,6 +78,13 @@
       "when": 1796055951708,
       "tag": "0010_lock_revision_usage_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796056438248,
+      "tag": "0011_add_unlimited_role",
+      "breakpoints": true
     }
   ]
 }
