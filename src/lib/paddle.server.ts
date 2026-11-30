@@ -17,10 +17,10 @@ export async function paddleRequest(config: PaddleConfig, path: string, method =
   if (!response.ok) throw new Error("Paddle request failed"); // Never expose provider bodies/credentials.
   return response.json();
 }
-async function entity(config: PaddleConfig, path: string, method = "GET", body?: unknown) {
+export async function entity(config: PaddleConfig, path: string, method = "GET", body?: unknown) {
   return z.object({ data: entitySchema }).parse(await paddleRequest(config, path, method, body)).data;
 }
-async function list(config: PaddleConfig, path: string): Promise<Entity[]> {
+export async function list(config: PaddleConfig, path: string): Promise<Entity[]> {
   const results: Entity[] = [];
   let next: string | null = path;
   for (let page = 0; next && page < 100; page++) {

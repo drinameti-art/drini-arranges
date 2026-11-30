@@ -25,11 +25,21 @@ The API key, client token, environment, and webhook signing secret are configure
 
    `https://id-preview--6c59350f-ac4f-434e-8868-bde652ff4126.lovable.app/api/public/paddle-webhook`
 
-4. Subscribe to `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, and `subscription.resumed`.
+4. Subscribe to `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, and **`transaction.completed`** (required for Sheet Music Shop downloads).
 5. Copy that destination's signing secret directly into `PADDLE_WEBHOOK_SECRET` in Project Settings → Secrets, then publish the updated configuration. Missing signing credentials cause the endpoint to return 503 rather than accepting unauthenticated changes.
 6. For testing without real money, use a separate Paddle test account, its credentials and its approved/configured test checkout domain; select `sandbox` in `PADDLE_ENV`. **Do not use test cards against the owner's live account.** Restore the matching live credentials and environment, then publish for live checkout.
 
 ## Catalog and behavior
+
+### Sheet Music Shop
+
+- `/shop` lists published PDFs; `/shop/admin` allows the owner account `drinameti15@gmail.com` to upload and manage them. No products are seeded. `/purchases` contains verified purchases and downloads.
+- One-time EUR prices are created/reused on the first checkout, scoped by environment and amount with a setup lease. Prices use Paddle's `digital-goods` tax category and `account_setting` tax mode; ensure that category and digital sheet music sales are approved in the Paddle account. Subscription products and limits are unchanged.
+- Server-created transactions store an immutable account/product/customer/price/environment snapshot. Only a matching, raw signed `transaction.completed` notification inserts a purchase. Duplicate transaction IDs are ignored. Browser checkout success only starts polling; it does not unlock a PDF.
+- Private full PDFs are stamped on every page with a copyright footer in an added 36-point bottom margin; original music and existing footers stay intact. Previews contain only the first page, diagonally watermarked.
+- The workspace blocked public buckets, so `sheet-previews` is currently **private**. Published watermarked previews are served through expiring read-only URLs, while full PDFs require a purchase or admin access and a five-minute signed link. To make the preview bucket public as originally requested, a workspace owner must allow public buckets in Settings → Privacy & Security; the bucket can then be switched to public. The shop works without that change.
+- Download link issuance is recorded in `downloaded_at` for refund support; this records access granted, not proof that a browser finished saving the file.
+- Verified locally: an authenticated admin uploaded a two-page draft, previewed it, downloaded the stamped PDF, and edited it. The temporary draft and files were removed after verification. Actual Paddle checkout and notification delivery still await account approval and configured notifications; no payment was made.
 
 - Both products are now stored in the private production `paddle_catalog`; signed-in checkout uses these price IDs without creating duplicate products. For a new environment, existing names/custom data and exact matching EUR amounts/intervals are reused, and a database lease serializes first-use setup.
 - Pro product: `pro_01m8kqce2dqapjr00tcg9e8zx4`; price: `pri_01m8kqceac0qx0r1sy5jxj8tqw`.

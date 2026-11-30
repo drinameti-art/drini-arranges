@@ -18,6 +18,7 @@ export const Route = createFileRoute("/refunds")({
 });
 
 const en: LegalSection[] = [
+  { h: "Digital sheet music", p: ["Sheet music PDFs from our Shop are purchased with a one-time Paddle payment. Digital sheet music downloads are non-refundable once downloaded, except where required by law. If a file is faulty or does not match its description, contact us for help or a refund. Your statutory consumer rights remain unaffected."] },
   { h: "Who handles payments", p: ["Payments for Pro and Studio are processed by our reseller, Paddle.com, who is the merchant of record for these orders. Paddle handles billing, receipts, taxes and refunds."] },
   { h: "Cancel any time", p: ["You can cancel your plan at any time from the link in your Paddle receipt or your account. Your plan stays active until the end of the period you have paid for, then it switches back to the free plan. You will not be charged again."] },
   { h: "14-day refund on your first payment", p: ["If DriniArranges is not right for you, ask for a refund within 14 days of your first payment for a plan and you get your money back in full, whatever the reason."] },
@@ -28,6 +29,7 @@ const en: LegalSection[] = [
 ];
 
 const sq: LegalSection[] = [
+  { h: "Partiturat digjitale", p: ["Partiturat PDF nga Dyqani blihen me një pagesë të vetme përmes Paddle. Shkarkimet e partiturave digjitale nuk rimbursohen pasi shkarkohen, përveç rasteve të kërkuara nga ligji. Nëse skedari ka defekt ose nuk përputhet me përshkrimin, na kontakto për ndihmë ose rimbursim. Të drejtat ligjore të konsumatorit mbeten të paprekura."] },
   { h: "Kush i trajton pagesat", p: ["Pagesat për Pro dhe Studio përpunohen nga rishitësi ynë, Paddle.com, i cili është shitësi zyrtar (merchant of record) për këto porosi. Paddle merret me faturimin, faturat, taksat dhe rimbursimet."] },
   { h: "Anulo kurdo", p: ["Mund ta anulosh paketën kurdo nga lidhja në faturën e Paddle ose nga llogaria jote. Paketa mbetet aktive deri në fund të periudhës së paguar, pastaj kthehet në paketën falas. Nuk do të tarifohesh më."] },
   { h: "Rimbursim brenda 14 ditëve për pagesën e parë", p: ["Nëse DriniArranges nuk është për ty, kërko rimbursim brenda 14 ditëve nga pagesa e parë për një paketë dhe i merr paratë plotësisht, pavarësisht arsyes."] },

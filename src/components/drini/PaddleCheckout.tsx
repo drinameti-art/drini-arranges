@@ -14,8 +14,8 @@ import { refreshUsage, useFreeLeft } from "./usage";
 
 // Initialize once per page, and load the browser-only SDK only on a user gesture.
 let paddlePromise: Promise<Paddle | undefined> | undefined;
-const checkoutListeners = new Set<(event: PaddleEventData) => void>();
-async function checkoutPaddle(token: string, environment: "production" | "sandbox") {
+export const checkoutListeners = new Set<(event: PaddleEventData) => void>();
+export async function checkoutPaddle(token: string, environment: "production" | "sandbox") {
   if (!paddlePromise) {
     paddlePromise = import("@paddle/paddle-js").then(({ initializePaddle }) => initializePaddle({
       token, environment, eventCallback: (event) => { for (const listener of checkoutListeners) listener(event); },

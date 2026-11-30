@@ -19,6 +19,7 @@ const nav = [
   { to: "/scores", label: "nav.scores" },
   { to: "/templates", label: "nav.templates" },
   { to: "/pricing", label: "nav.pricing" },
+  { to: "/shop", label: "nav.shop" },
 ] as const;
 
 /** Light / dark switch; the choice is remembered in this browser. */
@@ -118,6 +119,7 @@ export function TopBar() {
               <DropdownMenuLabel className="max-w-64 break-all text-sm font-normal">{user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to="/scores">{t("nav.scores")}</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to="/purchases">{t("shop.purchases")}</Link></DropdownMenuItem>
               {left && left.plan !== "free" && <DropdownMenuItem disabled={openingPortal} onSelect={() => void manageSubscription()}><CreditCard />{t("pay.manage")}</DropdownMenuItem>}
               <DropdownMenuItem disabled={signingOut} onSelect={() => void signOut()}><LogOut />{t("auth.signOut")}</DropdownMenuItem>
             </DropdownMenuContent>

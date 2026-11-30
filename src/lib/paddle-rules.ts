@@ -38,6 +38,7 @@ export function planForPrice(priceId: string, catalog: ReadonlyArray<{ price_id:
 }
 
 /** Only allow app-owned return destinations after authentication. */
-export function loginDestination(value: string | null): "/pricing" | "/studio" | "/scores" {
+export function loginDestination(value: string | null): "/pricing" | "/studio" | "/scores" | "/shop" | "/purchases" | "/shop/admin" {
+  if (value === "/shop" || value === "/purchases" || value === "/shop/admin") return value;
   return value === "/pricing" ? "/pricing" : value === "/studio" ? "/studio" : "/scores";
 }

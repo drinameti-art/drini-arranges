@@ -14,6 +14,7 @@ import { Route as CopyrightRouteImport } from './routes/copyright'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PurchasesRouteImport } from './routes/purchases'
 import { Route as RecordRouteImport } from './routes/record'
 import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -22,6 +23,9 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ShopIndexRouteImport } from './routes/shop.index'
+import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as ShopAdminRouteImport } from './routes/shop.admin'
 import { Route as ApiPublicPaddleWebhookRouteImport } from './routes/api/public/paddle-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +51,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PurchasesRoute = PurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecordRoute = RecordRouteImport.update({
@@ -89,6 +98,21 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopSlugRoute = ShopSlugRouteImport.update({
+  id: '/shop/$slug',
+  path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopAdminRoute = ShopAdminRouteImport.update({
+  id: '/shop/admin',
+  path: '/shop/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaddleWebhookRoute = ApiPublicPaddleWebhookRouteImport.update({
   id: '/api/public/paddle-webhook',
   path: '/api/public/paddle-webhook',
@@ -101,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/purchases': typeof PurchasesRoute
   '/record': typeof RecordRoute
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -109,6 +134,9 @@ export interface FileRoutesByFullPath {
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
+  '/shop/admin': typeof ShopAdminRoute
+  '/shop/': typeof ShopIndexRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +145,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/purchases': typeof PurchasesRoute
   '/record': typeof RecordRoute
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -125,6 +154,9 @@ export interface FileRoutesByTo {
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
+  '/shop/admin': typeof ShopAdminRoute
+  '/shop': typeof ShopIndexRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRoutesById {
@@ -134,6 +166,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/purchases': typeof PurchasesRoute
   '/record': typeof RecordRoute
   '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -142,6 +175,9 @@ export interface FileRoutesById {
   '/studio': typeof StudioRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
+  '/shop/admin': typeof ShopAdminRoute
+  '/shop/': typeof ShopIndexRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRouteTypes {
@@ -152,6 +188,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/privacy'
+    | '/purchases'
     | '/record'
     | '/refunds'
     | '/reset-password'
@@ -160,6 +197,9 @@ export interface FileRouteTypes {
     | '/studio'
     | '/templates'
     | '/terms'
+    | '/shop/$slug'
+    | '/shop/admin'
+    | '/shop/'
     | '/api/public/paddle-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -168,6 +208,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/privacy'
+    | '/purchases'
     | '/record'
     | '/refunds'
     | '/reset-password'
@@ -176,6 +217,9 @@ export interface FileRouteTypes {
     | '/studio'
     | '/templates'
     | '/terms'
+    | '/shop/$slug'
+    | '/shop/admin'
+    | '/shop'
     | '/api/public/paddle-webhook'
   id:
     | '__root__'
@@ -184,6 +228,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/privacy'
+    | '/purchases'
     | '/record'
     | '/refunds'
     | '/reset-password'
@@ -192,6 +237,9 @@ export interface FileRouteTypes {
     | '/studio'
     | '/templates'
     | '/terms'
+    | '/shop/$slug'
+    | '/shop/admin'
+    | '/shop/'
     | '/api/public/paddle-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -201,6 +249,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  PurchasesRoute: typeof PurchasesRoute
   RecordRoute: typeof RecordRoute
   RefundsRoute: typeof RefundsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -209,6 +258,9 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   TemplatesRoute: typeof TemplatesRoute
   TermsRoute: typeof TermsRoute
+  ShopSlugRoute: typeof ShopSlugRoute
+  ShopAdminRoute: typeof ShopAdminRoute
+  ShopIndexRoute: typeof ShopIndexRoute
   ApiPublicPaddleWebhookRoute: typeof ApiPublicPaddleWebhookRoute
 }
 
@@ -247,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/purchases': {
+      id: '/purchases'
+      path: '/purchases'
+      fullPath: '/purchases'
+      preLoaderRoute: typeof PurchasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/record': {
@@ -305,6 +364,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/$slug': {
+      id: '/shop/$slug'
+      path: '/shop/$slug'
+      fullPath: '/shop/$slug'
+      preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/admin': {
+      id: '/shop/admin'
+      path: '/shop/admin'
+      fullPath: '/shop/admin'
+      preLoaderRoute: typeof ShopAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/paddle-webhook': {
       id: '/api/public/paddle-webhook'
       path: '/api/public/paddle-webhook'
@@ -321,6 +401,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  PurchasesRoute: PurchasesRoute,
   RecordRoute: RecordRoute,
   RefundsRoute: RefundsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -329,6 +410,9 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   TemplatesRoute: TemplatesRoute,
   TermsRoute: TermsRoute,
+  ShopSlugRoute: ShopSlugRoute,
+  ShopAdminRoute: ShopAdminRoute,
+  ShopIndexRoute: ShopIndexRoute,
   ApiPublicPaddleWebhookRoute: ApiPublicPaddleWebhookRoute,
 }
 export const routeTree = rootRouteImport

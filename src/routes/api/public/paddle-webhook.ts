@@ -28,6 +28,16 @@ export const Route = createFileRoute("/api/public/paddle-webhook")({
       let input: unknown;
       try { input = JSON.parse(rawBody); } catch { return new Response("Invalid JSON", { status: 400 }); }
       const type = input && typeof input === "object" && "event_type" in input ? input.event_type : null;
+      if (type === "transaction.completed") {
+        const { sheetEventSchema } = await import("@/lib/shop-rules");
+        const parsed = sheetEventSchema.safeParse(input);
+        if (!parsed.success) return new Response("Ignored", { status: 200 });
+        try {
+          const { applySheetEvent } = await import("@/lib/shop.server");
+          await applySheetEvent(parsed.data, paddleEnvironment(process.env["PADDLE_ENV"]));
+          return new Response("OK", { status: 200 });
+        } catch { return new Response("Please retry", { status: 503 }); }
+      }
       if (!PADDLE_EVENTS.some((event) => event === type)) return new Response("Ignored", { status: 200 });
       const parsed = subscriptionEventSchema.safeParse(input);
       if (!parsed.success) return new Response("Invalid event", { status: 400 });

@@ -62,7 +62,7 @@ function Login() {
     setBusy(true); setMessage("");
     try {
       const destination = new URLSearchParams(window.location.search).get("redirect");
-      if (destination === "/pricing" || destination === "/studio") sessionStorage.setItem("drini:after-login", destination);
+      if (destination) sessionStorage.setItem("drini:after-login", loginDestination(destination));
       const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/login` });
       if (result.error) setMessage(t("auth.error"));
     } catch { setMessage(t("auth.error")); }

@@ -218,6 +218,221 @@ export type Database = {
           },
         ]
       }
+      shop_checkouts: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          customer_id: string
+          environment: string
+          price_id: string
+          product_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency: string
+          customer_id: string
+          environment: string
+          price_id: string
+          product_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          customer_id?: string
+          environment?: string
+          price_id?: string
+          product_id?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_checkouts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_checkouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_price_catalog: {
+        Row: {
+          amount_cents: number
+          environment: string
+          lease_token: string | null
+          lease_until: string | null
+          price_id: string | null
+          product_id: string
+        }
+        Insert: {
+          amount_cents: number
+          environment: string
+          lease_token?: string | null
+          lease_until?: string | null
+          price_id?: string | null
+          product_id: string
+        }
+        Update: {
+          amount_cents?: number
+          environment?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          price_id?: string | null
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_price_catalog_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_products: {
+        Row: {
+          created_at: string
+          currency: string
+          description: string
+          ensemble: string
+          id: string
+          level: string
+          licence_note: string
+          paddle_price_id: string | null
+          pages: number
+          pdf_path: string
+          preview_path: string
+          price_cents: number
+          published: boolean
+          rights: string
+          slug: string
+          subtitle: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          description?: string
+          ensemble: string
+          id?: string
+          level: string
+          licence_note?: string
+          paddle_price_id?: string | null
+          pages: number
+          pdf_path: string
+          preview_path: string
+          price_cents: number
+          published?: boolean
+          rights: string
+          slug: string
+          subtitle?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          description?: string
+          ensemble?: string
+          id?: string
+          level?: string
+          licence_note?: string
+          paddle_price_id?: string | null
+          pages?: number
+          pdf_path?: string
+          preview_path?: string
+          price_cents?: number
+          published?: boolean
+          rights?: string
+          slug?: string
+          subtitle?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      shop_purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          downloaded_at: string | null
+          environment: string
+          id: string
+          paddle_transaction_id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          downloaded_at?: string | null
+          environment: string
+          id?: string
+          paddle_transaction_id: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          downloaded_at?: string | null
+          environment?: string
+          id?: string
+          paddle_transaction_id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_purchases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -242,9 +457,22 @@ export type Database = {
         Args: { p_environment: string; p_plan: string; p_token: string }
         Returns: boolean
       }
+      claim_sheet_price: {
+        Args: {
+          p_amount: number
+          p_environment: string
+          p_product: string
+          p_token: string
+        }
+        Returns: boolean
+      }
+      has_role: {
+        Args: { role: Database["public"]["Enums"]["app_role"]; user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -371,6 +599,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

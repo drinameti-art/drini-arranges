@@ -1,0 +1,37 @@
+CREATE TYPE public.app_role AS ENUM ('admin');
+CREATE TABLE public.user_roles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, role public.app_role NOT NULL, UNIQUE(user_id,role));
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY roles_read_own ON public.user_roles FOR SELECT TO authenticated USING (user_id=auth.uid());
+CREATE FUNCTION public.has_role(user_id uuid, role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles r WHERE r.user_id=$1 AND r.role=$2) $$;
+REVOKE ALL ON FUNCTION public.has_role(uuid,public.app_role) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) TO authenticated,service_role;
+INSERT INTO public.user_roles(user_id,role) SELECT id,'admin'::public.app_role FROM auth.users WHERE lower(email)='drinameti15@gmail.com' ON CONFLICT DO NOTHING;
+CREATE TABLE public.shop_products (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text NOT NULL UNIQUE, title text NOT NULL, subtitle text NOT NULL DEFAULT '', description text NOT NULL DEFAULT '', ensemble text NOT NULL, level text NOT NULL CHECK(level IN ('Easy','Intermediate','Advanced')), pages int NOT NULL CHECK(pages>0), price_cents int NOT NULL CHECK(price_cents>0), currency text NOT NULL DEFAULT 'EUR' CHECK(currency='EUR'), rights text NOT NULL CHECK(rights IN ('original','public_domain','licensed')), licence_note text NOT NULL DEFAULT '', pdf_path text NOT NULL, preview_path text NOT NULL, paddle_price_id text, published boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), CHECK(rights<>'licensed' OR NOT published OR length(trim(licence_note))>0)
+);
+GRANT SELECT ON public.shop_products TO anon,authenticated;
+GRANT INSERT,UPDATE ON public.shop_products TO authenticated;
+GRANT ALL ON public.shop_products TO service_role;
+ALTER TABLE public.shop_products ENABLE ROW LEVEL SECURITY;
+CREATE POLICY shop_public_read ON public.shop_products FOR SELECT TO anon,authenticated USING(published);
+CREATE POLICY shop_admin_read ON public.shop_products FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE POLICY shop_admin_insert ON public.shop_products FOR INSERT TO authenticated WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE POLICY shop_admin_update ON public.shop_products FOR UPDATE TO authenticated USING(public.has_role(auth.uid(),'admin')) WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE TABLE public.shop_purchases (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, product_id uuid NOT NULL REFERENCES public.shop_products(id), paddle_transaction_id text NOT NULL UNIQUE, amount_cents int NOT NULL CHECK(amount_cents>0), currency text NOT NULL DEFAULT 'EUR', environment text NOT NULL CHECK(environment IN ('production','sandbox')), created_at timestamptz NOT NULL DEFAULT now(), downloaded_at timestamptz);
+GRANT SELECT ON public.shop_purchases TO authenticated;
+GRANT ALL ON public.shop_purchases TO service_role;
+ALTER TABLE public.shop_purchases ENABLE ROW LEVEL SECURITY;
+CREATE POLICY purchases_read_own ON public.shop_purchases FOR SELECT TO authenticated USING(user_id=auth.uid());
+CREATE INDEX shop_purchases_user_product ON public.shop_purchases(user_id,product_id);
+CREATE TABLE public.shop_checkouts (transaction_id text PRIMARY KEY, user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, product_id uuid NOT NULL REFERENCES public.shop_products(id), price_id text NOT NULL, customer_id text NOT NULL, amount_cents int NOT NULL, currency text NOT NULL, environment text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+GRANT ALL ON public.shop_checkouts TO service_role;
+ALTER TABLE public.shop_checkouts ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.shop_price_catalog(product_id uuid NOT NULL REFERENCES public.shop_products(id), environment text NOT NULL, amount_cents int NOT NULL, price_id text, lease_token uuid, lease_until timestamptz, PRIMARY KEY(product_id,environment,amount_cents));
+GRANT ALL ON public.shop_price_catalog TO service_role;
+ALTER TABLE public.shop_price_catalog ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.claim_sheet_price(p_product uuid,p_environment text,p_amount int,p_token uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.shop_price_catalog(product_id,environment,amount_cents) VALUES(p_product,p_environment,p_amount) ON CONFLICT DO NOTHING; UPDATE public.shop_price_catalog SET lease_token=p_token,lease_until=now()+interval '90 seconds' WHERE product_id=p_product AND environment=p_environment AND amount_cents=p_amount AND (lease_until IS NULL OR lease_until<now()); RETURN FOUND; END $$;
+REVOKE ALL ON FUNCTION public.claim_sheet_price(uuid,text,int,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_sheet_price(uuid,text,int,uuid) TO service_role;
+CREATE POLICY sheet_previews_read ON storage.objects FOR SELECT TO anon,authenticated USING(bucket_id='sheet-previews' AND EXISTS(SELECT 1 FROM public.shop_products p WHERE p.preview_path=name AND p.published));

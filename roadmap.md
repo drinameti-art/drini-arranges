@@ -1,4 +1,12 @@
 # Account and cloud library scope
+## Sheet Music Shop
+- [x] Add owner admin role, products, verified purchases, and PDF storage. Preview bucket is private because workspace policy blocks public buckets; published previews use expiring read-only links.
+- [x] Add server checkout, signed payment handling, protected downloads, and stamped admin uploads.
+- [x] Add shop, product detail, purchases, admin pages, EN/SQ navigation, and legal notes.
+- [x] Verify shop permissions, PDF stamping, payment matching, existing tests, and browser flows; all 123 tests pass. Authenticated draft upload, preview, download and edit succeeded; non-admin uploads/downloads, forged purchases and admin grants were denied. Visual PDF inspection confirmed both pages retain original footers, have no overlap, and preview has the diagonal watermark. Temporary draft/files and test role removed; no products remain.
+- [ ] Finish an actual shop payment and signed notification after Paddle approval; add `transaction.completed` to the live notification destination.
+- [ ] Switch sheet-previews to public if the owner enables public buckets in workspace Privacy & Security; secure previews already work without this.
+
 - [x] Email/password, Google, login and password recovery with EN/SQ text.
 - [x] Profiles and saved scores with owner-only policies and signup trigger.
 - [x] Preserve the synchronous library API; add account cache, migration and deletion.

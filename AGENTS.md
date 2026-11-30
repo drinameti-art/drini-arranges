@@ -38,3 +38,5 @@ use the editor.
 - Keep Paddle catalogs and subscription event ordering durable and environment-scoped; catalog leases avoid concurrent setup and atomic event processing ignores duplicates/stale events without canceling another active subscription.
 - Load Paddle.js dynamically on a checkout gesture and initialize it once per page; retain past-due access during Paddle payment recovery until the subscription is effectively paused or canceled.
 - Every route declares staticData.sitemap; /sitemap.xml is derived from the router (src/lib/sitemap.ts) so public pages stay listed automatically.
+- Sheet purchases match signed Paddle completion events to durable environment-scoped server checkout snapshots; only service-role writes grant downloads, so browser events cannot confer ownership.
+- Shop uploads stamp every PDF page in an added bottom margin and publish only a watermarked first-page preview; storage writes stay server-only to prevent unstamped files.
