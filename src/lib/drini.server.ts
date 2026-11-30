@@ -4,6 +4,7 @@ import { z } from "zod";
 import { DRINI_STYLE } from "./drini-style";
 import { styleFor, wantsDrums, type PromptContext } from "./drini-prompt";
 import { levelRules } from "./levels";
+import { callClaude, ClaudeError, toAnthropic } from "./claude.server";
 import { withDrumMap } from "./abc-parts";
 
 const BASE_RULES = `You are Drini, an expert music arranger and music teacher. You write arrangements as valid ABC notation 2.1 that abcjs can render and play.
@@ -71,6 +72,26 @@ export type Arrangement = z.infer<typeof arrangementSchema>;
 export type DriniResult = { ok: true; arrangement: Arrangement } | { ok: false; error: string };
 
 export async function runDrini(messages: ModelMessage[], ctx?: PromptContext): Promise<DriniResult> {
+  // The owner's own Anthropic key (Lovable Secrets) makes Drini write on Claude; without it, or for
+  // content Claude can't read, the request goes through Lovable's AI gateway as before.
+  const claudeKey = process.env["ANTHROPIC_API_KEY"];
+  const claudeMessages = claudeKey && process.env["DRINI_AI"] !== "gateway" ? toAnthropic(messages) : null;
+  if (claudeKey && claudeMessages) {
+    try {
+      const arrangement = arrangementSchema.parse(await callClaude(claudeKey, systemPrompt(ctx), claudeMessages));
+      arrangement.abc = withDrumMap(arrangement.abc);
+      return { ok: true, arrangement };
+    } catch (err) {
+      console.error("Drini Claude call failed", err);
+      const status = err instanceof ClaudeError ? err.status : 0;
+      const msg = err instanceof Error ? err.message : "";
+      if (status === 429 || status === 529) return { ok: false, error: "I'm getting a lot of requests right now. Give me a moment and try again?" };
+      if (/credit balance/i.test(msg)) return { ok: false, error: "The Claude account behind Drini has run out of credit. Add credit in the Claude Console (Billing) and I'll be ready again." };
+      if (status === 401 || status === 403) return { ok: false, error: "The Claude API key isn't working. Check ANTHROPIC_API_KEY in Lovable Secrets." };
+      if (status === 413) return { ok: false, error: "That piece got too long for me to finish in one go. Try asking for fewer bars?" };
+      return { ok: false, error: "I couldn't finish that one — try again?" };
+    }
+  }
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return { ok: false, error: "I'm not set up to write music yet — the AI key is missing." };
   const provider = createOpenAI({
