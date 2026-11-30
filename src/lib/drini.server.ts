@@ -71,25 +71,39 @@ export const arrangementSchema = z.object({
 export type Arrangement = z.infer<typeof arrangementSchema>;
 export type DriniResult = { ok: true; arrangement: Arrangement } | { ok: false; error: string };
 
+/** Small type slips (a number sent as text, missing notes) shouldn't throw away a finished score. */
+function tidyClaude(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const r = raw as Record<string, unknown>;
+  const notes = Array.isArray(r["notes"]) ? r["notes"] : [];
+  return {
+    ...r,
+    bars: Number(r["bars"]) || 0,
+    title: String(r["title"] ?? ""), key: String(r["key"] ?? ""), meter: String(r["meter"] ?? ""), summary: String(r["summary"] ?? ""),
+    notes: notes.filter((n): n is Record<string, unknown> => !!n && typeof n === "object").map((n) => ({ bar: Number(n["bar"]) || 0, text: String(n["text"] ?? "") })),
+  };
+}
+
 export async function runDrini(messages: ModelMessage[], ctx?: PromptContext): Promise<DriniResult> {
   // The owner's own Anthropic key (Lovable Secrets) makes Drini write on Claude; without it, or for
   // content Claude can't read, the request goes through Lovable's AI gateway as before.
   const claudeKey = process.env["ANTHROPIC_API_KEY"];
   const claudeMessages = claudeKey && process.env["DRINI_AI"] !== "gateway" ? toAnthropic(messages) : null;
+  let claudeNote = "";
   if (claudeKey && claudeMessages) {
     try {
-      const arrangement = arrangementSchema.parse(await callClaude(claudeKey, systemPrompt(ctx), claudeMessages));
+      const arrangement = arrangementSchema.parse(tidyClaude(await callClaude(claudeKey, systemPrompt(ctx), claudeMessages)));
       arrangement.abc = withDrumMap(arrangement.abc);
       return { ok: true, arrangement };
     } catch (err) {
       console.error("Drini Claude call failed", err);
       const status = err instanceof ClaudeError ? err.status : 0;
-      const msg = err instanceof Error ? err.message : "";
-      if (status === 429 || status === 529) return { ok: false, error: "I'm getting a lot of requests right now. Give me a moment and try again?" };
+      const msg = err instanceof Error ? err.message : String(err);
       if (/credit balance/i.test(msg)) return { ok: false, error: "The Claude account behind Drini has run out of credit. Add credit in the Claude Console (Billing) and I'll be ready again." };
-      if (status === 401 || status === 403) return { ok: false, error: "The Claude API key isn't working. Check ANTHROPIC_API_KEY in Lovable Secrets." };
-      if (status === 413) return { ok: false, error: "That piece got too long for me to finish in one go. Try asking for fewer bars?" };
-      return { ok: false, error: "I couldn't finish that one — try again?" };
+      if (status === 401) return { ok: false, error: "The Claude API key isn't working. Check ANTHROPIC_API_KEY in Lovable Secrets." };
+      // anything else: say why, then let the backup AI write it so the user still gets a score
+      const reason = /"message"\s*:\s*"([^"]{1,160})/.exec(msg)?.[1] ?? msg.slice(0, 160);
+      claudeNote = ` (Claude couldn't do this one: ${status || "error"} ${reason}. The backup AI wrote it.)`;
     }
   }
   const apiKey = process.env["LOVABLE_API_KEY"];
@@ -117,6 +131,7 @@ export async function runDrini(messages: ModelMessage[], ctx?: PromptContext): P
       },
     });
     const arrangement = await result.output;
+    if (claudeNote) arrangement.summary += claudeNote;
     // drum parts: the standard kit map and no key signature on the percussion staff
     arrangement.abc = withDrumMap(arrangement.abc);
     return { ok: true, arrangement };
@@ -126,6 +141,6 @@ export async function runDrini(messages: ModelMessage[], ctx?: PromptContext): P
     if (status === 429) return { ok: false, error: "I'm getting a lot of requests right now. Give me a moment and try again?" };
     if (status === 402) return { ok: false, error: "The AI credits for this workspace have run out. Add credits in Lovable settings and I'll be ready again." };
     if (status === 403) return { ok: false, error: "I'm not allowed to use the AI service for this workspace right now. A workspace admin can check the AI settings." };
-    return { ok: false, error: "I couldn't finish that one — try again?" };
+    return { ok: false, error: `I couldn't finish that one — try again?${claudeNote}` };
   }
 }
