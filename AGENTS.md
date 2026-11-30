@@ -40,3 +40,4 @@ use the editor.
 - Every route declares staticData.sitemap; /sitemap.xml is derived from the router (src/lib/sitemap.ts) so public pages stay listed automatically.
 - Sheet purchases match signed Paddle completion events to durable environment-scoped server checkout snapshots; only service-role writes grant downloads, so browser events cannot confer ownership.
 - Shop uploads stamp every PDF page in an added bottom margin and publish only a watermarked first-page preview; storage writes stay server-only to prevent unstamped files.
+- Request Anthropic arrangements as streamed plain-text JSON and validate with the existing arrangement schema; the configured model does not support forced tool choices.
