@@ -165,13 +165,14 @@ export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResu
 
   // Voice leading: parallels, crossing, spacing, piano stretches.
   if (voices.length >= 1) {
+    const tonic = tonicOf(tune);
     const issues = checkVoiceLeading(
       voices
         .map((v, i) => ({ name: names[i] ?? `Voice ${i + 1}`, events: v.events, perc: v.clef === "perc" }))
         .filter((v) => !v.perc)
         .map(({ name, events }) => ({ name, events })),
       barLen,
-      { tonicPc: tonicOf(tune) },
+      tonic === undefined ? {} : { tonicPc: tonic },
     );
     const first = (k: string) => issues.find((x) => x.kind === k);
     if (isFourPart(voices.map((_, i) => names[i] ?? ""))) {
