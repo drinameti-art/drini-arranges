@@ -1,4 +1,5 @@
-import { useEffect, useImperativeHandle, useRef, forwardRef } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, forwardRef } from "react";
+import { reflowAbc } from "@/lib/abc-reflow";
 import { SOUND_FONT_URLS, oneLabelPerInstrument, playbackOptions, withInstruments } from "@/lib/abc-tools";
 import { pedalPiano, withCountIn, withoutVoices } from "@/lib/abc-parts";
 
@@ -24,9 +25,11 @@ type Props = {
 
 /** Renders ABC notation with abcjs (loaded client-side only) and exposes synth playback. */
 export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreSheet(
-  { abc, highlights = [], onEnded, onProgress, follow = true },
+  { abc: written, highlights = [], onEnded, onProgress, follow = true },
   ref,
 ) {
+  // four bars per line on screen: the piece reads top to bottom and no bar is cut off at the side
+  const abc = useMemo(() => reflowAbc(written, 4), [written]);
   const el = useRef<HTMLDivElement>(null);
   const highlightKey = highlights.map((h) => `${h.bar}:${h.label}`).join("|");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -268,7 +268,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
           onTouchEnd={() => { pinch.current = null; }}
           style={{ touchAction: "pan-x pan-y" }}
         >
-          <div key={score.abc} className="animate-in fade-in duration-500" style={{ width: `${Math.round(zoom * 100)}%`, minWidth: `${Math.round(680 * zoom)}px` }}>
+          <div key={score.abc} className="animate-in fade-in duration-500" style={{ width: `${Math.round(zoom * 100)}%`, minWidth: zoom > 1 ? `${Math.round(520 * zoom)}px` : undefined }}>
             <ScoreSheet ref={sheet} abc={score.abc} highlights={highlights} onProgress={setProgress} onEnded={() => { setPlaying(false); setStarted(false); setProgress(0); }} />
             <p className="mt-2 pb-1 text-center font-sans text-[11px] tracking-wide text-graphite">{COPYRIGHT}</p>
           </div>
