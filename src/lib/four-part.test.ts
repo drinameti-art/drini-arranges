@@ -29,3 +29,21 @@ describe("four-part rules", () => {
     expect((await checkAbc(abc)).problems.join(" ")).toMatch(/overlap/);
   });
 });
+
+describe("half-step clashes", () => {
+  const h = `X:1\nT:t\nM:4/4\nL:1/4\nK:C\n%%score [V1 V2 Va] {RH LH}\nV:V1 clef=treble name="Violina I"\nV:V2 clef=treble name="Violina II"\nV:Va clef=alto name="Viola"\nV:RH clef=treble name="Piano RH"\nV:LH clef=bass name="Piano LH"\n`;
+  const ok = h + `[V:V1] !mf! e2 d2 | !fermata!c4 |]\n[V:V2] !mf! c2 B,2 | !fermata!G,4 |]\n[V:Va] !mf! G,2 G,2 | !fermata!E,4 |]\n[V:RH] !mp! z4 | !fermata!z4 |]\n[V:LH] !mp! C,2 G,,2 | !fermata!C,4 |]\n`;
+  it("passes clean string writing", async () => {
+    expect((await checkAbc(ok)).checks.some((c) => c.ok && c.label === "No half-step clashes")).toBe(true);
+  });
+  it("finds a held viola note rubbing against the melody", async () => {
+    const bad = ok.replace("[V:Va] !mf! G,2 G,2", "[V:Va] !mf! B,2 G,2");
+    const r = await checkAbc(bad);
+    expect(r.checks.some((c) => !c.ok && c.label === "Half-step clash in bar 1")).toBe(true);
+    expect(r.problems.join(" ")).toMatch(/Half-step clash between Violina II|Half-step clash between Violina I and Viola/);
+  });
+  it("leaves jazz colour chords alone", async () => {
+    const jazz = ok.replace("[V:Va] !mf! G,2 G,2", '[V:Va] !mf! "Cmaj9"B,2 G,2');
+    expect((await checkAbc(jazz)).checks.some((c) => /half-step/i.test(c.label))).toBe(false);
+  });
+});

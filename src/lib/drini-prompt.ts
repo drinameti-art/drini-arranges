@@ -115,6 +115,8 @@ export function styleFor(ctx: PromptContext): string {
   if (meas.length) out.push([fourteen[0], ...meas].join("\n"));
   const fourPart = has(/choir|satb|chorale|hymn|himn|anthem|quartet|kuartet|soprano|alto\b|tenor|brass|four.part|kor\b/i, all);
   if (fourPart) out.push(sec(15));
+  const stringsPiano = has(/violin|viola|cello|string|violinë|violë|kuartet/i, ens) && piano;
+  if (stringsPiano) out.push(sec(16));
 
   // examples: the closest two or three
   const [exHead, ...examples] = P.examples;

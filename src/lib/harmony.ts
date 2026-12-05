@@ -3,7 +3,7 @@
 
 export type NoteEvent = { t: number; dur: number; midis: number[] };
 export type VoiceLine = { name: string; events: NoteEvent[] };
-export type Issue = { kind: "parallel" | "crossing" | "spacing" | "stretch" | "contrary" | "hidden" | "overlap" | "melodic" | "doubling"; bar: number; text: string };
+export type Issue = { kind: "parallel" | "crossing" | "spacing" | "stretch" | "contrary" | "hidden" | "overlap" | "melodic" | "doubling" | "clash"; bar: number; text: string };
 
 const NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 export const noteName = (m: number) => `${NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
@@ -40,7 +40,7 @@ function onsets(lines: VoiceLine[]) {
  * (choirs and strings), and hand stretches over an octave (piano parts).
  * Lines must be ordered top to bottom as they appear in the score.
  */
-export function checkVoiceLeading(lines: VoiceLine[], barLength: number, opts: { tonicPc?: number } = {}): Issue[] {
+export function checkVoiceLeading(lines: VoiceLine[], barLength: number, opts: { tonicPc?: number; clashes?: boolean } = {}): Issue[] {
   const issues: Issue[] = [];
   const barOf = (t: number) => Math.floor(t / barLength + 1e-9) + 1;
   const used = lines.filter((l) => l.events.some((e) => e.midis.length));
@@ -114,6 +114,7 @@ export function checkVoiceLeading(lines: VoiceLine[], barLength: number, opts: {
     }
   }
 
+  if (opts.clashes) issues.push(...clashIssues(used, barOf));
   if (fourPart) issues.push(...fourPartIssues(used.filter((l) => !PIANO.test(l.name)), times, barOf, opts.tonicPc));
 
   // Piano: flag chords in one hand wider than an octave (a stretch for most students).
@@ -201,6 +202,36 @@ function fourPartIssues(parts: VoiceLine[], times: number[], barOf: (t: number) 
       else if (leap === 10 || leap === 11) add("melodic", ev[k]!.t, `${l.name} leaps a seventh in bar ${barOf(ev[k]!.t)}`);
       else if (leap > 12) add("melodic", ev[k]!.t, `${l.name} leaps more than an octave in bar ${barOf(ev[k]!.t)}`);
     }
+  }
+  return out;
+}
+
+/**
+ * Half-step clashes: two different instruments a semitone apart (or a semitone plus octaves) for an
+ * eighth note or longer. Two piano staves are one instrument and are not compared; short passing
+ * notes (shorter than an eighth) are ignored.
+ */
+function clashIssues(lines: VoiceLine[], barOf: (t: number) => number): Issue[] {
+  const out: Issue[] = [];
+  const EIGHTH = 0.125 - 1e-9;
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const A = lines[i]!, B = lines[j]!;
+    if (PIANO.test(A.name) && PIANO.test(B.name)) continue;
+    let found = false;
+    for (const a of A.events) {
+      if (found || a.dur < EIGHTH || !a.midis.length) continue;
+      for (const b of B.events) {
+        if (b.t >= a.t + a.dur) break;
+        if (b.dur < EIGHTH || !b.midis.length || Math.min(a.t + a.dur, b.t + b.dur) - Math.max(a.t, b.t) < EIGHTH) continue;
+        if (a.midis.some((x) => b.midis.some((y) => Math.abs(x - y) % 12 === 1))) {
+          const t = Math.max(a.t, b.t);
+          out.push({ kind: "clash", bar: barOf(t), text: `Half-step clash between ${A.name} and ${B.name} in bar ${barOf(t)}` });
+          found = true;
+          break;
+        }
+      }
+    }
+    if (out.length >= 3) break;
   }
   return out;
 }

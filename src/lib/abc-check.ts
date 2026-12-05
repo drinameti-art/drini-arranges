@@ -35,6 +35,11 @@ function voiceNames(abc: string): string[] {
   return order.map((id) => defs.get(id) ?? id);
 }
 
+/** Jazz and pop colour chords (9ths, 13ths, altered dominants) rub on purpose: no half-step check there. */
+function wantsClashCheck(abc: string): boolean {
+  return !/swing/i.test(abc) && !/"[A-G][#b♯♭]?[^"\n]*(?:9|11|13|alt|add)[^"\n]*"/.test(abc);
+}
+
 /** Pitch class of the tonic (C = 0) from the tune's key, if abcjs reports one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function tonicOf(tune: any): number | undefined {
@@ -172,9 +177,13 @@ export function checkAbcWith(abcjs: any, abc: string, level?: string): CheckResu
         .filter((v) => !v.perc)
         .map(({ name, events }) => ({ name, events })),
       barLen,
-      tonic === undefined ? {} : { tonicPc: tonic },
+      { ...(tonic === undefined ? {} : { tonicPc: tonic }), clashes: wantsClashCheck(abc) },
     );
     const first = (k: string) => issues.find((x) => x.kind === k);
+    if (wantsClashCheck(abc) && voices.filter((v) => v.clef !== "perc").length >= 2) {
+      const c = first("clash");
+      checks.push(c ? { ok: false, label: `Half-step clash in bar ${c.bar}` } : { ok: true, label: "No half-step clashes" });
+    }
     if (isFourPart(voices.map((_, i) => names[i] ?? ""))) {
       const fp = issues.find((x) => ["contrary", "hidden", "overlap", "melodic", "doubling"].includes(x.kind));
       const LABEL: Record<string, string> = { contrary: "Contrary 5ths / 8ves", hidden: "Hidden 5th / 8ve", overlap: "Voices overlap", melodic: "Awkward leap", doubling: "Doubled leading tone" };
