@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
 import { ScoreSheet, type ScoreSheetHandle, type PlayOptions } from "./ScoreSheet";
@@ -52,6 +53,8 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
   const { t, lang } = useLang();
 
   const [progress, setProgress] = useState(0);
+  const [bar, setBar] = useState(0);
+  const [checksOpen, setChecksOpen] = useState(false);
   // Zoom of the score box (buttons, or two fingers on a phone).
   const [zoom, setZoom] = useState(1);
   const pinch = useRef<{ d: number; z: number } | null>(null);
@@ -72,11 +75,12 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
     setPlaying(false);
     setStarted(false);
     setProgress(0);
+    setBar(0);
+    setChecksOpen(false);
   }, [score.abc]);
 
   // Practice settings: tempo, muted players, loop, count-in. Changing them stops playback; Play starts with the new ones.
   const parts = useMemo(() => scoreParts(score.abc), [score.abc]);
-  const [practice, setPractice] = useState(false);
   const [tempo, setTempo] = useState(100);
   const [muted, setMuted] = useState<string[]>([]);
   const [loopOn, setLoopOn] = useState(false);
@@ -132,151 +136,171 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
 
   const highlights = score.notes.map((n) => ({ bar: n.bar, label: t("score.note", { n: n.bar }) }));
 
-  return (
-    <section id="score" className={`print-area scroll-mt-20 card-paper p-5 transition-opacity md:p-6 ${refreshing ? "opacity-50" : ""}`}>
-      <div className="flex flex-col gap-4">
-        <div>
-          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl leading-tight text-ink md:text-[1.75rem]">
-            {score.title}
-            {score.example && <span className="pill bg-beige font-sans text-xs font-medium text-graphite">{t("score.example")}</span>}
-          </h2>
-          <p className="mt-1 text-sm text-graphite">
-            {[t("score.by"), keyName(score.key, lang), score.meter, t("score.bars", { n: score.bars }), t("score.draft", { n: draft })].filter(Boolean).join(" · ")}
-          </p>
+  const failed = checks.filter((c) => !c.ok);
+  const tipCount = score.notes.length;
+  const zoomBtn = "flex h-8 w-8 items-center justify-center rounded-md text-graphite hover:bg-beige hover:text-ink disabled:opacity-40";
+
+  const transposeMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="btn btn-quiet min-h-9 px-2.5" disabled={refreshing} title={t("score.transpose")}><ArrowUpDown className="h-4 w-4" /><span className="hidden sm:inline">{t("score.transpose")}</span></button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuLabel className="font-mono text-xs font-normal">{t("score.now", { key: keyName(score.key, lang) })}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {steps.map((st) => (
+          <DropdownMenuItem key={st.n} onSelect={() => onTranspose(st.n, t(st.label))}>{t(st.label)}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const practicePanel = (
+    <div className="grid gap-4 text-sm">
+      <label className="flex flex-col gap-1.5">
+        <span className="flex items-center justify-between font-medium text-ink">{t("pt.tempo")}<span className="meta text-ink">{tempo}%</span></span>
+        <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#B8925A]" />
+      </label>
+      <div className="flex flex-col gap-2">
+        <label className="flex flex-wrap items-center gap-2">
+          <input type="checkbox" className="accent-[#B8925A]" checked={loopOn} onChange={(e) => { setLoopOn(e.target.checked); changed(); }} />
+          <span className="font-medium text-ink">{t("pt.loop")}</span>
+          <input type="number" min={1} max={score.bars || 999} value={from} onChange={(e) => { setFrom(Number(e.target.value) || 1); changed(); }} className="field meta min-h-8 w-16 px-2 py-1 text-ink" aria-label={t("pt.from")} />
+          <span className="text-graphite">–</span>
+          <input type="number" min={1} max={score.bars || 999} value={to} onChange={(e) => { setTo(Number(e.target.value) || 1); changed(); }} className="field meta min-h-8 w-16 px-2 py-1 text-ink" aria-label={t("pt.to")} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="accent-[#B8925A]" checked={countIn} disabled={loopOn} onChange={(e) => { setCountIn(e.target.checked); changed(); }} />
+          <span className={loopOn ? "text-graphite" : "text-ink"}>{t("pt.countIn")}</span>
+        </label>
+      </div>
+      {parts.length > 1 && (
+        <div className="border-t border-border pt-3">
+          <span className="label-caps">{t("pt.parts")}</span>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {parts.map((p) => {
+              const on = !muted.includes(p.name);
+              return (
+                <span key={p.name} className={`inline-flex items-center gap-1 rounded-full border py-0.5 pl-2.5 pr-1 text-xs ${on ? "border-input bg-paper text-ink" : "border-border bg-beige text-graphite line-through"}`}>
+                  <button type="button" onClick={() => { setMuted((m) => (on ? (m.length + 1 >= parts.length ? m : [...m, p.name]) : m.filter((x) => x !== p.name))); changed(); }} aria-pressed={!on}>
+                    {p.name}
+                  </button>
+                  <button type="button" className="rounded-full px-1.5 py-0.5 text-[0.6875rem] text-graphite no-underline hover:bg-beige hover:text-ink" onClick={() => { setMuted(parts.filter((x) => x.name !== p.name).map((x) => x.name)); changed(); }}>
+                    {t("pt.solo")}
+                  </button>
+                </span>
+              );
+            })}
+            {muted.length > 0 && (
+              <button type="button" className="rounded-full border border-border px-2.5 py-0.5 text-xs text-graphite hover:text-ink" onClick={() => { setMuted([]); changed(); }}>{t("pt.all")}</button>
+            )}
+          </div>
         </div>
-        <div ref={head} className="no-print flex flex-wrap items-center gap-2 border-t border-border pt-4">
-          <button className="btn btn-primary min-w-28" onClick={toggle} aria-pressed={playing}>
-            {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+      )}
+      <p className="text-xs text-graphite">{t("pt.hint")}</p>
+    </div>
+  );
+
+  return (
+    <section id="score" className={`print-area scroll-mt-20 card-paper transition-opacity ${refreshing ? "opacity-50" : ""}`}>
+      <div className="px-5 pt-5 md:px-6 md:pt-6">
+        <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.625rem] leading-tight text-ink md:text-[1.875rem]">
+          {score.title}
+          {score.example && <span className="pill border-border bg-background font-sans text-xs font-medium text-graphite">{t("score.example")}</span>}
+        </h2>
+        <p className="meta mt-1.5">
+          {[t("score.by"), keyName(score.key, lang), score.meter, t("score.bars", { n: score.bars }), t("score.draft", { n: draft })].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+
+      {/* the toolbar stays at the top of the screen while the score is read */}
+      <div ref={head} className="no-print sticky top-[53px] z-20 mt-4 border-y lg:top-0 border-border bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+        <div className="flex flex-wrap items-center gap-1 px-3 py-2 md:px-4">
+          <button className="btn btn-accent min-h-9 min-w-24 px-3" onClick={toggle} aria-pressed={playing}>
+            {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
             {playing ? t("score.pause") : t("score.play")}
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="btn btn-ghost" disabled={refreshing}><ArrowUpDown className="h-4 w-4" />{t("score.transpose")}<ChevronDown className="h-3.5 w-3.5 opacity-60" /></button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuLabel>{t("score.now", { key: keyName(score.key, lang) })}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {steps.map((st) => (
-                <DropdownMenuItem key={st.n} onSelect={() => onTranspose(st.n, t(st.label))}>
-                  {t(st.label)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <button className="btn btn-ghost" onClick={() => setPractice((v) => !v)} aria-expanded={practice}>
-            <SlidersHorizontal className="h-4 w-4" />{t("pt.practice")}
-          </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="btn btn-ghost"><Download className="h-4 w-4" />{t("score.download")}<ChevronDown className="h-3.5 w-3.5 opacity-60" /></button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={() => void pdf()}>{t("dl.pdf")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={print}>{t("dl.print")}</DropdownMenuItem>
-              {parts.length > 1 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>{t("dl.parts")}</DropdownMenuLabel>
-                  <DropdownMenuItem onSelect={() => void pdf([])}>{t("dl.allParts")}</DropdownMenuItem>
-                  {parts.map((p) => (
-                    <DropdownMenuItem key={p.name} onSelect={() => void pdf([p.name])}>{p.label}</DropdownMenuItem>
-                  ))}
-                  <DropdownMenuSeparator />
-                </>
-              )}
-              <DropdownMenuItem onSelect={() => void musicXml()}>{t("dl.xml")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void midi()}>{t("dl.midi")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => downloadAbc(score.abc, fileSlug(score.title))}>{t("dl.abc")}</DropdownMenuItem>
-              {shopAccount.data?.admin && !score.example && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => void sellInShop()}>{t("shop.sell")}</DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <span className="meta ml-2 min-w-[5.5rem] text-ink" aria-live="off">
+            {started && bar > 0 ? t("score.barOf", { n: bar, total: score.bars }) : t("score.bars", { n: score.bars })}
+          </span>
+          <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden />
+          <Popover>
+            <PopoverTrigger asChild>
+              <button className="btn btn-quiet min-h-9 px-2.5" title={t("pt.practice")}>
+                <SlidersHorizontal className="h-4 w-4" /><span className="hidden sm:inline">{t("pt.practice")}</span>
+                <span className="meta">{tempo}%</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2rem))] rounded-lg p-4">{practicePanel}</PopoverContent>
+          </Popover>
+          {transposeMenu}
+          <div className="ml-auto flex items-center gap-1">
+            <div className="hidden items-center rounded-md border border-border sm:flex">
+              <button type="button" className={zoomBtn} aria-label={t("score.zoomOut")} disabled={zoom <= 0.6} onClick={() => setZoom((z) => clampZoom(z - 0.1))}><ZoomOut className="h-4 w-4" /></button>
+              <button type="button" className="meta min-w-12 text-center text-ink hover:text-brass-ink" title="100%" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
+              <button type="button" className={zoomBtn} aria-label={t("score.zoomIn")} disabled={zoom >= 1.8} onClick={() => setZoom((z) => clampZoom(z + 0.1))}><ZoomIn className="h-4 w-4" /></button>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="btn btn-primary min-h-9 px-3"><Download className="h-4 w-4" />{t("score.export")}<ChevronDown className="h-3.5 w-3.5 opacity-70" /></button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-52">
+                <DropdownMenuItem onSelect={() => void pdf()}>{t("dl.pdf")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={print}>{t("dl.print")}</DropdownMenuItem>
+                {parts.length > 1 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="label-caps">{t("dl.parts")}</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => void pdf([])}>{t("dl.allParts")}</DropdownMenuItem>
+                    {parts.map((p) => (
+                      <DropdownMenuItem key={p.name} onSelect={() => void pdf([p.name])}>{p.label}</DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void musicXml()}>{t("dl.xml")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void midi()}>{t("dl.midi")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => downloadAbc(score.abc, fileSlug(score.title))}>{t("dl.abc")}</DropdownMenuItem>
+                {shopAccount.data?.admin && !score.example && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="label-caps">Admin</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => void sellInShop()}>{t("shop.sell")}</DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        {/* position in the piece: a thin brass line; click or use the arrow keys to jump */}
+        <div
+          role="slider"
+          tabIndex={started ? 0 : -1}
+          aria-label={t("score.position")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+          aria-disabled={!started}
+          className={`group relative -mb-px h-[3px] ${started ? "cursor-pointer" : ""}`}
+          onClick={(e) => {
+            if (!started) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            sheet.current?.seek((e.clientX - r.left) / r.width);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") sheet.current?.seek(progress + 0.05);
+            if (e.key === "ArrowLeft") sheet.current?.seek(progress - 0.05);
+          }}
+        >
+          <span className="absolute -inset-y-2 inset-x-0" aria-hidden />
+          <div className="absolute inset-y-0 left-0 bg-brass transition-[width] duration-200 ease-linear" style={{ width: `${progress * 100}%` }} />
+          {started && <div className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass opacity-0 ring-2 ring-paper transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" style={{ left: `${progress * 100}%` }} />}
         </div>
       </div>
 
-      {practice && (
-        <div className="no-print mt-4 grid gap-4 rounded-2xl border border-border bg-cream/60 p-4 text-sm md:grid-cols-2">
-          <label className="flex flex-col gap-1">
-            <span className="font-medium text-ink">{t("pt.tempo")}: {tempo}%</span>
-            <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#B8925A]" />
-          </label>
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={loopOn} onChange={(e) => { setLoopOn(e.target.checked); changed(); }} />
-              <span className="font-medium text-ink">{t("pt.loop")}</span>
-              <input type="number" min={1} max={score.bars || 999} value={from} onChange={(e) => { setFrom(Number(e.target.value) || 1); changed(); }} className="w-16 rounded-md border border-border bg-paper px-2 py-1" aria-label={t("pt.from")} />
-              <span className="text-graphite">–</span>
-              <input type="number" min={1} max={score.bars || 999} value={to} onChange={(e) => { setTo(Number(e.target.value) || 1); changed(); }} className="w-16 rounded-md border border-border bg-paper px-2 py-1" aria-label={t("pt.to")} />
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={countIn} disabled={loopOn} onChange={(e) => { setCountIn(e.target.checked); changed(); }} />
-              <span className={loopOn ? "text-graphite" : "text-ink"}>{t("pt.countIn")}</span>
-            </label>
-          </div>
-          {parts.length > 1 && (
-            <div className="md:col-span-2">
-              <span className="font-medium text-ink">{t("pt.parts")}</span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {parts.map((p) => {
-                  const on = !muted.includes(p.name);
-                  return (
-                    <span key={p.name} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 ${on ? "border-ink/30 bg-paper" : "border-border bg-beige text-graphite line-through"}`}>
-                      <button type="button" onClick={() => { setMuted((m) => (on ? (m.length + 1 >= parts.length ? m : [...m, p.name]) : m.filter((x) => x !== p.name))); changed(); }} aria-pressed={!on}>
-                        {p.name}
-                      </button>
-                      <button type="button" className="rounded-full bg-ink/5 px-1.5 text-xs no-underline" onClick={() => { setMuted(parts.filter((x) => x.name !== p.name).map((x) => x.name)); changed(); }}>
-                        {t("pt.solo")}
-                      </button>
-                    </span>
-                  );
-                })}
-                {muted.length > 0 && (
-                  <button type="button" className="rounded-full border border-border px-2 py-1 text-graphite" onClick={() => { setMuted([]); changed(); }}>{t("pt.all")}</button>
-                )}
-              </div>
-            </div>
-          )}
-          <p className="text-xs text-graphite md:col-span-2">{t("pt.hint")}</p>
-        </div>
-      )}
-
-      {started && (
-        <div className="no-print mt-4 flex items-center gap-3">
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label={t("score.position")}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
-            className="group relative h-2 flex-1 cursor-pointer rounded-full bg-beige"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              sheet.current?.seek((e.clientX - r.left) / r.width);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") sheet.current?.seek(progress + 0.05);
-              if (e.key === "ArrowLeft") sheet.current?.seek(progress - 0.05);
-            }}
-          >
-            <div className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress * 100}%` }} />
-            <div className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper bg-primary shadow" style={{ left: `${progress * 100}%` }} />
-          </div>
-          <span className="w-10 text-right text-xs tabular-nums text-graphite">{Math.round(progress * 100)}%</span>
-        </div>
-      )}
-
-      <div className="relative mt-5">
-        <div className="no-print absolute right-2 top-2 z-10 flex gap-1">
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-paper/90 text-graphite shadow-sm hover:text-ink" aria-label={t("score.zoomOut")} onClick={() => setZoom((z) => clampZoom(z - 0.15))}><ZoomOut className="h-4 w-4" /></button>
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-paper/90 text-graphite shadow-sm hover:text-ink" aria-label={t("score.zoomIn")} onClick={() => setZoom((z) => clampZoom(z + 0.15))}><ZoomIn className="h-4 w-4" /></button>
-        </div>
+      <div className="px-3 pb-3 pt-4 md:px-5">
         <div
-          className="score-scroll overflow-x-auto rounded-2xl border border-border bg-paper px-2 py-3"
+          className="score-scroll overflow-x-auto rounded-md bg-paper px-1 py-2"
           onTouchStart={(e) => {
             if (e.touches.length === 2) {
               const [a, b] = [e.touches[0]!, e.touches[1]!];
@@ -292,40 +316,69 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
           onTouchEnd={() => { pinch.current = null; }}
           style={{ touchAction: "pan-x pan-y" }}
         >
-          <div key={score.abc} className="animate-in fade-in duration-500" style={{ width: `${Math.round(zoom * 100)}%`, minWidth: zoom > 1 ? `${Math.round(520 * zoom)}px` : undefined }}>
-            <ScoreSheet ref={sheet} abc={score.abc} highlights={highlights} onProgress={setProgress} onEnded={() => { setPlaying(false); setStarted(false); setProgress(0); }} />
-            <p className="mt-2 pb-1 text-center font-sans text-[11px] tracking-wide text-graphite">{COPYRIGHT}</p>
+          <div key={score.abc} className="mx-auto animate-in fade-in duration-500" style={{ width: `${Math.round(zoom * 100)}%`, minWidth: zoom > 1 ? `${Math.round(520 * zoom)}px` : undefined }}>
+            <ScoreSheet ref={sheet} abc={score.abc} highlights={highlights} onProgress={setProgress} onBar={setBar} onEnded={() => { setPlaying(false); setStarted(false); setProgress(0); setBar(0); }} />
+            <p className="meta mt-2 pb-1 text-center text-[0.6875rem]">{COPYRIGHT}</p>
           </div>
         </div>
       </div>
 
       {/* phones: a small play bar stays at the bottom while the score is read */}
       {!headVisible && (
-        <div className="no-print fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-2xl border border-border bg-paper/95 p-2 pr-4 shadow-lg backdrop-blur md:hidden">
-          <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brass text-on-brass" onClick={toggle} aria-label={playing ? t("score.pause") : t("score.play")}>
-            {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+        <div className="no-print fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-lg border border-border bg-paper/95 p-2 pr-4 shadow-lg backdrop-blur md:hidden">
+          <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brass text-on-brass active:scale-95" onClick={toggle} aria-label={playing ? t("score.pause") : t("score.play")}>
+            {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-sm font-semibold text-ink">{score.title}</p>
-            <div className="mt-1 h-1.5 rounded-full bg-beige"><div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%` }} /></div>
+            <p className="flex items-baseline justify-between gap-2">
+              <span className="truncate font-display text-[0.9375rem] text-ink">{score.title}</span>
+              {started && bar > 0 && <span className="meta shrink-0 text-[0.6875rem]">{bar}/{score.bars}</span>}
+            </p>
+            <div className="mt-1.5 h-[3px] rounded-full bg-beige"><div className="h-full rounded-full bg-brass" style={{ width: `${progress * 100}%` }} /></div>
           </div>
         </div>
       )}
 
-      <div className="no-print mt-4 flex flex-wrap gap-2">
-        {checks.map((c) =>
-          c.ok ? (
-            <span key={c.label} className="pill bg-success-soft text-success"><Check className="h-3.5 w-3.5" />{checkLabel(c.label, lang)}</span>
-          ) : (
-            <span key={c.label} className="pill bg-warning-soft text-warning"><AlertTriangle className="h-3.5 w-3.5" />{checkLabel(c.label, lang)}</span>
-          ),
-        )}
-        {score.notes.map((n) => (
-          <span key={`${n.bar}-${n.text}`} className="pill bg-muted text-muted-foreground">
-            <Lightbulb className="h-3.5 w-3.5" />{t("score.notePill", { n: n.bar, text: n.text })}
-          </span>
-        ))}
-      </div>
+      {(checks.length > 0 || tipCount > 0) && (
+        <div className="no-print border-t border-border">
+          <button
+            type="button"
+            className="flex w-full items-center gap-2 px-5 py-3 text-left text-sm hover:bg-background md:px-6"
+            aria-expanded={checksOpen}
+            onClick={() => setChecksOpen((v) => !v)}
+          >
+            {checks.length > 0 && (failed.length === 0
+              ? <span className="flex items-center gap-1.5 text-success"><Check className="h-4 w-4" />{t("checks.allOk", { n: checks.length })}</span>
+              : <span className="flex items-center gap-1.5 text-warning"><AlertTriangle className="h-4 w-4" />{t("checks.some", { n: failed.length })}</span>)}
+            {checks.length > 0 && tipCount > 0 && <span className="text-graphite" aria-hidden>·</span>}
+            {tipCount > 0 && <span className="flex items-center gap-1.5 text-graphite"><Lightbulb className="h-4 w-4" />{tipCount === 1 ? t("checks.tip1") : t("checks.tips", { n: tipCount })}</span>}
+            <ChevronDown className={`ml-auto h-4 w-4 text-graphite transition-transform duration-200 ${checksOpen ? "rotate-180" : ""}`} />
+          </button>
+          {checksOpen && (
+            <div className="animate-in fade-in slide-in-from-top-1 space-y-3 px-5 pb-5 duration-200 md:px-6">
+              {checks.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5">
+                  {[...failed, ...checks.filter((c) => c.ok)].map((c) => (
+                    <li key={c.label} className={`pill ${c.ok ? "border-border text-graphite" : "border-warning/30 bg-warning-soft text-warning"}`}>
+                      {c.ok ? <Check className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5" />}{checkLabel(c.label, lang)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {tipCount > 0 && (
+                <ul className="space-y-1.5">
+                  {score.notes.map((n) => (
+                    <li key={`${n.bar}-${n.text}`} className="flex gap-3 text-sm text-ink">
+                      <span className="meta w-14 shrink-0 pt-0.5 text-brass-ink">{t("score.barShort", { n: n.bar })}</span>
+                      <span className="leading-relaxed">{n.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

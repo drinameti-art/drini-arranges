@@ -19,13 +19,15 @@ type Props = {
   abc: string; highlights?: Highlight[]; onEnded?: () => void;
   /** Called during playback with how far it has got (0–1). */
   onProgress?: (fraction: number) => void;
+  /** Called during playback when a new bar starts (1-based), and with 0 when playback ends. */
+  onBar?: (bar: number) => void;
   /** Scroll the page and the score box so the notes being played stay in view. */
   follow?: boolean;
 };
 
 /** Renders ABC notation with abcjs (loaded client-side only) and exposes synth playback. */
 export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreSheet(
-  { abc: written, highlights = [], onEnded, onProgress, follow = true },
+  { abc: written, highlights = [], onEnded, onProgress, onBar, follow = true },
   ref,
 ) {
   // four bars per line on screen: the piece reads top to bottom and no bar is cut off at the side
@@ -35,6 +37,15 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const state = useRef<{ abcjs?: any; visual?: any; synth?: any; timer?: any; abc?: string; total?: number | undefined }>({});
   const lastTop = useRef<number | null>(null);
+  const lastBar = useRef(0);
+  // the bar being played gets a soft brass box across all staves
+  const markBar = (bar: number) => {
+    if (bar === lastBar.current) return;
+    lastBar.current = bar;
+    el.current?.querySelectorAll(".drini-now").forEach((n) => n.remove());
+    if (bar > 0 && el.current) drawBox(el.current, bar, "drini-now", { fill: "#B8925A", fillOpacity: 0.1, stroke: "#B8925A", strokeOpacity: 0.55 });
+    onBar?.(bar);
+  };
   const ready = useRef<Promise<void>>(Promise.resolve());
   const abcNow = useRef(abc);
   abcNow.current = abc;
@@ -49,7 +60,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
         add_classes: true,
         staffwidth: 760,
         paddingtop: 28,
-        foregroundColor: "#17162B",
+        foregroundColor: "#14171E",
       });
       // keep a running player if only the highlights changed; anything else starts fresh
       const old = state.current;
@@ -85,6 +96,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
       const loopEnd = loop ? (loop.to * msPerMeasure) / 1000 : Infinity;
 
       const clear = () => el.current?.querySelectorAll(".abcjs-playing").forEach((n) => n.classList.remove("abcjs-playing"));
+      const clearAll = () => { clear(); markBar(0); };
       let synth = new abcjs.synth.CreateSynth();
       const jumpBack = () => {
         synth.seek(loopStart, "seconds");
@@ -99,6 +111,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
           if (!ev) {
             if (loop) { jumpBack(); synth.start(); timer.start(); return; }
             onProgress?.(0);
+            markBar(0);
             lastTop.current = null;
             onEnded?.();
             return;
@@ -107,6 +120,8 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const playingNow: any[] = (ev.elements ?? []).flat();
           playingNow.forEach((n) => n.classList?.add("abcjs-playing"));
+          const mm = /abcjs-mm(\d+)/.exec(playingNow[0]?.getAttribute?.("class") ?? "");
+          if (mm) markBar(Number(mm[1]) + 1);
           const total = timer.lastMoment || state.current.total || 0;
           if (total > 0) onProgress?.(Math.min(1, ev.milliseconds / total));
           // follow the music: when playback moves to a new line, bring it into view
@@ -140,7 +155,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
       // length of the piece in ms, for the progress bar (abcjs gives seconds at the written tempo)
       const secs = Number(audioVisual.getTotalTime?.() ?? 0);
       state.current.total = secs > 0 ? (secs * 1000) / factor : undefined;
-      activeStop = () => { synth.stop(); timer.stop(); clear(); onEnded?.(); };
+      activeStop = () => { synth.stop(); timer.stop(); clearAll(); onEnded?.(); };
       synth.start();
       timer.start();
       if (loop && loopStart > 0) jumpBack();
@@ -164,6 +179,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
     stop() {
       state.current.synth?.stop();
       state.current.timer?.stop();
+      markBar(0);
     },
   }));
 
@@ -174,17 +190,19 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
   return <div ref={el} className="score-sheet w-full" />;
 });
 
-/** Draws a soft burgundy box around one bar (1-based) across all staves, with a small label. */
-function drawHighlight(root: HTMLElement, bar: number, label: string) {
+type BoxStyle = { fill: string; fillOpacity: number; stroke: string; strokeOpacity: number };
+
+/** Draws a soft box around one bar (1-based) across all staves; returns its corner, or null if the bar isn't drawn. */
+function drawBox(root: HTMLElement, bar: number, cls: string, style: BoxStyle): { x: number; y: number } | null {
   const svg = root.querySelector("svg");
-  if (!svg || bar < 1) return;
+  if (!svg || bar < 1) return null;
   const idx = bar - 1;
   // abcjs numbers measures from 0: "abcjs-mm{n}" counts through the whole tune, "abcjs-m{n}" restarts on each line.
   // only notes and rests: staff lines and text can carry measure classes too and would stretch the box over the whole system
-  const pick = (cls: string) => Array.from(svg.querySelectorAll<SVGGraphicsElement>(`.abcjs-note.${cls}, .abcjs-rest.${cls}`));
+  const pick = (c: string) => Array.from(svg.querySelectorAll<SVGGraphicsElement>(`.abcjs-note.${c}, .abcjs-rest.${c}`));
   let els = pick(`abcjs-mm${idx}`);
   if (!els.length) els = pick(`abcjs-m${idx}`);
-  if (!els.length) return;
+  if (!els.length) return null;
   // If the bar sits on a later line, only box the elements on the first line it appears on.
   const lineOf = (e: Element) => /abcjs-l(\d+)/.exec(e.getAttribute("class") ?? "")?.[1];
   const firstLine = lineOf(els[0]!);
@@ -196,17 +214,24 @@ function drawHighlight(root: HTMLElement, bar: number, label: string) {
     x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y);
     x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
   }
-  if (!Number.isFinite(x1)) return;
-  const ns = "http://www.w3.org/2000/svg";
-  const rect = document.createElementNS(ns, "rect");
-  rect.setAttribute("class", "drini-hl");
-  Object.entries({ x: x1 - 10, y: y1 - 10, width: x2 - x1 + 20, height: y2 - y1 + 20, rx: 8, fill: "#B8925A", "fill-opacity": "0.12", stroke: "#B8925A", "stroke-opacity": "0.45" })
+  if (!Number.isFinite(x1)) return null;
+  const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  rect.setAttribute("class", cls);
+  Object.entries({ x: x1 - 10, y: y1 - 10, width: x2 - x1 + 20, height: y2 - y1 + 20, rx: 6, fill: style.fill, "fill-opacity": style.fillOpacity, stroke: style.stroke, "stroke-opacity": style.strokeOpacity })
     .forEach(([k, v]) => rect.setAttribute(k, String(v)));
-  const text = document.createElementNS(ns, "text");
+  svg.insertBefore(rect, svg.firstChild);
+  return { x: x1, y: y1 };
+}
+
+/** Marks a bar Drini left a note on: a faint brass box with a small label. */
+function drawHighlight(root: HTMLElement, bar: number, label: string) {
+  const at = drawBox(root, bar, "drini-hl", { fill: "#B8925A", fillOpacity: 0.06, stroke: "#B8925A", strokeOpacity: 0.35 });
+  const svg = root.querySelector("svg");
+  if (!at || !svg) return;
+  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
   text.setAttribute("class", "drini-hl");
-  Object.entries({ x: x1 - 8, y: y1 - 16, fill: "#8A6A3A", "font-size": "11", "font-family": "Inter, sans-serif", "font-weight": "600" })
+  Object.entries({ x: at.x - 8, y: at.y - 16, fill: "#86663A", "font-size": "11", "font-family": "'IBM Plex Mono', ui-monospace, monospace", "font-weight": "500" })
     .forEach(([k, v]) => text.setAttribute(k, String(v)));
   text.textContent = label;
-  svg.insertBefore(rect, svg.firstChild);
   svg.appendChild(text);
 }
