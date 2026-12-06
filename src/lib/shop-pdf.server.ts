@@ -21,14 +21,17 @@ export async function stampSheetPdf(bytes: Uint8Array) {
     const size = Math.min(8, width / 45);
     page.drawText(footer, { x: (width - font.widthOfTextAtSize(footer, size)) / 2, y: 18, size, font, color: rgb(0.45, 0.45, 0.45) });
   }
+  // the preview: the first two pages (one for a single-page piece), each with a diagonal watermark
   const preview = await PDFDocument.create();
-  const [first] = await preview.copyPages(full, [0]);
-  if (!first) throw new Error("Missing first page");
-  preview.addPage(first);
+  const shown = await preview.copyPages(full, full.getPageCount() > 1 ? [0, 1] : [0]);
+  if (!shown.length) throw new Error("Missing first page");
   const previewFont = await preview.embedFont(StandardFonts.HelveticaBold);
   const text = "DriniArranges preview";
-  const size = Math.min(34, first.getWidth() / 15);
-  const textWidth = previewFont.widthOfTextAtSize(text, size);
-  first.drawText(text, { x: (first.getWidth() - textWidth * Math.cos(Math.PI / 6)) / 2, y: first.getHeight() / 2 - textWidth / 4, size, font: previewFont, rotate: degrees(30), color: rgb(0.48, 0.48, 0.48), opacity: 0.5 });
+  for (const page of shown) {
+    preview.addPage(page);
+    const size = Math.min(34, page.getWidth() / 15);
+    const textWidth = previewFont.widthOfTextAtSize(text, size);
+    page.drawText(text, { x: (page.getWidth() - textWidth * Math.cos(Math.PI / 6)) / 2, y: page.getHeight() / 2 - textWidth / 4, size, font: previewFont, rotate: degrees(30), color: rgb(0.48, 0.48, 0.48), opacity: 0.5 });
+  }
   return { full: await full.save(), preview: await preview.save(), pages: full.getPageCount() };
 }

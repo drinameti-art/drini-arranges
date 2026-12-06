@@ -128,6 +128,13 @@ async function engraveForPdf(abc: string): Promise<import("./score-pdf").SvgNode
   } finally { box.remove(); }
 }
 
+/** The full score as PDF bytes (the same engraving as the download), for the shop. */
+export async function scorePdfBytes(title: string, abc: string): Promise<Uint8Array> {
+  const { svgScoresToPdf } = await import("./score-pdf");
+  const root = await engraveForPdf(oneLabelPerInstrument(abc));
+  return svgScoresToPdf([root], { title, footer: COPYRIGHT });
+}
+
 /** Downloads the full score as a PDF file: vector engraving on A4, page numbers, running header, copyright. */
 export async function downloadPdf(title: string, abc: string, fileBase: string) {
   const { svgScoresToPdf } = await import("./score-pdf");

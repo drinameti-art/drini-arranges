@@ -23,7 +23,9 @@ export const listShopProducts = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     return await Promise.all((data ?? []).map(async (row) => {
       const { data: preview } = await supabaseAdmin.storage.from("sheet-previews").createSignedUrl(String(row.preview_path), 3600);
-      return { id: String(row.id), slug: String(row.slug), title: String(row.title), subtitle: String(row.subtitle), description: String(row.description), ensemble: String(row.ensemble), level: String(row.level), pages: Number(row.pages), price_cents: Number(row.price_cents), currency: String(row.currency), rights: String(row.rights), licence_note: String(row.licence_note), previewUrl: preview?.signedUrl ? browserStorageUrl(preview.signedUrl, import.meta.env['VITE_SUPABASE_URL']) : "" };
+      // an optional listening preview (the first bars, saved next to the preview PDF when made from a Drini score)
+      const { data: listen } = await supabaseAdmin.storage.from("sheet-previews").createSignedUrl(String(row.preview_path).replace(/preview\.pdf$/, "preview.abc"), 3600);
+      return { listenUrl: listen?.signedUrl ? browserStorageUrl(listen.signedUrl, import.meta.env['VITE_SUPABASE_URL']) : "", id: String(row.id), slug: String(row.slug), title: String(row.title), subtitle: String(row.subtitle), description: String(row.description), ensemble: String(row.ensemble), level: String(row.level), pages: Number(row.pages), price_cents: Number(row.price_cents), currency: String(row.currency), rights: String(row.rights), licence_note: String(row.licence_note), previewUrl: preview?.signedUrl ? browserStorageUrl(preview.signedUrl, import.meta.env['VITE_SUPABASE_URL']) : "" };
     }));
   });
 
@@ -106,6 +108,7 @@ export const uploadSheetProduct = createServerFn({ method: "POST" }).middleware(
     if (!admin) throw new Error("Admin required");
     const metadata = sheetMetadata.parse(JSON.parse(String(data.get("metadata"))));
     const file = data.get("pdf");
+    const scoreAbc = data.get("abc");
     if (!(file instanceof File) || file.size > MAX_PDF_BYTES || file.size === 0) throw new Error("Invalid PDF");
     const { stampSheetPdf } = await import("./shop-pdf.server");
     const stamped = await stampSheetPdf(new Uint8Array(await file.arrayBuffer()));
@@ -118,12 +121,18 @@ export const uploadSheetProduct = createServerFn({ method: "POST" }).middleware(
       if (pdfError) throw new Error("Upload failed");
       const { error: previewError } = await db.storage.from("sheet-previews").upload(preview_path, stamped.preview, { contentType: "application/pdf" });
       if (previewError) throw new Error("Preview failed");
+      // from a Drini score: the first 8 bars as a listening preview (never the whole piece)
+      if (typeof scoreAbc === "string" && scoreAbc.length > 0 && scoreAbc.length <= 300000) {
+        const { excerptAbc } = await import("./abc-reflow");
+        const excerpt = excerptAbc(scoreAbc, 8);
+        if (excerpt) await db.storage.from("sheet-previews").upload(`${id}/preview.abc`, new Blob([excerpt], { type: "text/plain" }), { contentType: "text/plain; charset=utf-8" });
+      }
       const { error } = await db.from("shop_products").insert({ id, slug, ...metadata, pdf_path, preview_path, pages: stamped.pages });
       if (error) throw new Error("Product unavailable");
       return { id, slug };
     } catch (error) {
       await db.storage.from("sheet-music").remove([pdf_path]);
-      await db.storage.from("sheet-previews").remove([preview_path]);
+      await db.storage.from("sheet-previews").remove([preview_path, `${id}/preview.abc`]);
       throw error;
     }
   });

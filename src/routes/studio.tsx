@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ShopStrip } from "@/components/drini/SheetShop";
 import { useEffect, useMemo, useRef } from "react";
 import { Mic } from "lucide-react";
 import { PageShell } from "@/components/drini/TopBar";
@@ -96,7 +97,8 @@ function Studio() {
         /></div>
         <div className="min-w-0 space-y-6">
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
-          {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
+          {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
+          {!drini.arranging && <ShopStrip compact />}
         </div>
         <div className="lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} /></div>
       </main>

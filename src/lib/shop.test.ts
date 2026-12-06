@@ -65,12 +65,12 @@ describe("sheet permissions and payment matching", () => {
 });
 
 describe("PDF delivery", () => {
-  it("preserves every page and existing content, adds a safe bottom margin and exposes only page one in the preview", async () => {
+  it("preserves every page and existing content, adds a safe bottom margin and exposes only the first two pages in the preview", async () => {
     const source = await PDFDocument.create(); const font = await source.embedFont(StandardFonts.Helvetica);
     for (let i = 0; i < 3; i++) { const page = source.addPage([595, 842]); page.drawText(`Existing music and footer ${i}`, { x: 40, y: 18, font }); }
     const stamped = await stampSheetPdf(await source.save());
     const full = await PDFDocument.load(stamped.full); const preview = await PDFDocument.load(stamped.preview);
-    expect(stamped.pages).toBe(3); expect(full.getPageCount()).toBe(3); expect(preview.getPageCount()).toBe(1);
+    expect(stamped.pages).toBe(3); expect(full.getPageCount()).toBe(3); expect(preview.getPageCount()).toBe(2);
     for (const page of full.getPages()) { expect(page.getHeight()).toBe(878); expect(page.getWidth()).toBe(595); }
   });
   it("normalizes rotated pages while keeping the footer in the bottom margin", async () => {

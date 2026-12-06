@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useRef, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
+import { base64ToFile, takeShopDraft } from "@/lib/shop-draft";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Upload, Eye, EyeOff } from "lucide-react";
@@ -30,7 +31,15 @@ function ShopAdmin() {
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  function reset() { setMetadata(empty); setPrice("9.99"); setEditing(null); if (file.current) file.current.value = ""; }
+  // a score sent from the Studio with "Sell in shop": its PDF and ABC are attached, details filled in
+  const [draft, setDraft] = useState<{ pdf: File; abc: string } | null>(null);
+  useEffect(() => {
+    const d = takeShopDraft();
+    if (!d) return;
+    setDraft({ pdf: base64ToFile(d.pdf, `${d.title || "score"}.pdf`), abc: d.abc });
+    setMetadata((m) => ({ ...m, title: d.title.slice(0, 160), subtitle: t("shop.byDrini"), ensemble: d.ensemble || m.ensemble, level: (["Easy", "Intermediate", "Advanced"].includes(d.level) ? d.level : "Intermediate") as SheetMetadata["level"], description: d.description }));
+  }, [t]);
+  function reset() { setMetadata(empty); setPrice("9.99"); setEditing(null); setDraft(null); if (file.current) file.current.value = ""; }
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -40,9 +49,10 @@ function ShopAdmin() {
     try {
       if (editing) await update({ data: { product_id: editing, metadata: parsed.data } });
       else {
-        const pdf = file.current?.files?.[0];
+        const pdf = file.current?.files?.[0] ?? draft?.pdf;
         if (!pdf) throw new Error("PDF required");
         const form = new FormData(); form.set("metadata", JSON.stringify(parsed.data)); form.set("pdf", pdf);
+        if (draft && !file.current?.files?.[0]) form.set("abc", draft.abc);
         await upload({ data: form });
       }
       reset(); toast.success(t("shop.saved")); await client.invalidateQueries({ queryKey: ["shop"] });
@@ -60,7 +70,7 @@ function ShopAdmin() {
     {!ready ? <p className="mt-8">{t("shop.loading")}</p> : !user ? <Link to="/login" search={{ redirect: "/shop/admin" }} className="btn btn-primary mt-8">{t("auth.signIn")}</Link> : account.isPending ? <p className="mt-8">{t("shop.loading")}</p> : !account.data?.admin ? <p className="mt-8 text-graphite">{t("shop.denied")}</p> : <>
       <h2 className="mt-8 text-2xl text-ink">{t(editing ? "shop.edit" : "shop.upload")}</h2>
       <form onSubmit={(e) => void submit(e)} className="mt-5 grid gap-4 sm:grid-cols-2">
-        {!editing && <label className="min-w-0 sm:col-span-2"><span className="label-caps">{t("shop.pdf")}</span><input ref={file} type="file" accept="application/pdf,.pdf" required className="field mt-2 w-full min-w-0" /></label>}
+        {!editing && <label className="min-w-0 sm:col-span-2"><span className="label-caps">{t("shop.pdf")}</span>{draft && <p className="mt-2 rounded-lg bg-beige px-3 py-2 text-sm text-ink">{t("shop.fromStudio", { name: draft.pdf.name })}</p>}<input ref={file} type="file" accept="application/pdf,.pdf" required={!draft} className="field mt-2 w-full min-w-0" /></label>}
         <label className="min-w-0"><span className="label-caps">{t("shop.titleLabel")}</span><input className="field mt-2 w-full" required maxLength={160} value={metadata.title} onChange={(e) => setMetadata({ ...metadata, title: e.target.value })} /></label>
         <label className="min-w-0"><span className="label-caps">{t("shop.subtitle")}</span><input className="field mt-2 w-full" maxLength={240} value={metadata.subtitle} onChange={(e) => setMetadata({ ...metadata, subtitle: e.target.value })} /></label>
         <label className="sm:col-span-2"><span className="label-caps">{t("shop.description")}</span><textarea rows={4} className="field mt-2 w-full" maxLength={10000} value={metadata.description} onChange={(e) => setMetadata({ ...metadata, description: e.target.value })} /></label>

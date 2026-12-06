@@ -353,7 +353,7 @@ export function useDrini() {
     remember(next, result.checks, "", true);
   }, []);
 
-  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, preview, left };
+  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, preview, left, meta: current.current ? { ensemble: current.current.ensemble, level: current.current.level } : undefined };
 }
 
 // ---- demo helpers ----

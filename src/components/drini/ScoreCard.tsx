@@ -3,7 +3,10 @@ import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, 
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
 import { ScoreSheet, type ScoreSheetHandle, type PlayOptions } from "./ScoreSheet";
-import { COPYRIGHT, downloadAbc, downloadMidi, downloadMusicXml, downloadPartsPdf, downloadPdf, fileSlug, printScore, scoreParts } from "@/lib/abc-tools";
+import { bytesToBase64, saveShopDraft } from "@/lib/shop-draft";
+import { useShopAccount } from "./SheetShop";
+import { useNavigate } from "@tanstack/react-router";
+import { COPYRIGHT, scorePdfBytes, downloadAbc, downloadMidi, downloadMusicXml, downloadPartsPdf, downloadPdf, fileSlug, printScore, scoreParts } from "@/lib/abc-tools";
 import { checkLabel, keyName, useLang } from "@/lib/i18n";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -12,6 +15,8 @@ import type { Score } from "./useDrini";
 
 type Props = {
   score: Score;
+  /** The ensemble and level the score was made for (for "Sell in shop"). */
+  meta?: { ensemble: string; level: string } | undefined;
   checks: CheckItem[];
   draft: number;
   refreshing: boolean;
@@ -27,7 +32,20 @@ const steps = [
   { n: -12, label: "step.down12" },
 ] as const;
 
-export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Props) {
+export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta }: Props) {
+  const shopAccount = useShopAccount();
+  const navigate = useNavigate();
+  // admin only: turn this score into a shop product (PDF + listening preview), then finish on the admin page
+  const sellInShop = async () => {
+    try {
+      const pdfBytes = await scorePdfBytes(score.title, score.abc);
+      const ok = saveShopDraft({
+        title: score.title, ensemble: meta?.ensemble ?? "", level: meta?.level ?? "Intermediate",
+        description: "", abc: score.abc, pdf: bytesToBase64(pdfBytes),
+      });
+      if (ok) void navigate({ to: "/shop/admin" });
+    } catch { toast.error(t("shop.error")); }
+  };
   const [started, setStarted] = useState(false);
   const sheet = useRef<ScoreSheetHandle>(null);
   const [playing, setPlaying] = useState(false);
@@ -169,6 +187,12 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose }: Pro
               <DropdownMenuItem onSelect={() => void musicXml()}>{t("dl.xml")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void midi()}>{t("dl.midi")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => downloadAbc(score.abc, fileSlug(score.title))}>{t("dl.abc")}</DropdownMenuItem>
+              {shopAccount.data?.admin && !score.example && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => void sellInShop()}>{t("shop.sell")}</DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

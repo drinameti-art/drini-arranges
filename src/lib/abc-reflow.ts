@@ -40,10 +40,13 @@ export function splitBars(music: string): string[] {
   return bars;
 }
 
-export function reflowAbc(abc: string, perLine = 4): string {
+type Parsed = { head: string[]; prelude: string[]; order: string[]; bars: string[][]; single: boolean };
+
+/** Header, voices and bars of a score, or null when its layout can't be safely re-cut. */
+function parseScore(abc: string, dropLyrics: boolean): Parsed | null {
   const all = abc.replace(/\r\n?/g, "\n").split("\n");
   const k = all.findIndex((l) => /^K:/.test(l));
-  if (k < 0) return abc;
+  if (k < 0) return null;
   const head = all.slice(0, k + 1);
   const prelude: string[] = [];
   const music = new Map<string, string[]>();
@@ -52,7 +55,7 @@ export function reflowAbc(abc: string, perLine = 4): string {
   let started = false;
   for (const line of all.slice(k + 1)) {
     if (!line.trim()) continue;
-    if (/^w:/i.test(line)) return abc; // lyrics follow the original line breaks
+    if (/^w:/i.test(line)) { if (dropLyrics) continue; return null; } // lyrics follow the original line breaks
     const inl = INLINE_V.exec(line);
     if (inl) {
       cur = inl[1]!;
@@ -61,14 +64,8 @@ export function reflowAbc(abc: string, perLine = 4): string {
       music.get(cur)!.push(line.slice(inl[0].length));
       continue;
     }
-    const def = DEF_V.exec(line);
-    if (def) {
-      if (started) return abc; // a voice switched by a separate line mid-piece: keep as written
-      prelude.push(line);
-      continue;
-    }
-    if (/^%%|^%|^[A-Za-z]:/.test(line)) {
-      if (started) return abc; // a field (key, meter, part, text) between lines of music
+    if (DEF_V.test(line) || /^%%|^%|^[A-Za-z]:/.test(line)) {
+      if (started) return null; // a voice switch or field (key, meter, part, text) between lines of music
       prelude.push(line);
       continue;
     }
@@ -76,18 +73,38 @@ export function reflowAbc(abc: string, perLine = 4): string {
     if (!music.has(cur)) { music.set(cur, []); order.push(cur); }
     music.get(cur)!.push(line);
   }
-  if (!order.length) return abc;
+  if (!order.length) return null;
   const bars = order.map((id) => splitBars(music.get(id)!.join(" ")));
   const n = bars[0]!.length;
-  if (!n || bars.some((b) => b.length !== n)) return abc;
-  // a pickup (shorter first bar) stays with the first full line
-  const out: string[] = [...head, ...prelude];
-  const single = order.length === 1 && order[0] === "_";
+  if (!n || bars.some((b) => b.length !== n)) return null;
+  return { head, prelude, order, bars, single: order.length === 1 && order[0] === "_" };
+}
+
+export function reflowAbc(abc: string, perLine = 4): string {
+  const p = parseScore(abc, false);
+  if (!p) return abc;
+  const n = p.bars[0]!.length;
+  const out: string[] = [...p.head, ...p.prelude];
   for (let start = 0; start < n; start += perLine) {
-    order.forEach((id, v) => {
-      const chunk = bars[v]!.slice(start, start + perLine).join(" ");
-      out.push(single ? chunk : `[V:${id}] ${chunk}`);
+    p.order.forEach((id, v) => {
+      const chunk = p.bars[v]!.slice(start, start + perLine).join(" ");
+      out.push(p.single ? chunk : `[V:${id}] ${chunk}`);
     });
   }
+  return out.join("\n");
+}
+
+/**
+ * The first bars of a score, every part, for a short listening preview (no lyrics). The last bar line
+ * becomes a final bar line. Null when the score can't be cut safely.
+ */
+export function excerptAbc(abc: string, bars = 8): string | null {
+  const p = parseScore(abc, true);
+  if (!p) return null;
+  const out: string[] = [...p.head.filter((l) => !/^[TCZ]:/.test(l)), ...p.prelude];
+  p.order.forEach((id, v) => {
+    const chunk = p.bars[v]!.slice(0, bars).join(" ").replace(/(?:\|\]|\|\||:\|\]?|\|)\s*$/, "|]");
+    out.push(p.single ? chunk : `[V:${id}] ${chunk}`);
+  });
   return out.join("\n");
 }

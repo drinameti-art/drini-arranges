@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, ShoppingBag } from "lucide-react";
+import { Download, Pause, Play, ShoppingBag } from "lucide-react";
+import { ScoreSheet, type ScoreSheetHandle } from "./ScoreSheet";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useLang, optionLabel, tr } from "@/lib/i18n";
@@ -18,8 +19,8 @@ export function useShopAccount() {
   const read = useServerFn(getShopAccount);
   return useQuery({ queryKey: ["shop", "account", user?.id], queryFn: () => read(), enabled: Boolean(user), staleTime: 30000 });
 }
-export function SheetPreview({ url, title }: { url: string; title: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+export function SheetPreview({ url, title, pages = 1 }: { url: string; title: string; pages?: number }) {
+  const box = useRef<HTMLDivElement>(null);
   const { t } = useLang();
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
@@ -34,25 +35,76 @@ export function SheetPreview({ url, title }: { url: string; title: string }) {
       const task = pdf.getDocument({ url });
       cleanup = () => { void task.destroy(); };
       const document = await task.promise;
-      const page = await document.getPage(1);
-      const view = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: Math.min(2, 1000 / view.width) });
-      const el = canvas.current;
+      const el = box.current;
       if (!alive || !el) return;
-      const context = el.getContext("2d");
-      if (!context) throw new Error("Preview unavailable");
-      el.width = viewport.width; el.height = viewport.height;
-      await page.render({ canvas: el, canvasContext: context, viewport }).promise;
+      el.replaceChildren();
+      for (let n = 1; n <= Math.min(pages, document.numPages); n++) {
+        const page = await document.getPage(n);
+        const view = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(2, 1000 / view.width) });
+        const canvas = window.document.createElement("canvas");
+        canvas.className = "mx-auto block h-auto max-w-full";
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", t("shop.preview", { title }));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Preview unavailable");
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
+        if (!alive) return;
+        el.appendChild(canvas);
+      }
       if (alive) setState("ready");
     }
     void render().catch(() => { if (alive) setState("error"); });
     return () => { alive = false; cleanup?.(); };
-  }, [url]);
-  return <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border border-border bg-paper p-2">
-    <canvas ref={canvas} role="img" aria-label={t("shop.preview", { title })} className={`max-h-full max-w-full object-contain ${state === "ready" ? "" : "invisible"}`} />
-    {state !== "ready" && <p className="absolute text-sm text-graphite">{t(state === "error" ? "shop.previewError" : "shop.loading")}</p>}
+  }, [url, pages, title, t]);
+  return <div className={`relative overflow-hidden rounded-xl border border-border bg-paper p-2 ${pages > 1 ? "min-h-64" : "flex aspect-[3/4] items-center justify-center"}`}>
+    <div ref={box} className={`${pages > 1 ? "flex flex-col gap-3" : "flex max-h-full items-center justify-center [&>canvas]:max-h-full"} ${state === "ready" ? "" : "invisible"}`} />
+    {state !== "ready" && <p className="absolute inset-0 flex items-center justify-center text-sm text-graphite">{t(state === "error" ? "shop.previewError" : "shop.loading")}</p>}
   </div>;
 }
+
+/** Plays the first bars of a piece (saved with products made from a Drini score). */
+export function SheetListen({ url }: { url: string }) {
+  const { t } = useLang();
+  const [abc, setAbc] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const sheet = useRef<ScoreSheetHandle>(null);
+  const wantPlay = useRef(false);
+  useEffect(() => {
+    if (abc && wantPlay.current) { wantPlay.current = false; void sheet.current?.play(); }
+  }, [abc]);
+  if (!url) return null;
+  async function toggle() {
+    if (playing) { sheet.current?.stop(); setPlaying(false); return; }
+    setPlaying(true);
+    if (abc) { await sheet.current?.play(); return; }
+    setBusy(true);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("no preview");
+      wantPlay.current = true;
+      setAbc(await res.text());
+    } catch { setPlaying(false); toast.error(t("shop.error")); }
+    finally { setBusy(false); }
+  }
+  return <div className="mb-6">
+    <Button variant="ghost" className="btn btn-outline" disabled={busy} onClick={() => void toggle()} aria-pressed={playing}>
+      {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}{t(busy ? "shop.loading" : playing ? "score.pause" : "shop.listen")}
+    </Button>
+    {abc && <div className={`score-scroll mt-3 max-h-72 overflow-auto rounded-xl border border-border bg-paper px-2 py-2 ${playing ? "" : "hidden"}`}>
+      <ScoreSheet ref={sheet} abc={abc} follow={false} onEnded={() => setPlaying(false)} />
+    </div>}
+  </div>;
+}
+
+/** Up to three other pieces: same ensemble first, then same level, then the newest. */
+export function relatedProducts(all: ShopProduct[], current: ShopProduct, n = 3): ShopProduct[] {
+  const score = (p: ShopProduct) => (p.ensemble === current.ensemble ? 2 : 0) + (p.level === current.level ? 1 : 0);
+  return all.filter((p) => p.id !== current.id).map((p, i) => ({ p, i, s: score(p) })).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, n).map((x) => x.p);
+}
+
 export function SheetDownloadButton({ productId }: { productId: string }) {
   const download = useServerFn(getSheetDownload);
   const [busy, setBusy] = useState(false);
@@ -139,4 +191,23 @@ export function SheetProductCard({ product, owned }: { product: ShopProduct; own
     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-graphite"><span className="rounded-full bg-beige px-3 py-1 text-ink">{optionLabel(product.level, lang)}</span><span>{t("shop.pages", { n: product.pages })}</span></div>
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><span className="font-display text-xl text-ink">{new Intl.NumberFormat(lang === "sq" ? "sq-AL" : "en-IE", { style: "currency", currency: product.currency }).format(product.price_cents / 100)}</span><SheetBuyButton productId={product.id} owned={owned} /></div>
   </article>;
+}
+/** "From the shop": the newest pieces with a link to the shop, shown only when there is something to sell. */
+export function ShopStrip({ compact = false }: { compact?: boolean }) {
+  const { t } = useLang();
+  const { user } = useAccount();
+  const account = useShopAccount();
+  const products = useQuery(shopQueryOptions);
+  const list = products.data ?? [];
+  if (!list.length) return null;
+  if (compact) {
+    return <p className="mt-4 text-sm text-graphite">{t("shop.fromShopSub")} <Link to="/shop" className="font-medium text-primary hover:underline">{t("shop.browse")} →</Link></p>;
+  }
+  return <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div><h2 className="text-4xl text-ink">{t("shop.fromShop")}</h2><p className="mt-2 text-graphite">{t("shop.fromShopSub")}</p></div>
+      <Link to="/shop" className="btn btn-outline">{t("shop.browse")}</Link>
+    </div>
+    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{list.slice(0, 3).map((p) => <SheetProductCard key={p.id} product={p} owned={Boolean(user && account.data?.purchasedIds.includes(p.id))} />)}</div>
+  </section>;
 }

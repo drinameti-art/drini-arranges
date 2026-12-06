@@ -29,3 +29,14 @@ describe("reflowAbc", () => {
     expect(reflowAbc(one).split("\n").slice(-2)).toEqual(["G A B | c B A | G2 z | D E F |", "!fermata!G3 |]"]);
   });
 });
+
+describe("excerptAbc", () => {
+  it("keeps the first bars of every part and ends with a final bar line", async () => {
+    const { excerptAbc } = await import("./abc-reflow");
+    const src = `X:1\nT:Song\nC:Drin\nM:4/4\nL:1/4\nK:C\nV:A name="Violin"\nV:B name="Cello"\n[V:A] c4 | d4 | e4 |\n[V:B] C,4 | D,4 | E,4 |\n[V:A] f4 | g4 |]\n[V:B] F,4 | G,4 |]\nw: la la\n`;
+    const ex = excerptAbc(src, 2)!;
+    expect(ex).not.toContain("T:Song");
+    expect(ex).toContain("[V:A] c4 | d4 |]");
+    expect(ex).toContain("[V:B] C,4 | D,4 |]");
+  });
+});

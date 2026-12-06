@@ -7,6 +7,7 @@ import { ScoreSheet, type ScoreSheetHandle } from "@/components/drini/ScoreSheet
 import { DEMOS } from "@/components/drini/demo";
 import { useLang } from "@/lib/i18n";
 import { PaddleCheckoutButton } from "@/components/drini/PaddleCheckout";
+import { ShopStrip } from "@/components/drini/SheetShop";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -188,6 +189,8 @@ function Landing() {
           </div>
         </div>
       </section>
+
+      <ShopStrip />
 
       {/* prices */}
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">

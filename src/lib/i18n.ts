@@ -8,6 +8,14 @@ const EVENT = "drini:lang";
 
 const en = {
   "nav.shop": "Shop",
+  "shop.sell": "Sell in shop",
+  "shop.byDrini": "Arranged by Drini AI · DriniArranges",
+  "shop.fromStudio": "Attached from the Studio: {name}. It gets the © DriniArranges stamp and a listening preview of the first 8 bars. Choose another PDF only to replace it.",
+  "shop.listen": "Listen to the opening",
+  "shop.related": "You might also like",
+  "shop.fromShop": "From the shop",
+  "shop.fromShopSub": "Ready-to-print sheet music by DriniArranges.",
+  "shop.browse": "Browse the shop",
   "shop.title": "Sheet Music Shop",
   "shop.sub": "Sheet music by DriniArranges · ready to print and play.",
   "shop.empty": "New sheet music is on its way. Come back soon.",
@@ -299,6 +307,14 @@ type Key = keyof typeof en;
 
 const sq: Record<Key, string> = {
   "nav.shop": "Dyqani",
+  "shop.sell": "Shite në dyqan",
+  "shop.byDrini": "Aranzhuar nga Drini AI · DriniArranges",
+  "shop.fromStudio": "Bashkëngjitur nga Studio: {name}. Merr vulën © DriniArranges dhe një pjesë dëgjimi me 8 taktet e para. Zgjidh një PDF tjetër vetëm për ta zëvendësuar.",
+  "shop.listen": "Dëgjo fillimin",
+  "shop.related": "Mund t'ju pëlqejnë edhe",
+  "shop.fromShop": "Nga dyqani",
+  "shop.fromShopSub": "Partitura gati për printim nga DriniArranges.",
+  "shop.browse": "Shih dyqanin",
   "shop.title": "Dyqani i partiturave", "shop.sub": "Partitura nga DriniArranges · gati për printim dhe interpretim.",
   "shop.empty": "Partitura të reja po vijnë. Kthehu së shpejti.",
   "shop.allEnsembles": "Të gjitha ansamblet", "shop.allLevels": "Të gjitha nivelet",
