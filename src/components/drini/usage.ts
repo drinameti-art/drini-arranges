@@ -7,7 +7,7 @@ import { useAccount } from "./auth";
 export const FREE_PER_MONTH = 3;
 const EVENT = "drini:usage";
 
-export type PlanLeft = { plan: Plan; limit: number; left: number; resetsAt: string };
+export type PlanLeft = { plan: Plan; limit: number; left: number; resetsAt: string; unlimited?: boolean };
 
 /** Ask every usage display to fetch fresh numbers (after an arrangement). */
 export function refreshUsage() {
@@ -23,7 +23,7 @@ export function useFreeLeft(): PlanLeft | null {
     let alive = true;
     const sync = () => {
       getUsage()
-        .then((u) => { if (alive) setUsage({ plan: u.plan, limit: u.limit, left: u.left, resetsAt: u.resetsAt }); })
+        .then((u) => { if (alive) setUsage({ plan: u.plan, limit: u.limit, left: u.left, resetsAt: u.resetsAt, unlimited: !!u.unlimited }); })
         .catch(() => { /* keep the last numbers */ });
     };
     sync();
