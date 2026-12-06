@@ -16,7 +16,7 @@ export function DriniProgress() {
   const ys = [38, 30, 26, 34, 22, 30, 38, 26, 18, 30, 34, 26];
   return (
     <section className="card-paper p-6 md:p-8" aria-live="polite" aria-busy="true">
-      <p className="label-caps text-primary">{t("prog.title")}</p>
+      <p className="label-caps text-brass-ink">{t("prog.title")}</p>
       <svg viewBox="0 0 600 70" className="mt-5 w-full" aria-hidden>
         {[10, 20, 30, 40, 50].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="currentColor" className="text-border" strokeWidth="1.2" />)}
         {notes.map((i) => (

@@ -42,20 +42,20 @@ function ExamplePlayer({ abc, label, dark = false }: { abc: string; label: strin
     await sheet.current?.play();
   };
   return (
-    <div className={`overflow-hidden rounded-xl border ${dark ? "border-primary/30" : "border-border"} bg-paper shadow-sm`}>
+    <div className={`overflow-hidden rounded-[var(--radius-card)] border ${dark ? "border-brass/50" : "border-border"} bg-paper`}>
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <p className="font-display text-base font-semibold text-ink">{label}</p>
-        <button onClick={toggle} className="btn btn-primary min-h-9 px-3 text-xs" aria-pressed={playing}>
-          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{playing ? t("score.pause") : t("score.play")}
+        <p className="font-display text-[1.0625rem] text-ink">{label}</p>
+        <button onClick={toggle} className="btn btn-accent min-h-9 px-3 text-xs" aria-pressed={playing}>
+          {playing ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}{playing ? t("score.pause") : t("score.play")}
         </button>
       </div>
-      <div className="h-1 bg-beige"><div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${progress * 100}%` }} /></div>
+      <div className="h-[3px] bg-beige"><div className="h-full bg-brass transition-[width] duration-200 ease-linear" style={{ width: `${progress * 100}%` }} /></div>
       {/* no inner scrolling (it trapped the mouse wheel): a fixed-height preview that opens to the whole score */}
       <div className={`relative px-2 py-3 ${open ? "" : "max-h-[360px] overflow-hidden"}`}>
         <ScoreSheet ref={sheet} abc={abc.replace(/^T:.*\n/gm, "")} onProgress={setProgress} follow={false} onEnded={() => { setPlaying(false); setProgress(0); }} />
         {!open && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-paper to-transparent" />}
       </div>
-      <button type="button" onClick={() => setOpen(!open)} className="w-full border-t border-border py-2 text-sm font-medium text-primary hover:bg-beige/50">
+      <button type="button" onClick={() => setOpen(!open)} className="w-full border-t border-border py-2.5 text-sm font-medium text-graphite hover:bg-background hover:text-ink">
         {open ? t("ex.less") : t("ex.more")}
       </button>
     </div>
@@ -95,8 +95,8 @@ function Landing() {
         </svg>
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="label-caps text-primary">DriniArranges</p>
-            <h1 className="mt-4 text-5xl leading-[1.04] text-ink md:text-6xl">
+            <p className="label-caps flex items-center gap-2"><span className="h-px w-6 bg-brass" aria-hidden />DriniArranges</p>
+            <h1 className="mt-5 text-[3.25rem] leading-[1] tracking-[-0.03em] text-ink md:text-7xl">
               {L("Your music,", "Muzika jote,")}<br /><em className="font-normal text-brass-ink">{L("arranged.", "e aranzhuar.")}</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-graphite">
@@ -123,8 +123,8 @@ function Landing() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {ways.map(({ icon: Icon, title, text }) => (
             <div key={title} className="card-paper p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></span>
-              <h3 className="mt-5 text-2xl text-ink">{title}</h3>
+              <span className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-ink"><Icon className="h-[1.125rem] w-[1.125rem]" /></span>
+              <h3 className="mt-5 font-display text-2xl font-medium text-ink">{title}</h3>
               <p className="mt-2 leading-relaxed text-graphite">{text}</p>
             </div>
           ))}
@@ -144,7 +144,7 @@ function Landing() {
               <ExamplePlayer abc={MELODY} label={L("The melody", "Melodia")} />
             </div>
             <div>
-              <p className="label-caps mb-2 text-primary">{L("After", "Pas")}</p>
+              <p className="label-caps mb-2 text-brass-ink">{L("After", "Pas")}</p>
               <ExamplePlayer abc={QUARTET} label={L("Drini's string quartet", "Kuarteti i Drinit")} dark />
             </div>
           </div>
@@ -161,7 +161,7 @@ function Landing() {
             ))}
           </div>
         </div>
-        <ul className="space-y-4 self-center">
+        <ul className="divide-y divide-border self-center border-y border-border [&>li]:py-3.5">
           {[
             L("Real notation: correct ranges, voice leading and beaming, checked automatically", "Notacion i vërtetë: regjistra, lidhje zërash dhe grupim notash të sakta, të kontrolluara automatikisht"),
             L("Play it with real instrument sounds, practise with tempo, loop and mute", "Luaje me tinguj të vërtetë instrumentesh, ushtro me tempo, përsëritje dhe heshtje zërash"),
@@ -169,7 +169,7 @@ function Landing() {
             L("Download the score and a part for every player: PDF, MIDI, MusicXML", "Shkarko partiturën dhe pjesën e çdo instrumentisti: PDF, MIDI, MusicXML"),
           ].map((f) => (
             <li key={f} className="flex gap-3 text-ink">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold/90 text-ink"><Check className="h-3.5 w-3.5" /></span>
+              <Check className="mt-1 h-4 w-4 shrink-0 text-brass-ink" />
               <span className="leading-relaxed">{f}</span>
             </li>
           ))}
@@ -179,7 +179,7 @@ function Landing() {
       {/* about Drin */}
       <section className="border-y border-border bg-ink text-cream dark:bg-paper dark:text-ink">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:px-6 lg:grid-cols-[auto_1fr]">
-          <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-burgundy">
+          <div className="flex h-36 w-36 items-center justify-center rounded-[var(--radius-card)] bg-burgundy">
             <LogoMark className="h-20 w-20" />
           </div>
           <div>
@@ -191,7 +191,7 @@ function Landing() {
                 "Mësues muzike, pianist dhe aranzhues nga Kosova. Drini ka studiuar muzikologji në Kolegjin AAB, po përfundon masterin në pedagogji muzikore në Universitetin e Prishtinës dhe ka aranzhuar për shkollën e muzikës në Ferizaj. Drini ndjek rregulla të matura notë për notë nga më shumë se 20 aranzhime të tij: harmoninë, lidhjen e zërave, teksturat dhe pamjen e partiturave të tij.",
               )}
             </p>
-            <a href="https://instagram.com/driniarranges" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full border border-current/25 px-4 py-2 text-sm font-medium opacity-90 hover:opacity-100">
+            <a href="https://instagram.com/driniarranges" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-md border border-current/25 px-3.5 py-2 text-sm font-medium opacity-90 hover:opacity-100">
               <AtSign className="h-4 w-4" />driniarranges on Instagram
             </a>
           </div>
@@ -206,23 +206,23 @@ function Landing() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {plans.map((p) => (
             <div key={p.name} className={`card-paper p-6 ${p.best ? "border-brass ring-1 ring-brass" : ""}`}>
-              <p className="font-display text-xl font-semibold text-ink">{p.name}</p>
-              <p className="mt-3 text-4xl font-semibold text-ink">{p.price}<span className="text-base font-normal text-graphite">{p.week ? L(" / week", " / javë") : L(" / month", " / muaj")}</span></p>
+              <p className="label-caps">{p.name}</p>
+              <p className="tabular mt-3 font-display text-[2.75rem] leading-none font-medium text-ink">{p.price}<span className="text-base font-normal text-graphite">{p.week ? L(" / week", " / javë") : L(" / month", " / muaj")}</span></p>
               <p className="mt-2 text-graphite">{p.week ? L(`${p.n} arrangements a week`, `${p.n} aranzhime në javë`) : L(`${p.n} arrangements a month`, `${p.n} aranzhime në muaj`)}</p>
               {p.name === "Pro" || p.name === "Studio" ? <PaddleCheckoutButton plan={p.name === "Pro" ? "pro" : "studio"} /> : null}
             </div>
           ))}
         </div>
         <div className="mt-8 text-center">
-          <Link to="/pricing" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">{L("See what each plan includes", "Shih çfarë përfshin çdo paketë")}<ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/pricing" className="inline-flex items-center gap-1.5 font-medium text-ink underline decoration-brass decoration-1 underline-offset-4 hover:decoration-2">{L("See what each plan includes", "Shih çfarë përfshin çdo paketë")}<ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
       {/* final call */}
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6">
-        <div className="rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground md:py-16">
+        <div className="rounded-[var(--radius-card)] bg-ink px-6 py-12 text-center text-paper md:py-16">
           <h2 className="text-4xl md:text-5xl">{L("What will you arrange first?", "Çfarë do të aranzhosh i pari?")}</h2>
-          <Link to="/studio" className="btn mt-8 h-12 bg-cream px-6 text-base text-primary hover:bg-paper"><Spark />{L("Open the Studio", "Hap Studion")}</Link>
+          <Link to="/studio" className="btn btn-accent mt-8 h-12 px-6 text-base"><Spark />{L("Open the Studio", "Hap Studion")}</Link>
         </div>
       </section>
     </PageShell>

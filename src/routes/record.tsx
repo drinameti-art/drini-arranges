@@ -53,8 +53,8 @@ function Record() {
 
       <div className="mt-8 flex flex-col items-center">
         <div className="relative flex h-56 w-56 items-center justify-center">
-          <span className={`absolute inset-0 rounded-full bg-primary/10 ${rec.recording ? "ring-pulse" : ""}`} />
-          <span className="absolute inset-6 rounded-full bg-primary/15" />
+          <span className={`absolute inset-0 rounded-full bg-brass/15 ${rec.recording ? "ring-pulse" : ""}`} />
+          <span className="absolute inset-6 rounded-full bg-brass/20" />
           <button
             onClick={() => (rec.recording ? rec.stop() : void rec.start())}
             disabled={rec.status === "analysing"}

@@ -34,7 +34,7 @@ function Templates() {
             const text = templateText(t, lang);
             return (
             <div key={t.id} className="card-paper flex flex-col p-6">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-beige text-primary"><Icon className="h-5 w-5" /></div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-background text-ink"><Icon className="h-5 w-5" /></div>
               <h2 className="mt-4 text-xl text-ink">{text.title}</h2>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-graphite">{text.desc}</p>
               <div className="mt-4 flex gap-2">{text.tags.map((g) => <span key={g} className="pill bg-beige text-ink">{g}</span>)}</div>

@@ -6,7 +6,7 @@ export function Waveform({ animated = true, bars = 36, className = "h-14" }: { a
       {Array.from({ length: bars }, (_, i) => (
         <span
           key={i}
-          className={`w-[3px] rounded-full bg-primary ${animated ? "wave-bar" : ""}`}
+          className={`w-[3px] rounded-full bg-brass ${animated ? "wave-bar" : ""}`}
           style={{ height: `${HEIGHTS[i % HEIGHTS.length]}%`, animationDelay: `${(i % 9) * 0.09}s` }}
         />
       ))}

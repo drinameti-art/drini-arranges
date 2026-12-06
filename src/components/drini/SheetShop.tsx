@@ -178,7 +178,7 @@ export function SheetBuyButton({ productId, owned = false }: { productId: string
     } catch { setBusy(false); toast.error(t("pay.error")); }
   }
   if (user && (owned || paid)) return <SheetDownloadButton productId={productId} />;
-  return <Button variant="ghost" className="btn btn-primary" disabled={!ready || busy || confirming} onClick={() => void open()}><ShoppingBag className="h-4 w-4" />{t(confirming ? "shop.confirming" : busy ? "pay.opening" : user ? "shop.buy" : "shop.signIn")}</Button>;
+  return <Button variant="ghost" className="btn btn-accent" disabled={!ready || busy || confirming} onClick={() => void open()}><ShoppingBag className="h-4 w-4" />{t(confirming ? "shop.confirming" : busy ? "pay.opening" : user ? "shop.buy" : "shop.signIn")}</Button>;
 }
 export function SheetProductCard({ product, owned }: { product: ShopProduct; owned: boolean }) {
   const { t, lang } = useLang();
@@ -188,7 +188,7 @@ export function SheetProductCard({ product, owned }: { product: ShopProduct; own
       {product.subtitle && <p className="mt-1 text-sm text-graphite">{product.subtitle}</p>}
     </Link>
     <p className="mt-3 text-sm text-graphite">{optionLabel(product.ensemble, lang)}</p>
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-graphite"><span className="rounded-full bg-beige px-3 py-1 text-ink">{optionLabel(product.level, lang)}</span><span>{t("shop.pages", { n: product.pages })}</span></div>
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-graphite"><span className="pill border-border px-2.5 py-0.5 text-ink">{optionLabel(product.level, lang)}</span><span>{t("shop.pages", { n: product.pages })}</span></div>
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><span className="font-display text-xl text-ink">{new Intl.NumberFormat(lang === "sq" ? "sq-AL" : "en-IE", { style: "currency", currency: product.currency }).format(product.price_cents / 100)}</span><SheetBuyButton productId={product.id} owned={owned} /></div>
   </article>;
 }
@@ -201,7 +201,7 @@ export function ShopStrip({ compact = false }: { compact?: boolean }) {
   const list = products.data ?? [];
   if (!list.length) return null;
   if (compact) {
-    return <p className="mt-4 text-sm text-graphite">{t("shop.fromShopSub")} <Link to="/shop" className="font-medium text-primary hover:underline">{t("shop.browse")} →</Link></p>;
+    return <p className="mt-4 text-sm text-graphite">{t("shop.fromShopSub")} <Link to="/shop" className="font-medium text-ink underline decoration-brass underline-offset-4">{t("shop.browse")} →</Link></p>;
   }
   return <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
     <div className="flex flex-wrap items-end justify-between gap-4">

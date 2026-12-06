@@ -41,18 +41,19 @@ function Pricing() {
           <h1 className="text-4xl text-ink md:text-5xl">{t("pr.title")}</h1>
           <p className="mt-3 text-graphite">{t("pr.sub")}</p>
         </div>
-        {left?.unlimited && <p className="mx-auto mt-6 w-fit rounded-full bg-beige px-4 py-2 text-sm text-ink">{t("pr.unlimited")}</p>}
+        {left?.unlimited && <p className="mx-auto mt-6 w-fit rounded-md border border-brass/50 bg-brass-soft px-4 py-2 text-sm text-ink">{t("pr.unlimited")}</p>}
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {tiers.map((tier) => (
-            <div key={tier.name} className={`flex flex-col rounded-xl border p-7 ${tier.featured ? "border-ink bg-ink text-cream" : "border-border bg-paper text-ink"}`}>
-              <h2 className="text-2xl">{t(tier.name)}</h2>
-              <p className={`mt-1 text-sm ${tier.featured ? "text-cream/70" : "text-graphite"}`}>{t(tier.blurb)}</p>
-              <p className="mt-6 font-display text-4xl font-semibold">{tier.price}<span className="text-base font-normal opacity-70"> {t(tier.period)}</span></p>
-              <ul className="mt-6 flex-1 space-y-3 text-sm">
-                {tier.features.map((f) => <li key={f} className="flex gap-2"><Check className={`h-4 w-4 shrink-0 ${tier.featured ? "text-gold" : "text-primary"}`} />{t(f)}</li>)}
+            <div key={tier.name} className={`relative flex flex-col rounded-[var(--radius-card)] border bg-paper p-7 text-ink ${tier.featured ? "border-brass ring-1 ring-brass" : "border-border"}`}>
+              {tier.featured && <span className="pill absolute -top-3 left-6 bg-brass text-on-brass">{t("pr.popular")}</span>}
+              <h2 className="label-caps text-ink">{t(tier.name)}</h2>
+              <p className="mt-2 text-sm text-graphite">{t(tier.blurb)}</p>
+              <p className="tabular mt-6 font-display text-5xl leading-none font-medium">{tier.price}<span className="font-sans text-sm font-normal text-graphite"> {t(tier.period)}</span></p>
+              <ul className="mt-6 flex-1 space-y-3 border-t border-border pt-6 text-sm">
+                {tier.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" />{t(f)}</li>)}
               </ul>
               {(tier.name === "pr.free" ? current === "free" : tier.name === "pr.pro" ? current === "pro" : current === "studio")
-                ? <Button variant="ghost" disabled className={`btn mt-8 disabled:cursor-default disabled:opacity-80 ${tier.featured ? "border border-cream/40 text-cream" : "btn-outline"}`}>{t("pr.current")}</Button>
+                ? <Button variant="ghost" disabled className="btn btn-outline mt-8 disabled:cursor-default disabled:opacity-80">{t("pr.current")}</Button>
                 : tier.name === "pr.free"
                   ? <Link to="/studio" className="btn btn-outline mt-8">{t(left?.unlimited || current ? "pr.openStudio" : "pr.startFree")}</Link>
                   : left?.unlimited ? null : <PaddleCheckoutButton plan={tier.name === "pr.pro" ? "pro" : "studio"} className={`btn mt-8 ${tier.featured ? "btn-accent" : "btn-outline"}`} />}

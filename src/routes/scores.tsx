@@ -59,10 +59,10 @@ function Scores() {
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {scores.map((s) => (
-              <div key={s.id} className="card-paper group p-5 transition-colors hover:border-primary/40">
+              <div key={s.id} className="card-paper group p-5 transition-colors hover:border-input">
               <Link to="/studio" search={{ open: s.id }} className="block">
                 <div className="rounded-xl bg-background px-4 py-3"><Staff /></div>
-                <h2 className="mt-4 text-xl text-ink group-hover:text-primary">{s.title}</h2>
+                <h2 className="mt-4 text-xl text-ink group-hover:underline group-hover:decoration-brass group-hover:underline-offset-4">{s.title}</h2>
                 <p className="text-sm text-ink">{optionLabel(s.ensemble, lang)}</p>
                 <div className="mt-3 flex items-center justify-between text-xs text-graphite">
                   <span>{[keyName(s.key, lang), t("score.bars", { n: s.bars }), optionLabel(s.level, lang)].filter(Boolean).join(" · ")}</span>
