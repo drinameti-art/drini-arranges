@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, MessageSquare, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
@@ -22,6 +22,9 @@ type Props = {
   draft: number;
   refreshing: boolean;
   onTranspose: (semitones: number, label: string) => void;
+  /** Phones: the bottom bar's Chat button opens Drini's chat. */
+  onChat?: () => void;
+  chatBusy?: boolean;
 };
 
 const steps = [
@@ -33,7 +36,7 @@ const steps = [
   { n: -12, label: "step.down12" },
 ] as const;
 
-export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta }: Props) {
+export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta, onChat, chatBusy = false }: Props) {
   const shopAccount = useShopAccount();
   const navigate = useNavigate();
   // admin only: turn this score into a shop product (PDF + listening preview), then finish on the admin page
@@ -59,16 +62,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
   const [zoom, setZoom] = useState(1);
   const pinch = useRef<{ d: number; z: number } | null>(null);
   const clampZoom = (z: number) => Math.min(1.8, Math.max(0.6, Math.round(z * 20) / 20));
-  // Show the small play bar at the bottom of the screen on phones once the score card is scrolled past its buttons.
   const head = useRef<HTMLDivElement>(null);
-  const [headVisible, setHeadVisible] = useState(true);
-  useEffect(() => {
-    const el = head.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setHeadVisible(Boolean(e?.isIntersecting)), { threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   // A new score replaces the old one: stop playback and start fresh next time.
   useEffect(() => {
@@ -203,7 +197,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
 
   return (
     <section id="score" className={`print-area scroll-mt-20 card-paper transition-opacity ${refreshing ? "opacity-50" : ""}`}>
-      <div className="px-5 pt-5 md:px-6 md:pt-6">
+      <div className="px-4 pt-4 sm:px-5 sm:pt-5 md:px-6 md:pt-6">
         <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.625rem] leading-tight text-ink md:text-[1.875rem]">
           {score.title}
           {score.example && <span className="pill border-border bg-background font-sans text-xs font-medium text-graphite">{t("score.example")}</span>}
@@ -214,8 +208,8 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
       </div>
 
       {/* the toolbar stays at the top of the screen while the score is read */}
-      <div ref={head} className="no-print sticky top-[53px] z-20 mt-4 border-y lg:top-0 border-border bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
-        <div className="flex flex-wrap items-center gap-1 px-3 py-2 md:px-4">
+      <div ref={head} className="no-print sticky top-0 z-20 mt-4 border-y border-border bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+        <div className="flex flex-wrap items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 md:px-4">
           <button className="btn btn-accent min-h-9 min-w-24 px-3" onClick={toggle} aria-pressed={playing}>
             {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
             {playing ? t("score.pause") : t("score.play")}
@@ -298,7 +292,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
         </div>
       </div>
 
-      <div className="px-3 pb-3 pt-4 md:px-5">
+      <div className="px-1 pb-3 pt-3 sm:px-3 sm:pt-4 md:px-5">
         <div
           className="score-scroll overflow-x-auto rounded-md bg-paper px-1 py-2"
           onTouchStart={(e) => {
@@ -323,21 +317,27 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
         </div>
       </div>
 
-      {/* phones: a small play bar stays at the bottom while the score is read */}
-      {!headVisible && (
-        <div className="no-print fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-lg border border-border bg-paper/95 p-2 pr-4 shadow-lg backdrop-blur md:hidden">
+      {/* phones and tablets: a bottom bar with Play, where you are in the piece, and Drini's chat */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <div className="h-[3px] bg-beige"><div className="h-full bg-brass transition-[width] duration-200 ease-linear" style={{ width: `${progress * 100}%` }} /></div>
+        <div className="mx-auto flex max-w-[920px] items-center gap-3 px-3 py-2">
           <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brass text-on-brass active:scale-95" onClick={toggle} aria-label={playing ? t("score.pause") : t("score.play")}>
             {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
           </button>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-baseline justify-between gap-2">
-              <span className="truncate font-display text-[0.9375rem] text-ink">{score.title}</span>
-              {started && bar > 0 && <span className="meta shrink-0 text-[0.6875rem]">{bar}/{score.bars}</span>}
-            </p>
-            <div className="mt-1.5 h-[3px] rounded-full bg-beige"><div className="h-full rounded-full bg-brass" style={{ width: `${progress * 100}%` }} /></div>
-          </div>
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => document.getElementById("score")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <span className="block truncate font-display text-[0.9375rem] leading-tight text-ink">{score.title}</span>
+            <span className="meta block text-[0.6875rem]">
+              {started && bar > 0 ? t("score.barOf", { n: bar, total: score.bars }) : [keyName(score.key, lang), t("score.bars", { n: score.bars })].filter(Boolean).join(" · ")}
+            </span>
+          </button>
+          {onChat && (
+            <button type="button" onClick={onChat} className="btn btn-ghost relative min-h-11 px-3.5" aria-label={t("nav.mChat")}>
+              <MessageSquare className="h-4 w-4" />{t("nav.mChat")}
+              {chatBusy && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-paper bg-brass" />}
+            </button>
+          )}
         </div>
-      )}
+      </div>
 
       {(checks.length > 0 || tipCount > 0) && (
         <div className="no-print border-t border-border">

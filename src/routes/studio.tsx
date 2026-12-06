@@ -1,7 +1,7 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ShopStrip } from "@/components/drini/SheetShop";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Mic } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PageShell } from "@/components/drini/TopBar";
 import { RecentList } from "@/components/drini/RecentList";
 import { ArrangeForm, StepHead } from "@/components/drini/ArrangeForm";
@@ -49,6 +49,9 @@ function Studio() {
     : search.ensemble ? { id: `ensemble:${search.ensemble}`, title: optionLabel(search.ensemble, lang), request: { ensemble: search.ensemble } } : null;
   const arrange = drini.arrange;
   const [panels, togglePanel] = usePanels();
+  // phones: Drini's chat opens as a sheet from the bottom bar
+  const [chatOpen, setChatOpen] = useState(false);
+  const isPhone = useIsBelowLg();
 
   // Suggestions that fit the score on screen (its parts, a piano left hand…).
   const chips = useMemo(() => {
@@ -79,18 +82,9 @@ function Studio() {
   }, [library, search.open]);
 
   return (
-    <PageShell>
-      <nav className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden" aria-label="Studio sections">
-        <div className="grid grid-cols-3 rounded-lg border border-border bg-paper p-0.5">
-          {([["arrange", "nav.mArrange"], ["score", "nav.mScore"], ["chat", "nav.mChat"]] as const).map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="flex min-h-9 items-center justify-center rounded-md text-sm font-medium text-graphite hover:bg-background hover:text-ink">
-              {t(label)}
-            </a>
-          ))}
-        </div>
-      </nav>
+    <PageShell bottomBar>
       <main
-        className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 transition-[grid-template-columns] duration-200 ease-out md:px-6 lg:grid-cols-[var(--col-l)_minmax(0,1fr)_var(--col-r)]"
+        className="mx-auto grid max-w-[1440px] gap-5 px-3 py-4 transition sm:px-4 md:gap-6 md:px-6 md:py-6-[grid-template-columns] duration-200 ease-out md:px-6 lg:grid-cols-[var(--col-l)_minmax(0,1fr)_var(--col-r)]"
         style={{ "--col-l": panels.recent ? "40px" : "228px", "--col-r": panels.chat ? "40px" : "360px" } as CSSProperties}
       >
         <div className="order-last min-w-0 lg:order-none"><RecentList
@@ -105,23 +99,34 @@ function Studio() {
             el?.focus();
           }}
         /></div>
-        <div className="mx-auto w-full min-w-0 max-w-[920px] space-y-6">
+        <div className="mx-auto w-full min-w-0 max-w-[920px] space-y-5 md:space-y-6">
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
           <div className="space-y-2.5">
             <StepHead n={3} label={t("form.step3")} className="px-1" />
-            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
+            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} onChat={() => setChatOpen(true)} chatBusy={drini.busy} />}
           </div>
           {!drini.arranging && <ShopStrip compact />}
         </div>
-        <div className="min-w-0 lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} collapsed={panels.chat} onToggle={() => togglePanel("chat")} /></div>
+        <div className="hidden min-w-0 lg:sticky lg:top-6 lg:block lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} collapsed={panels.chat} onToggle={() => togglePanel("chat")} /></div>
       </main>
-      <Link
-        to="/record"
-        aria-label={t("rp.title")}
-        className="fixed bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-brass text-on-brass shadow-lg hover:bg-brass-hover md:hidden"
-      >
-        <Mic className="h-6 w-6" />
-      </Link>
+      {drini.arranging && (
+        <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-[920px] items-center gap-3 px-3 py-2">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border"><span className="h-2 w-2 animate-pulse rounded-full bg-brass" /></span>
+            <span className="min-w-0 flex-1 truncate text-sm text-graphite">{t("form.arranging")}</span>
+            <button type="button" onClick={() => setChatOpen(true)} className="btn btn-ghost min-h-11 px-3.5">{t("nav.mChat")}</button>
+          </div>
+        </div>
+      )}
+      <Sheet open={chatOpen && isPhone} onOpenChange={setChatOpen}>
+        <SheetContent side="bottom" className="flex h-[88dvh] flex-col rounded-t-xl border-border bg-background p-0 pt-2 [&>button]:right-3 [&>button]:top-5">
+          <SheetTitle className="sr-only">Drini</SheetTitle>
+          <span className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-input" aria-hidden />
+          <div className="min-h-0 flex-1 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] [&_#chat]:h-full [&_#chat]:min-h-0">
+            <DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} />
+          </div>
+        </SheetContent>
+      </Sheet>
     </PageShell>
   );
 }
@@ -144,4 +149,17 @@ function usePanels(): [Panels, (k: keyof Panels) => void] {
     return next;
   });
   return [p, toggle];
+}
+
+/** True below the desktop breakpoint (1024px), where the side panels stack and chat opens as a sheet. */
+function useIsBelowLg() {
+  const [below, setBelow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const on = () => setBelow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return below;
 }

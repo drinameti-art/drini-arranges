@@ -76,36 +76,36 @@ export function TopBar() {
   }
   return (
     <header className="border-b border-border bg-paper">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-4 px-4 py-3 md:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:px-4 md:px-6 md:py-3">
         <Logo />
-        <nav className="order-3 flex w-full gap-1 overflow-x-auto md:order-none md:ml-6 md:w-auto">
+        <nav className="order-3 -mx-1 flex w-[calc(100%+0.5rem)] gap-0.5 overflow-x-auto [scrollbar-width:none] md:order-none md:mx-0 md:ml-6 md:w-auto">
           {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               activeOptions={{ exact: true }}
-              className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-graphite transition-colors hover:text-ink"
+              className="flex min-h-10 shrink-0 items-center rounded-md px-3 text-sm font-medium text-graphite hover:bg-beige/60 hover:text-ink"
               activeProps={{ className: "bg-beige text-ink" }}
             >
               {t(n.label)}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {user && left && (
             <span className="hidden text-sm text-graphite lg:inline" title={left.unlimited ? t("usage.unlimited") : t("usage.left", { n: left.left, max: left.limit })}>
               {left.unlimited ? t("usage.unlimited") : t("usage.short", { n: left.left, max: left.limit })}
               {left.plan !== "free" && <> · {t(left.plan === "pro" ? "plan.pro" : "plan.studio")}</>}
             </span>
           )}
-          <div className="flex rounded-full bg-beige p-1 text-xs font-semibold" role="group" aria-label="Language / Gjuha">
+          <div className="flex rounded-md border border-border bg-background p-0.5 text-xs font-medium" role="group" aria-label="Language / Gjuha">
             {(["en", "sq"] as const).map((l) => (
               <button
                 key={l}
                 type="button"
                 onClick={() => setLang(l)}
                 aria-pressed={lang === l}
-                className={`min-h-9 min-w-10 rounded-full px-2.5 transition-colors ${lang === l ? "bg-paper text-ink shadow-sm" : "text-graphite hover:text-ink"}`}
+                className={`meta min-h-8 min-w-9 rounded-[5px] px-2 ${lang === l ? "bg-paper text-ink ring-1 ring-border" : "text-graphite hover:text-ink"}`}
               >
                 {l.toUpperCase()}
               </button>
@@ -114,7 +114,7 @@ export function TopBar() {
           <ThemeToggle />
           {!(left && (left.unlimited || left.plan !== "free")) && <Link to="/pricing" className="btn btn-outline hidden sm:inline-flex">{t("upgrade")}</Link>}
           {user ? <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="btn btn-ghost h-11 w-11 rounded-full" aria-label={t("auth.account")}><UserRound className="h-4 w-4" /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="btn btn-ghost h-10 w-10 rounded-md p-0" aria-label={t("auth.account")}><UserRound className="h-4 w-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="card-paper max-w-[calc(100vw-2rem)] text-ink">
               <DropdownMenuLabel className="max-w-64 break-all text-sm font-normal">{user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -130,9 +130,9 @@ export function TopBar() {
   );
 }
 
-export function PageShell({ children }: { children: React.ReactNode }) {
+export function PageShell({ children, bottomBar = false }: { children: React.ReactNode; bottomBar?: boolean }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={`flex min-h-screen flex-col ${bottomBar ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
       <TopBar />
       <div className="flex-1">{children}</div>
       <Footer />

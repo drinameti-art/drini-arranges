@@ -88,7 +88,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
   };
 
   return (
-    <section id="arrange" className="card-paper scroll-mt-20 p-5 md:p-6">
+    <section id="arrange" className="card-paper scroll-mt-4 p-4 sm:p-5 md:p-6">
       <h2 className="text-[1.625rem] leading-tight text-ink">{t("form.title")}</h2>
       {presetTitle && (
         <p className="mt-2 text-sm text-graphite">
