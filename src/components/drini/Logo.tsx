@@ -27,7 +27,7 @@ export function Logo() {
 
 export function Spark({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 10 10" className={className + " text-gold"} aria-hidden>
+    <svg viewBox="0 0 10 10" className={className} aria-hidden>
       <path d="M5 0l1.4 3.6L10 5 6.4 6.4 5 10 3.6 6.4 0 5l3.6-1.4z" fill="currentColor" />
     </svg>
   );
