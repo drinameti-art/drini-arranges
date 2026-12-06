@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Camera, FileMusic, Loader2, Mic, Square, Upload, X } from "lucide-react";
+import { Camera, ChevronDown, FileMusic, Loader2, Mic, SlidersHorizontal, Square, Upload, X } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spark } from "./Logo";
 import { Waveform } from "./Waveform";
 import { formatTime, loadMelody, storeMelody, useMelodyRecorder, type StoredMelody } from "./useMelodyRecorder";
@@ -88,7 +89,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
 
   return (
     <section id="arrange" className="card-paper scroll-mt-20 p-5 md:p-6">
-      <h2 className="text-2xl text-ink">{t("form.title")}</h2>
+      <h2 className="text-[1.625rem] leading-tight text-ink">{t("form.title")}</h2>
       {presetTitle && (
         <p className="mt-2 text-sm text-graphite">
           {t("form.template", { name: presetTitle })}
@@ -96,14 +97,15 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
         </p>
       )}
 
-      <div role="tablist" className="mt-4 grid grid-cols-3 rounded-xl bg-beige p-1">
+      <StepHead n={1} label={t("form.step1")} className="mt-5" />
+      <div role="tablist" className="mt-2.5 grid grid-cols-3 rounded-lg border border-border bg-background p-0.5">
         {(["text", "audio", "upload"] as const).map((m) => (
           <button
             key={m}
             role="tab"
             aria-selected={req.mode === m}
             onClick={() => setReq({ ...req, mode: m })}
-            className={`min-h-11 rounded-[10px] px-1 text-xs font-medium transition-colors sm:text-sm ${req.mode === m ? "bg-paper text-ink shadow-sm" : "text-graphite hover:text-ink"}`}
+            className={`min-h-10 rounded-md border px-1 text-xs font-medium sm:text-sm ${req.mode === m ? "border-border bg-paper text-ink" : "border-transparent text-graphite hover:text-ink"}`}
           >
             {m === "text" ? t("tab.text") : m === "audio" ? t("tab.audio") : t("tab.upload")}
           </button>
@@ -114,11 +116,11 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
         {req.mode === "text" ? (
           <div>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-ink">{t("form.describe")}</span>
+            <span className="sr-only">{t("form.describe")}</span>
             <textarea
               id="drini-prompt"
-              placeholder={t("try.2")}
-              className="field min-h-28 resize-y leading-relaxed"
+              placeholder={t("form.describe") + " — " + t("try.2")}
+              className="field min-h-28 resize-y text-[0.9375rem] leading-relaxed"
               value={req.prompt}
               onChange={(e) => setReq({ ...req, prompt: e.target.value })}
             />
@@ -130,7 +132,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
                   key={k}
                   type="button"
                   onClick={() => setReq({ ...req, prompt: t(k) })}
-                  className="pill border border-input bg-paper text-ink transition-colors hover:border-ink"
+                  className="pill pill-select text-graphite hover:text-ink"
                 >
                   {t(k)}
                 </button>
@@ -140,11 +142,11 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
         ) : req.mode === "upload" ? (
           <div className="space-y-4">
             <div
-              className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-input bg-background/50 px-4 py-6 text-center sm:flex-row sm:items-start sm:text-left"
+              className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-input bg-background px-4 py-6 text-center sm:flex-row sm:items-start sm:text-left"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); void onFile(e.dataTransfer.files?.[0]); }}
             >
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-beige text-primary">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border bg-paper text-ink">
                 {importing ? <Loader2 className="h-6 w-6 animate-spin" /> : <FileMusic className="h-7 w-7" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -189,7 +191,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
             </label>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-input bg-background/50 px-4 py-6 text-center sm:flex-row sm:items-start sm:text-left">
+          <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-input bg-background px-4 py-6 text-center sm:flex-row sm:items-start sm:text-left">
             <button
               type="button"
               onClick={() => (rec.recording ? rec.stop() : void rec.start())}
@@ -203,7 +205,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
             <div className="min-w-0 flex-1">
               <Waveform animated={rec.recording || rec.status === "analysing"} className="h-10 justify-start" bars={44} />
               <p className="mt-2 text-sm text-graphite" aria-live="polite">
-                {rec.status === "recording" && rec.countIn > 0 && <span className="font-display text-2xl font-semibold text-primary">{t("rec.countIn", { n: rec.countIn })}</span>}
+                {rec.status === "recording" && rec.countIn > 0 && <span className="meta text-2xl font-medium text-brass-ink">{t("rec.countIn", { n: rec.countIn })}</span>}
                 {rec.status === "recording" && rec.countIn === 0 && <><span className="font-medium text-ink">{t("rec.listening", { time: formatTime(rec.seconds) })}</span>{t("rec.listeningTail")}</>}
                 {rec.status === "analysing" && <span className="font-medium text-ink">{t("rec.finding")}</span>}
                 {rec.status === "error" && <span className="text-warning">{rec.error}</span>}
@@ -240,8 +242,8 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
         )}
       </div>
 
-      <div className="mt-4">
-        {showLyrics || req.lyrics ? (
+      {(showLyrics || req.lyrics) && <div className="mt-4">
+        {(
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-ink">{t("form.lyrics")}</span>
             <textarea
@@ -252,40 +254,78 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
               onChange={(e) => setReq({ ...req, lyrics: e.target.value })}
             />
           </label>
-        ) : (
-          <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => setShowLyrics(true)}>
-            + {t("form.addLyrics")}
-          </button>
         )}
+      </div>}
+
+      <StepHead n={2} label={t("form.step2")} className="mt-6" />
+      <div className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
+        {main.map((s) => <Select key={s.id} s={s} value={req[s.id]} onChange={(v) => setReq({ ...req, [s.id]: v })} className={s.id === "ensemble" ? "col-span-2 sm:col-span-1" : ""} />)}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button type="button" className="btn btn-ghost min-h-10 justify-between gap-2 px-3 text-left" aria-label={t("form.more")}>
+              <SlidersHorizontal className="h-4 w-4 shrink-0 text-graphite" />
+              <span className="min-w-0 truncate">
+                <span className="hidden text-ink lg:inline">{t("form.more")}</span>
+                <span className="meta lg:ml-2">{[keyName(req.key, lang), optionLabel(req.style, lang)].join(" · ")}</span>
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-graphite" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-80 space-y-4 rounded-lg p-4">
+            <p className="label-caps">{t("form.more")}</p>
+            <div className="grid grid-cols-2 gap-3">
+              {extra.map((s) => <Select key={s.id} s={s} value={req[s.id]} onChange={(v) => setReq({ ...req, [s.id]: v })} />)}
+            </div>
+            <label className="flex cursor-pointer items-start gap-2.5 border-t border-border pt-4 text-sm text-graphite">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={showLyrics || !!req.lyrics}
+                onChange={(e) => { setShowLyrics(e.target.checked); if (!e.target.checked) setReq({ ...req, lyrics: "" }); }} />
+              <span className="font-medium text-ink">{t("form.addLyrics")}</span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-graphite">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+              <span><span className="font-medium text-ink">{t("demo.label")}</span> · {t("demo.desc")}</span>
+            </label>
+          </PopoverContent>
+        </Popover>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {selects.map((s) => (
-          <label key={s.id} className="block">
-            <span className="mb-1.5 block text-xs font-medium text-graphite">{t(s.label)}</span>
-            <select
-              className="field cursor-pointer"
-              value={req[s.id]}
-              onChange={(e) => setReq({ ...req, [s.id]: e.target.value })}
-            >
-              {s.options.map((o) => <option key={o} value={o}>{optionLabel(o, lang)}</option>)}
-            </select>
-          </label>
-        ))}
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="meta">{t("form.output")}</p>
+        <div className="flex items-center gap-3 self-end sm:self-auto">
+          {demo && <button type="button" onClick={() => setDemo(false)} title={t("demo.desc")} className="pill border-border bg-background text-graphite hover:text-ink">{t("demo.label")} <X className="h-3 w-3" /></button>}
+          <button className="btn btn-accent px-5" disabled={loading || rec.recording || rec.status === "analysing" || importing} onClick={() => onArrange({ ...req, melody })}>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Spark />}
+            {loading ? t("form.arranging") : t("form.arrange")}
+          </button>
+        </div>
       </div>
-
-      <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-graphite">{t("form.output")}</p>
-        <button className="btn btn-accent px-5" disabled={loading || rec.recording || rec.status === "analysing" || importing} onClick={() => onArrange({ ...req, melody })}>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Spark />}
-          {loading ? t("form.arranging") : t("form.arrange")}
-        </button>
-      </div>
-      <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-sm text-graphite">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
-        <span><span className="font-medium text-ink">{t("demo.label")}</span> · {t("demo.desc")}</span>
-      </label>
     </section>
+  );
+}
+
+type SelectDef = (typeof selects)[number];
+const main = selects.filter((s) => s.id === "ensemble" || s.id === "level");
+const extra = selects.filter((s) => s.id === "key" || s.id === "style");
+
+function Select({ s, value, onChange, className = "" }: { s: SelectDef; value: string; onChange: (v: string) => void; className?: string }) {
+  const { t, lang } = useLang();
+  return (
+    <label className={`block min-w-0 ${className}`}>
+      <span className="mb-1.5 block text-xs font-medium text-graphite">{t(s.label)}</span>
+      <select className="field cursor-pointer" value={value} onChange={(e) => onChange(e.target.value)}>
+        {s.options.map((o) => <option key={o} value={o}>{optionLabel(o, lang)}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** A numbered step heading: 1 Input, 2 Settings, 3 Score. */
+export function StepHead({ n, label, className = "" }: { n: number; label: string; className?: string }) {
+  return (
+    <p className={`flex items-center gap-2 text-sm font-medium text-ink ${className}`}>
+      <span className="meta flex h-5 w-5 items-center justify-center rounded-full border border-input text-[0.6875rem] text-ink">{n}</span>
+      {label}
+    </p>
   );
 }
 

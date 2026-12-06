@@ -156,7 +156,6 @@
 }
 .dark .score-scroll { background: #FFFFFF; border-color: var(--hairline); }
 .dark .score-scroll .text-graphite { color: #6B707C; }
-.dark #chat { --ink: #0B0E12; --ink-soft: #1B2029; --cream: #ECEAE4; }
 
 @layer base {
   * { border-color: var(--color-border); }

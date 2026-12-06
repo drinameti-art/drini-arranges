@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ShopStrip } from "@/components/drini/SheetShop";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Mic } from "lucide-react";
 import { PageShell } from "@/components/drini/TopBar";
 import { RecentList } from "@/components/drini/RecentList";
-import { ArrangeForm } from "@/components/drini/ArrangeForm";
+import { ArrangeForm, StepHead } from "@/components/drini/ArrangeForm";
 import { ScoreCard } from "@/components/drini/ScoreCard";
 import { DriniChat } from "@/components/drini/DriniChat";
 import { useDrini } from "@/components/drini/useDrini";
@@ -48,6 +48,7 @@ function Studio() {
   const preset = template ? { id: template.id, title: templateText(template, lang).title, request: template.request }
     : search.ensemble ? { id: `ensemble:${search.ensemble}`, title: optionLabel(search.ensemble, lang), request: { ensemble: search.ensemble } } : null;
   const arrange = drini.arrange;
+  const [panels, togglePanel] = usePanels();
 
   // Suggestions that fit the score on screen (its parts, a piano left hand…).
   const chips = useMemo(() => {
@@ -79,38 +80,68 @@ function Studio() {
 
   return (
     <PageShell>
-      <nav className="sticky top-0 z-10 flex gap-1 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden" aria-label="Studio sections">
-        {([["arrange", "nav.mArrange"], ["score", "nav.mScore"], ["chat", "nav.mChat"]] as const).map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="flex min-h-10 flex-1 items-center justify-center rounded-full bg-paper text-sm font-medium text-ink shadow-sm">
-            {t(label)}
-          </a>
-        ))}
+      <nav className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden" aria-label="Studio sections">
+        <div className="grid grid-cols-3 rounded-lg border border-border bg-paper p-0.5">
+          {([["arrange", "nav.mArrange"], ["score", "nav.mScore"], ["chat", "nav.mChat"]] as const).map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="flex min-h-9 items-center justify-center rounded-md text-sm font-medium text-graphite hover:bg-background hover:text-ink">
+              {t(label)}
+            </a>
+          ))}
+        </div>
       </nav>
-      <main className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 md:px-6 lg:grid-cols-[240px_minmax(0,1fr)_340px]">
-        <div className="order-last lg:order-none"><RecentList
+      <main
+        className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 transition-[grid-template-columns] duration-200 ease-out md:px-6 lg:grid-cols-[var(--col-l)_minmax(0,1fr)_var(--col-r)]"
+        style={{ "--col-l": panels.recent ? "40px" : "228px", "--col-r": panels.chat ? "40px" : "360px" } as CSSProperties}
+      >
+        <div className="order-last min-w-0 lg:order-none"><RecentList
           onExample={(abc) => void drini.preview(abc)}
           selectedId={drini.currentId}
           onOpen={(s) => void drini.open(s)}
+          collapsed={panels.recent}
+          onToggle={() => togglePanel("recent")}
           onNew={() => {
             const el = document.getElementById("drini-prompt");
             el?.scrollIntoView({ behavior: "smooth", block: "center" });
             el?.focus();
           }}
         /></div>
-        <div className="min-w-0 space-y-6">
+        <div className="mx-auto w-full min-w-0 max-w-[920px] space-y-6">
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
-          {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
+          <div className="space-y-2.5">
+            <StepHead n={3} label={t("form.step3")} className="px-1" />
+            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} />}
+          </div>
           {!drini.arranging && <ShopStrip compact />}
         </div>
-        <div className="lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} /></div>
+        <div className="min-w-0 lg:sticky lg:top-6 lg:self-start"><DriniChat msgs={drini.msgs} busy={drini.busy} left={drini.left} onSend={(m) => void drini.revise(m)} drafts={drini.drafts} current={drini.draft} onRestore={drini.restore} chips={chips} collapsed={panels.chat} onToggle={() => togglePanel("chat")} /></div>
       </main>
       <Link
         to="/record"
         aria-label={t("rp.title")}
-        className="fixed bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary-hover md:hidden"
+        className="fixed bottom-24 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-brass text-on-brass shadow-lg hover:bg-brass-hover md:hidden"
       >
         <Mic className="h-6 w-6" />
       </Link>
     </PageShell>
   );
+}
+
+type Panels = { recent: boolean; chat: boolean };
+const PANELS_KEY = "drini:panels";
+
+/** Which side panels are folded on desktop; remembered in this browser. */
+function usePanels(): [Panels, (k: keyof Panels) => void] {
+  const [p, setP] = useState<Panels>({ recent: false, chat: false });
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(PANELS_KEY) ?? "null") as Partial<Panels> | null;
+      if (v) setP({ recent: !!v.recent, chat: !!v.chat });
+    } catch { /* storage unavailable */ }
+  }, []);
+  const toggle = (k: keyof Panels) => setP((cur) => {
+    const next = { ...cur, [k]: !cur[k] };
+    try { localStorage.setItem(PANELS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    return next;
+  });
+  return [p, toggle];
 }
