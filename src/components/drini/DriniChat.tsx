@@ -31,9 +31,9 @@ export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore,
   };
 
   return (
-    <aside id="chat" className="flex h-full scroll-mt-20 min-h-[520px] flex-col rounded-[20px] bg-ink p-4 text-cream">
+    <aside id="chat" className="flex h-full scroll-mt-20 min-h-[520px] flex-col rounded-xl bg-ink p-4 text-cream">
       <div className="flex items-center gap-3 border-b border-cream/10 pb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary"><Spark className="h-4 w-4" /></div>
+        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-brass text-on-brass"><Spark className="h-4 w-4" /></div>
         <div>
           <p className="font-display text-lg font-semibold leading-tight">Drini</p>
           <p className="text-xs text-cream/60">{t("chat.sub")}</p>
@@ -69,7 +69,7 @@ export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore,
       <div className="flex-1 space-y-3 overflow-y-auto py-4 lg:max-h-[520px]">
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
-            <p className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-ink-soft text-cream"}`}>
+            <p className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "rounded-br-md bg-brass text-on-brass" : "rounded-bl-md bg-ink-soft text-cream"}`}>
               {m.key ? t(m.key) : m.text}
               {m.link && <> {m.link.to === "/login"
                 ? <Link to="/login" search={{ redirect: "/studio" }} className="font-semibold text-gold underline underline-offset-2">{m.link.label}</Link>
@@ -97,7 +97,7 @@ export function DriniChat({ msgs, busy, onSend, drafts = [], current, onRestore,
           aria-label={t("chat.label")}
           className="min-h-11 flex-1 bg-transparent px-2.5 text-sm text-cream placeholder:text-cream/45 focus:outline-none"
         />
-        <button type="submit" disabled={busy || out} aria-label={t("chat.send")} className="flex disabled:opacity-50 h-11 w-11 items-center justify-center rounded-[10px] bg-primary text-primary-foreground hover:bg-primary-hover">
+        <button type="submit" disabled={busy || out} aria-label={t("chat.send")} className="flex disabled:opacity-50 h-11 w-11 items-center justify-center rounded-md bg-brass text-on-brass hover:bg-brass-hover">
           <ArrowUp className="h-4 w-4" />
         </button>
       </form>

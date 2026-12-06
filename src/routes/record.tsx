@@ -59,7 +59,7 @@ function Record() {
             onClick={() => (rec.recording ? rec.stop() : void rec.start())}
             disabled={rec.status === "analysing"}
             aria-label={rec.recording ? t("rec.stop") : t("rec.record")}
-            className="relative flex h-28 w-28 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70"
+            className="relative flex h-28 w-28 items-center justify-center rounded-full bg-brass text-on-brass transition-colors hover:bg-brass-hover disabled:opacity-70"
           >
             {rec.recording ? <Square className="h-8 w-8 fill-current" /> : rec.status === "analysing" ? <Loader2 className="h-9 w-9 animate-spin" /> : <Mic className="h-10 w-10" />}
           </button>
@@ -90,9 +90,9 @@ function Record() {
 
       <div className="flex-1" />
       {rec.melody && !busy ? (
-        <Link to="/studio" search={{ tab: "audio", arrange: true }} onClick={() => storeEnsemble(ensemble)} className="btn btn-primary mt-8 h-14 w-full text-base"><Spark />{t("form.arrange")}</Link>
+        <Link to="/studio" search={{ tab: "audio", arrange: true }} onClick={() => storeEnsemble(ensemble)} className="btn btn-accent mt-8 h-14 w-full text-base"><Spark />{t("form.arrange")}</Link>
       ) : (
-        <button disabled className="btn btn-primary mt-8 h-14 w-full text-base opacity-50"><Spark />{t("rp.first")}</button>
+        <button disabled className="btn btn-accent mt-8 h-14 w-full text-base opacity-50"><Spark />{t("rp.first")}</button>
       )}
     </main>
   );

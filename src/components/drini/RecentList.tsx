@@ -55,9 +55,9 @@ export function RecentList({ selectedId, onOpen, onNew, onExample }: Props) {
               <li key={a.id}>
                 <button
                   onClick={() => onOpen(a)}
-                  className={`w-full rounded-xl border px-3.5 py-3 text-left transition-colors ${on ? "border-primary/40 bg-paper shadow-sm" : "border-transparent hover:bg-paper"}`}
+                  className={`w-full rounded-xl border px-3.5 py-3 text-left transition-colors ${on ? "border-brass bg-paper" : "border-transparent hover:bg-paper"}`}
                 >
-                  <p className={`text-sm font-medium ${on ? "text-primary" : "text-ink"}`}>{a.title}</p>
+                  <p className={`text-sm font-medium text-ink`}>{a.title}</p>
                   <p className="mt-0.5 text-xs text-graphite">{[relativeDay(a.createdAt), keyName(a.key, lang), optionLabel(a.ensemble, lang)].filter(Boolean).join(" · ")}</p>
                 </button>
               </li>

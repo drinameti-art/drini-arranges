@@ -44,7 +44,7 @@ function Pricing() {
         {left?.unlimited && <p className="mx-auto mt-6 w-fit rounded-full bg-beige px-4 py-2 text-sm text-ink">{t("pr.unlimited")}</p>}
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {tiers.map((tier) => (
-            <div key={tier.name} className={`flex flex-col rounded-[20px] border p-7 ${tier.featured ? "border-ink bg-ink text-cream" : "border-border bg-paper text-ink"}`}>
+            <div key={tier.name} className={`flex flex-col rounded-xl border p-7 ${tier.featured ? "border-ink bg-ink text-cream" : "border-border bg-paper text-ink"}`}>
               <h2 className="text-2xl">{t(tier.name)}</h2>
               <p className={`mt-1 text-sm ${tier.featured ? "text-cream/70" : "text-graphite"}`}>{t(tier.blurb)}</p>
               <p className="mt-6 font-display text-4xl font-semibold">{tier.price}<span className="text-base font-normal opacity-70"> {t(tier.period)}</span></p>
@@ -55,7 +55,7 @@ function Pricing() {
                 ? <Button variant="ghost" disabled className={`btn mt-8 disabled:cursor-default disabled:opacity-80 ${tier.featured ? "border border-cream/40 text-cream" : "btn-outline"}`}>{t("pr.current")}</Button>
                 : tier.name === "pr.free"
                   ? <Link to="/studio" className="btn btn-outline mt-8">{t(left?.unlimited || current ? "pr.openStudio" : "pr.startFree")}</Link>
-                  : left?.unlimited ? null : <PaddleCheckoutButton plan={tier.name === "pr.pro" ? "pro" : "studio"} className={`btn mt-8 ${tier.featured ? "btn-primary" : "btn-outline"}`} />}
+                  : left?.unlimited ? null : <PaddleCheckoutButton plan={tier.name === "pr.pro" ? "pro" : "studio"} className={`btn mt-8 ${tier.featured ? "btn-accent" : "btn-outline"}`} />}
             </div>
           ))}
         </div>

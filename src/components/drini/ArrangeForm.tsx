@@ -130,7 +130,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
                   key={k}
                   type="button"
                   onClick={() => setReq({ ...req, prompt: t(k) })}
-                  className="pill border border-input bg-paper text-ink transition-colors hover:border-primary hover:text-primary"
+                  className="pill border border-input bg-paper text-ink transition-colors hover:border-ink"
                 >
                   {t(k)}
                 </button>
@@ -194,7 +194,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
               type="button"
               onClick={() => (rec.recording ? rec.stop() : void rec.start())}
               disabled={rec.status === "analysing"}
-              className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+              className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full bg-brass text-on-brass transition-colors hover:bg-brass-hover disabled:opacity-60"
               aria-label={rec.recording ? t("rec.stop") : t("rec.record")}
             >
               {rec.recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5" />}
@@ -276,13 +276,13 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
 
       <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-graphite">{t("form.output")}</p>
-        <button className="btn btn-primary px-5" disabled={loading || rec.recording || rec.status === "analysing" || importing} onClick={() => onArrange({ ...req, melody })}>
+        <button className="btn btn-accent px-5" disabled={loading || rec.recording || rec.status === "analysing" || importing} onClick={() => onArrange({ ...req, melody })}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Spark />}
           {loading ? t("form.arranging") : t("form.arrange")}
         </button>
       </div>
       <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-sm text-graphite">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#7B1F3A]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
         <span><span className="font-medium text-ink">{t("demo.label")}</span> · {t("demo.desc")}</span>
       </label>
     </section>

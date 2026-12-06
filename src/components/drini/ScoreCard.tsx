@@ -202,7 +202,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
         <div className="no-print mt-4 grid gap-4 rounded-2xl border border-border bg-cream/60 p-4 text-sm md:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="font-medium text-ink">{t("pt.tempo")}: {tempo}%</span>
-            <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#7B1F3A]" />
+            <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#B8925A]" />
           </label>
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2">
@@ -302,7 +302,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta 
       {/* phones: a small play bar stays at the bottom while the score is read */}
       {!headVisible && (
         <div className="no-print fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-2xl border border-border bg-paper/95 p-2 pr-4 shadow-lg backdrop-blur md:hidden">
-          <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" onClick={toggle} aria-label={playing ? t("score.pause") : t("score.play")}>
+          <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brass text-on-brass" onClick={toggle} aria-label={playing ? t("score.pause") : t("score.play")}>
             {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
           </button>
           <div className="min-w-0 flex-1">

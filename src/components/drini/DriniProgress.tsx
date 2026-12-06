@@ -29,7 +29,7 @@ export function DriniProgress() {
       <ol className="mt-6 space-y-2.5">
         {STEPS.map((k, i) => (
           <li key={k} className={`flex items-center gap-3 text-sm transition-opacity duration-500 ${i > step ? "opacity-35" : ""}`}>
-            <span className={`flex h-6 w-6 items-center justify-center rounded-full ${i < step ? "bg-success-soft text-success" : i === step ? "bg-primary text-primary-foreground" : "bg-beige text-graphite"}`}>
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full ${i < step ? "bg-success-soft text-success" : i === step ? "bg-brass text-on-brass" : "bg-beige text-graphite"}`}>
               {i < step ? <Check className="h-3.5 w-3.5" /> : <span className="text-[11px] font-semibold">{i + 1}</span>}
             </span>
             <span className={i === step ? "font-medium text-ink" : "text-graphite"}>{t(k)}{i === step ? "…" : ""}</span>

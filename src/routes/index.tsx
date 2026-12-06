@@ -42,7 +42,7 @@ function ExamplePlayer({ abc, label, dark = false }: { abc: string; label: strin
     await sheet.current?.play();
   };
   return (
-    <div className={`overflow-hidden rounded-[20px] border ${dark ? "border-primary/30" : "border-border"} bg-paper shadow-sm`}>
+    <div className={`overflow-hidden rounded-xl border ${dark ? "border-primary/30" : "border-border"} bg-paper shadow-sm`}>
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <p className="font-display text-base font-semibold text-ink">{label}</p>
         <button onClick={toggle} className="btn btn-primary min-h-9 px-3 text-xs" aria-pressed={playing}>
@@ -90,14 +90,14 @@ function Landing() {
     <PageShell>
       {/* hero */}
       <section className="relative overflow-hidden border-b border-border">
-        <svg className="pointer-events-none absolute inset-x-0 top-24 h-24 w-full text-primary/10" preserveAspectRatio="none" viewBox="0 0 100 24" aria-hidden>
+        <svg className="pointer-events-none absolute inset-x-0 top-24 h-24 w-full text-brass/20" preserveAspectRatio="none" viewBox="0 0 100 24" aria-hidden>
           {[2, 7, 12, 17, 22].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeWidth="0.25" />)}
         </svg>
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="label-caps text-primary">DriniArranges</p>
             <h1 className="mt-4 text-5xl leading-[1.04] text-ink md:text-6xl">
-              {L("Your music,", "Muzika jote,")}<br /><em className="font-normal text-primary">{L("arranged.", "e aranzhuar.")}</em>
+              {L("Your music,", "Muzika jote,")}<br /><em className="font-normal text-brass-ink">{L("arranged.", "e aranzhuar.")}</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-graphite">
               {L(
@@ -106,7 +106,7 @@ function Landing() {
               )}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/studio" className="btn btn-primary h-12 px-6 text-base"><Spark />{L("Arrange your first piece", "Aranzho pjesën e parë")}</Link>
+              <Link to="/studio" className="btn btn-accent h-12 px-6 text-base"><Spark />{L("Arrange your first piece", "Aranzho pjesën e parë")}</Link>
               <a href="#example" className="btn btn-ghost h-12 px-6 text-base">{L("Hear an example", "Dëgjo një shembull")}</a>
             </div>
             <p className="mt-4 text-sm text-graphite">{L("Free: 3 arrangements a month. No card needed.", "Falas: 3 aranzhime në muaj. Pa kartelë.")}</p>
@@ -157,7 +157,7 @@ function Landing() {
           <h2 className="text-4xl text-ink">{L("For every ensemble", "Për çdo ansambël")}</h2>
           <div className="mt-6 flex flex-wrap gap-2">
             {ensembles.map(([label, value]) => (
-              <Link key={value} to="/studio" search={{ ensemble: value }} className="pill min-h-10 bg-beige px-4 text-sm text-ink transition-colors hover:bg-primary hover:text-primary-foreground">{label}</Link>
+              <Link key={value} to="/studio" search={{ ensemble: value }} className="pill pill-select min-h-10 px-4 text-sm">{label}</Link>
             ))}
           </div>
         </div>
@@ -179,7 +179,7 @@ function Landing() {
       {/* about Drin */}
       <section className="border-y border-border bg-ink text-cream dark:bg-paper dark:text-ink">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:px-6 lg:grid-cols-[auto_1fr]">
-          <div className="flex h-36 w-36 items-center justify-center rounded-[32px] bg-primary shadow-lg">
+          <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-burgundy">
             <LogoMark className="h-20 w-20" />
           </div>
           <div>
@@ -205,7 +205,7 @@ function Landing() {
         <h2 className="text-center text-4xl text-ink">{L("Simple prices", "Çmime të thjeshta")}</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {plans.map((p) => (
-            <div key={p.name} className={`card-paper p-6 ${p.best ? "border-primary/50 shadow-md" : ""}`}>
+            <div key={p.name} className={`card-paper p-6 ${p.best ? "border-brass ring-1 ring-brass" : ""}`}>
               <p className="font-display text-xl font-semibold text-ink">{p.name}</p>
               <p className="mt-3 text-4xl font-semibold text-ink">{p.price}<span className="text-base font-normal text-graphite">{p.week ? L(" / week", " / javë") : L(" / month", " / muaj")}</span></p>
               <p className="mt-2 text-graphite">{p.week ? L(`${p.n} arrangements a week`, `${p.n} aranzhime në javë`) : L(`${p.n} arrangements a month`, `${p.n} aranzhime në muaj`)}</p>
@@ -220,7 +220,7 @@ function Landing() {
 
       {/* final call */}
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6">
-        <div className="rounded-[28px] bg-primary px-6 py-12 text-center text-primary-foreground md:py-16">
+        <div className="rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground md:py-16">
           <h2 className="text-4xl md:text-5xl">{L("What will you arrange first?", "Çfarë do të aranzhosh i pari?")}</h2>
           <Link to="/studio" className="btn mt-8 h-12 bg-cream px-6 text-base text-primary hover:bg-paper"><Spark />{L("Open the Studio", "Hap Studion")}</Link>
         </div>

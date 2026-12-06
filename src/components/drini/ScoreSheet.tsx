@@ -200,11 +200,11 @@ function drawHighlight(root: HTMLElement, bar: number, label: string) {
   const ns = "http://www.w3.org/2000/svg";
   const rect = document.createElementNS(ns, "rect");
   rect.setAttribute("class", "drini-hl");
-  Object.entries({ x: x1 - 10, y: y1 - 10, width: x2 - x1 + 20, height: y2 - y1 + 20, rx: 8, fill: "#7B1F3A", "fill-opacity": "0.08", stroke: "#7B1F3A", "stroke-opacity": "0.25" })
+  Object.entries({ x: x1 - 10, y: y1 - 10, width: x2 - x1 + 20, height: y2 - y1 + 20, rx: 8, fill: "#B8925A", "fill-opacity": "0.12", stroke: "#B8925A", "stroke-opacity": "0.45" })
     .forEach(([k, v]) => rect.setAttribute(k, String(v)));
   const text = document.createElementNS(ns, "text");
   text.setAttribute("class", "drini-hl");
-  Object.entries({ x: x1 - 8, y: y1 - 16, fill: "#7B1F3A", "font-size": "11", "font-family": "Inter, sans-serif", "font-weight": "600" })
+  Object.entries({ x: x1 - 8, y: y1 - 16, fill: "#8A6A3A", "font-size": "11", "font-family": "Inter, sans-serif", "font-weight": "600" })
     .forEach(([k, v]) => text.setAttribute(k, String(v)));
   text.textContent = label;
   svg.insertBefore(rect, svg.firstChild);

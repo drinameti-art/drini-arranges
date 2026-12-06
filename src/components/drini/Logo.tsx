@@ -17,9 +17,9 @@ export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="DriniArranges home">
       <LogoMark />
-      <span className="font-display text-xl leading-none">
+      <span className="font-display text-[1.375rem] leading-none tracking-tight">
         <span className="font-semibold text-ink">Drini</span>
-        <span className="font-normal text-primary">Arranges</span>
+        <span className="font-normal text-burgundy dark:text-[#D9879E]">Arranges</span>
       </span>
     </Link>
   );
