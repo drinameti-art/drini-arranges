@@ -112,7 +112,7 @@ export function TopBar() {
             ))}
           </div>
           <ThemeToggle />
-          <Link to="/pricing" className="btn btn-outline hidden sm:inline-flex">{t("upgrade")}</Link>
+          {!(left && (left.unlimited || left.plan !== "free")) && <Link to="/pricing" className="btn btn-outline hidden sm:inline-flex">{t("upgrade")}</Link>}
           {user ? <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="btn btn-ghost h-11 w-11 rounded-full" aria-label={t("auth.account")}><UserRound className="h-4 w-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="card-paper max-w-[calc(100vw-2rem)] text-ink">

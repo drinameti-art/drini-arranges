@@ -6,6 +6,6 @@ K:G
 %%score {P S}
 V:P clef=treble name="Primo"
 V:S clef=bass name="Secondo"
-[V:P] G A B d | c B A G | B g e d | c B A2 | G A B d | e d c B | A B c A | G4 |]
-[V:S] G,2 D,2 | G,2 D,2 | G,2 D,2 | D,2 D,2 | G,2 D,2 | G,2 G,2 | D,2 D,2 | G,4 |]
+[V:P] !mf! G A B d | c B A G | B d e d | c B A2 | G A B d | e d c B | A B c A | !fermata!G4 |]
+[V:S] !mf! G,2 D,2 | G,2 D,2 | G,2 D,2 | D,2 D,2 | G,2 D,2 | G,2 G,2 | D,2 D,2 | !fermata!G,4 |]
 `;

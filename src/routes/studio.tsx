@@ -10,7 +10,7 @@ import { DriniChat } from "@/components/drini/DriniChat";
 import { useDrini } from "@/components/drini/useDrini";
 import { findScore, useLibrary } from "@/components/drini/library";
 import { findTemplate, templateText } from "@/components/drini/templates";
-import { useLang } from "@/lib/i18n";
+import { optionLabel, useLang } from "@/lib/i18n";
 import { DriniProgress } from "@/components/drini/DriniProgress";
 import { scoreParts } from "@/lib/abc-tools";
 
@@ -31,11 +31,12 @@ export const Route = createFileRoute("/studio")({
     ...(s["arrange"] === true || s["arrange"] === "true" ? { arrange: true } : {}),
     ...(typeof s["open"] === "string" ? { open: s["open"] } : {}),
     ...(typeof s["template"] === "string" ? { template: s["template"] } : {}),
+    ...(typeof s["ensemble"] === "string" ? { ensemble: s["ensemble"].slice(0, 80) } : {}),
   }),
   component: Studio,
 });
 
-type StudioSearch = { tab?: "audio"; arrange?: boolean; open?: string; template?: string };
+type StudioSearch = { tab?: "audio"; arrange?: boolean; open?: string; template?: string; ensemble?: string };
 
 function Studio() {
   const search = Route.useSearch();
@@ -44,7 +45,8 @@ function Studio() {
   const library = useLibrary();
   const template = search.template ? findTemplate(search.template) : null;
   const { t, lang } = useLang();
-  const preset = template ? { id: template.id, title: templateText(template, lang).title, request: template.request } : null;
+  const preset = template ? { id: template.id, title: templateText(template, lang).title, request: template.request }
+    : search.ensemble ? { id: `ensemble:${search.ensemble}`, title: optionLabel(search.ensemble, lang), request: { ensemble: search.ensemble } } : null;
   const arrange = drini.arrange;
 
   // Suggestions that fit the score on screen (its parts, a piano left hand…).

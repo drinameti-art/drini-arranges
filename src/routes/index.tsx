@@ -34,6 +34,7 @@ function ExamplePlayer({ abc, label, dark = false }: { abc: string; label: strin
   const sheet = useRef<ScoreSheetHandle>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [open, setOpen] = useState(false);
   const { t } = useLang();
   const toggle = async () => {
     if (playing) { sheet.current?.stop(); setPlaying(false); setProgress(0); return; }
@@ -49,11 +50,14 @@ function ExamplePlayer({ abc, label, dark = false }: { abc: string; label: strin
         </button>
       </div>
       <div className="h-1 bg-beige"><div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${progress * 100}%` }} /></div>
-      <div className="score-scroll max-h-[360px] overflow-auto px-2 py-3">
-        <div className="min-w-[560px]">
-          <ScoreSheet ref={sheet} abc={abc.replace(/^T:.*\n/gm, "")} onProgress={setProgress} follow={false} onEnded={() => { setPlaying(false); setProgress(0); }} />
-        </div>
+      {/* no inner scrolling (it trapped the mouse wheel): a fixed-height preview that opens to the whole score */}
+      <div className={`relative px-2 py-3 ${open ? "" : "max-h-[360px] overflow-hidden"}`}>
+        <ScoreSheet ref={sheet} abc={abc.replace(/^T:.*\n/gm, "")} onProgress={setProgress} follow={false} onEnded={() => { setPlaying(false); setProgress(0); }} />
+        {!open && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-paper to-transparent" />}
       </div>
+      <button type="button" onClick={() => setOpen(!open)} className="w-full border-t border-border py-2 text-sm font-medium text-primary hover:bg-beige/50">
+        {open ? t("ex.less") : t("ex.more")}
+      </button>
     </div>
   );
 }
@@ -67,10 +71,14 @@ function Landing() {
     { icon: Mic, title: L("Hum it", "Këndoje"), text: L("Sing or play a melody into your phone; Drini turns it into notes.", "Këndo ose luaj një melodi në telefon; Drini e kthen në nota.") },
     { icon: FileMusic, title: L("Upload it", "Ngarkoje"), text: L("A photo, a PDF or a MuseScore file of your music.", "Një foto, PDF ose skedar MuseScore të muzikës sate.") },
   ];
-  const ensembles = [
-    L("String quartet", "Kuartet harqesh"), L("Piano + strings", "Piano + harqe"), L("String orchestra", "Orkestër harqesh"), L("SATB choir", "Kor SATB"),
-    L("SA choir + piano", "Kor SA + piano"), L("Solo piano", "Piano solo"), L("Piano 4 hands", "Piano me 4 duar"), L("Flute + piano", "Flaut + piano"),
-    L("Wind quartet", "Kuartet frymorësh"), L("Guitar", "Kitarë"), L("Lead sheet", "Lead sheet"),
+  // label in the page language, and the ensemble as the Studio's form names it
+  const ensembles: [string, string][] = [
+    [L("String quartet", "Kuartet harqesh"), "String quartet"], [L("Piano + strings", "Piano + harqe"), "Piano + strings (2 violins, viola)"],
+    [L("String orchestra", "Orkestër harqesh"), "String orchestra"], [L("SATB choir", "Kor SATB"), "SATB choir"],
+    [L("SA choir + piano", "Kor SA + piano"), "SA choir + piano"], [L("Solo piano", "Piano solo"), "Solo piano"],
+    [L("Piano 4 hands", "Piano me 4 duar"), "Piano 4 hands"], [L("Flute + piano", "Flaut + piano"), "Flute + piano"],
+    [L("Wind quartet", "Kuartet frymorësh"), "Wind quartet"], [L("Guitar", "Kitarë"), "Guitar"], [L("Jazz trio", "Trio xhaz"), "Jazz trio (piano, double bass, drums)"],
+    [L("Pop band", "Bend pop"), "Pop band (piano, guitar, bass, drums)"], [L("Lead sheet", "Lead sheet"), "Lead sheet"],
   ];
   const plans = [
     { name: L("Free", "Falas"), price: "€0", n: 3, week: false },
@@ -148,8 +156,8 @@ function Landing() {
         <div>
           <h2 className="text-4xl text-ink">{L("For every ensemble", "Për çdo ansambël")}</h2>
           <div className="mt-6 flex flex-wrap gap-2">
-            {ensembles.map((e, i) => (
-              <span key={e} className={`pill min-h-10 px-4 text-sm ${i % 4 === 0 ? "bg-primary text-primary-foreground" : "bg-beige text-ink"}`}>{e}</span>
+            {ensembles.map(([label, value]) => (
+              <Link key={value} to="/studio" search={{ ensemble: value }} className="pill min-h-10 bg-beige px-4 text-sm text-ink transition-colors hover:bg-primary hover:text-primary-foreground">{label}</Link>
             ))}
           </div>
         </div>
