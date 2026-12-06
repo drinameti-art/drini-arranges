@@ -2,7 +2,9 @@
 // into notes, a tempo and a likely key. Pure functions, no dependencies.
 
 export type Note = { midi: number; start: number; dur: number };
-export type Melody = { notes: Note[]; bpm: number; key: string; text: string; names: string[] };
+/** One note (or a rest, midi -1) with its length in sixteenth notes: what the user checks and edits. */
+export type MelodyItem = { midi: number; len: number };
+export type Melody = { notes: Note[]; bpm: number; key: string; text: string; names: string[]; items: MelodyItem[] };
 
 const NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
@@ -160,29 +162,81 @@ export function guessKey(notes: Note[]): string {
   return best.name;
 }
 
-const LENGTH_WORDS: Record<number, string> = { 1: "eighth", 2: "quarter", 3: "dotted quarter", 4: "half", 6: "dotted half", 8: "whole" };
+/** Lengths in sixteenths that a hummed note is rounded to, with their names for Drini. */
+export const LENGTHS: Record<number, string> = { 1: "sixteenth", 2: "eighth", 3: "dotted eighth", 4: "quarter", 6: "dotted quarter", 8: "half", 12: "dotted half", 16: "whole" };
+const ALLOWED = Object.keys(LENGTHS).map(Number);
+const nearestLen = (x: number) => ALLOWED.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
 
-/** Everything Drini needs: notes with lengths in eighth notes, tempo and key. */
-export function analyseMelody(input: Float32Array, inputRate: number): Melody {
+const pcName = (m: number) => NAMES[((m % 12) + 12) % 12]!.replace("#", "♯").replace(/^([A-G])b$/, "$1♭");
+
+/** The melody as text for Drini ("A4 (quarter), C5 (eighth), rest (eighth), …"). */
+export function melodyText(items: MelodyItem[]): string {
+  return items.map((it) => `${it.midi < 0 ? "rest" : midiName(it.midi)} (${LENGTHS[it.len] ?? `${it.len} sixteenths`})`).join(", ");
+}
+
+/** Text, note names and the rest of a melody, rebuilt after the user edits notes, tempo or key. */
+export function rebuildMelody(items: MelodyItem[], bpm: number, key: string): Pick<Melody, "items" | "bpm" | "key" | "text" | "names"> {
+  return { items, bpm, key, text: melodyText(items), names: items.filter((i) => i.midi >= 0).map((i) => pcName(i.midi)) };
+}
+
+/**
+ * Everything Drini needs: notes with lengths, tempo and key. With a metronome the tempo is known
+ * (opts.bpm), the count-in is skipped (opts.skip seconds) and silences become rests; without one the
+ * tempo is guessed from the note spacing.
+ */
+export function analyseMelody(input: Float32Array, inputRate: number, opts: { bpm?: number; skip?: number } = {}): Melody {
   const { samples, sampleRate } = downsample(input, inputRate);
-  const notes = extractNotes(samples, sampleRate).slice(0, 64);
-  const bpm = estimateBpm(notes);
+  const skip = opts.skip ?? 0;
+  const notes = extractNotes(samples, sampleRate)
+    .filter((n) => n.start + n.dur > skip + 0.05)
+    .map((n) => (n.start < skip ? { ...n, dur: n.dur - (skip - n.start), start: skip } : n))
+    .slice(0, 64);
+  const bpm = opts.bpm ?? estimateBpm(notes);
   const key = guessKey(notes);
-  const eighth = 30 / bpm;
-  const parts = notes.map((n, i) => {
+  const sixteenth = 15 / bpm;
+  const items: MelodyItem[] = [];
+  notes.forEach((n, i) => {
     const next = notes[i + 1];
     const span = next ? next.start - n.start : n.dur;
-    const eighths = Math.min(8, Math.max(1, Math.round(span / eighth)));
-    const word = LENGTH_WORDS[eighths] ?? `${eighths} eighths`;
-    return `${midiName(n.midi)} (${word})`;
+    if (opts.bpm && next) {
+      // known tempo: the sung length, then a rest for a clear silence before the next note
+      const len = nearestLen(Math.max(1, n.dur / sixteenth));
+      const gap = Math.round(span / sixteenth) - len;
+      items.push({ midi: n.midi, len });
+      if (gap >= 2) items.push({ midi: -1, len: nearestLen(Math.min(16, gap)) });
+    } else {
+      items.push({ midi: n.midi, len: nearestLen(Math.min(16, Math.max(2, span / sixteenth))) });
+    }
   });
-  return {
-    notes,
-    bpm,
-    key,
-    text: parts.join(", "),
-    names: notes.map((n) => NAMES[((n.midi % 12) + 12) % 12]!.replace("#", "♯").replace(/^([A-G])b$/, "$1♭")),
+  return { notes, ...rebuildMelody(items, bpm, key) };
+}
+
+/** A small ABC score of the melody for the check step (4/4, bar lines, ties across bars). */
+export function melodyAbc(items: MelodyItem[], key: string, bpm: number): string {
+  const k = /^([A-G][#b]?)\s+(major|minor)/i.exec(key);
+  const K = k ? `${k[1]}${/minor/i.test(k[2]!) ? "m" : ""}` : "C";
+  const note = (m: number) => {
+    if (m < 0) return "z";
+    const pc = ((m % 12) + 12) % 12, oct = Math.floor(m / 12) - 1;
+    const base = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "_A", "A", "_B", "B"][pc]!;
+    const acc = base.length > 1 ? base[0] : "";
+    const letter = base.slice(-1);
+    return acc + (oct >= 5 ? letter.toLowerCase() + "'".repeat(oct - 5) : letter + ",".repeat(Math.max(0, 4 - oct)));
   };
+  let out = "", pos = 0;
+  for (const it of items) {
+    let left = it.len;
+    while (left > 0) {
+      const room = 16 - (pos % 16);
+      const take = Math.min(left, room);
+      out += `${note(it.midi)}${take === 1 ? "" : take} `;
+      left -= take;
+      pos += take;
+      if (left > 0 && it.midi >= 0) out = out.trimEnd() + "- ";
+      if (pos % 16 === 0) out += "| ";
+    }
+  }
+  return `X:1\nM:4/4\nL:1/16\nQ:1/4=${bpm}\nK:${K}\n${out.trim()}${pos % 16 === 0 ? "]" : " |]"}`;
 }
 
 /** Average blocks of samples down to about 11 kHz: plenty for a voice and much faster to analyse. */

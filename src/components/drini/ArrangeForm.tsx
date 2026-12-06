@@ -3,7 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { Camera, FileMusic, Loader2, Mic, Square, Upload, X } from "lucide-react";
 import { Spark } from "./Logo";
 import { Waveform } from "./Waveform";
-import { formatTime, loadMelody, useMelodyRecorder, type StoredMelody } from "./useMelodyRecorder";
+import { formatTime, loadMelody, storeMelody, useMelodyRecorder, type StoredMelody } from "./useMelodyRecorder";
+import { MelodyCheck, MetronomeControl } from "./MelodyCheck";
+import { rebuildMelody, type MelodyItem } from "@/lib/melody";
 import { ScoreSheet } from "./ScoreSheet";
 import { importScoreFile, type ScoreSource } from "@/lib/score-import";
 import { keyName, noteName, optionLabel, useLang } from "@/lib/i18n";
@@ -77,6 +79,12 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
   const [stored, setStored] = useState<StoredMelody | null>(null);
   useEffect(() => { setStored(loadMelody()); }, []);
   const melody: StoredMelody | null = rec.melody ?? (rec.status === "idle" ? stored : null);
+  const editMelody = (items: MelodyItem[], bpm: number, key: string) => {
+    if (rec.melody) { rec.edit(items, bpm, key); return; }
+    const next = rebuildMelody(items, bpm, key);
+    setStored(next);
+    storeMelody(next);
+  };
 
   return (
     <section id="arrange" className="card-paper scroll-mt-20 p-5 md:p-6">
@@ -195,20 +203,26 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
             <div className="min-w-0 flex-1">
               <Waveform animated={rec.recording || rec.status === "analysing"} className="h-10 justify-start" bars={44} />
               <p className="mt-2 text-sm text-graphite" aria-live="polite">
-                {rec.status === "recording" && <><span className="font-medium text-ink">{t("rec.listening", { time: formatTime(rec.seconds) })}</span>{t("rec.listeningTail")}</>}
+                {rec.status === "recording" && rec.countIn > 0 && <span className="font-display text-2xl font-semibold text-primary">{t("rec.countIn", { n: rec.countIn })}</span>}
+                {rec.status === "recording" && rec.countIn === 0 && <><span className="font-medium text-ink">{t("rec.listening", { time: formatTime(rec.seconds) })}</span>{t("rec.listeningTail")}</>}
                 {rec.status === "analysing" && <span className="font-medium text-ink">{t("rec.finding")}</span>}
                 {rec.status === "error" && <span className="text-warning">{rec.error}</span>}
                 {rec.status !== "recording" && rec.status !== "analysing" && rec.status !== "error" && (melody
                   ? <><span className="font-medium text-ink">{rec.fileName ?? t("rec.yourMelody")} · {t("rec.notes", { n: melody.names.length })}</span> — {t("rec.likely", { key: keyName(melody.key, lang), bpm: melody.bpm })}</>
                   : <>{t("rec.hint")}</>)}
               </p>
-              {melody && rec.status !== "recording" && rec.status !== "analysing" && (
+              {rec.status !== "recording" && rec.status !== "analysing" && (
+                <div className="mt-3"><MetronomeControl value={rec.metronome} onChange={rec.setMetronome} /></div>
+              )}
+              {melody && rec.status !== "recording" && rec.status !== "analysing" && (melody.items?.length ? (
+                <MelodyCheck items={melody.items} bpm={melody.bpm} melodyKey={melody.key} onChange={editMelody} />
+              ) : (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {melody.names.slice(0, 32).map((nm) => noteName(nm, lang)).map((n, i) => (
                     <span key={i} className="flex h-8 min-w-7 items-center justify-center rounded-lg bg-beige px-1.5 font-display text-sm font-semibold text-ink">{n}</span>
                   ))}
                 </div>
-              )}
+              ))}
               <div className="mt-3 flex flex-wrap gap-2">
                 <label className="btn btn-ghost cursor-pointer">
                   <Upload className="h-4 w-4" />{t("rec.upload")}

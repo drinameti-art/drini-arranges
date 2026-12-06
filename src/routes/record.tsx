@@ -4,7 +4,8 @@ import { ArrowLeft, Loader2, Mic, Square, Upload } from "lucide-react";
 import { Spark } from "@/components/drini/Logo";
 import { Waveform } from "@/components/drini/Waveform";
 import { formatTime, storeEnsemble, useMelodyRecorder } from "@/components/drini/useMelodyRecorder";
-import { keyName, noteName, useLang } from "@/lib/i18n";
+import { MelodyCheck, MetronomeControl } from "@/components/drini/MelodyCheck";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/record")({
   staticData: { sitemap: true },
@@ -32,12 +33,13 @@ const targets = [
 function Record() {
   const rec = useMelodyRecorder();
   const [target, setTarget] = useState<string>("t.piano");
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const busy = rec.recording || rec.status === "analysing";
   const ensemble = targets.find((x) => x.label === target)?.ensemble ?? "Solo piano";
 
   const status =
-    rec.status === "recording" ? t("rp.listening")
+    rec.status === "recording" && rec.countIn > 0 ? t("rec.countIn", { n: rec.countIn })
+    : rec.status === "recording" ? t("rp.listening")
     : rec.status === "analysing" ? t("rp.finding")
     : rec.status === "done" ? t("rp.done")
     : rec.status === "error" ? (rec.error ?? t("msg.fail"))
@@ -65,6 +67,7 @@ function Record() {
         <p className="mt-2 font-display text-3xl font-semibold text-ink">{formatTime(rec.seconds)}</p>
         <p className={`px-4 text-center text-sm ${rec.status === "error" ? "text-warning" : "text-graphite"}`} aria-live="polite">{status}</p>
         <Waveform animated={busy} bars={40} className="mt-4 h-12 w-full" />
+        {!busy && <div className="mt-3"><MetronomeControl value={rec.metronome} onChange={rec.setMetronome} /></div>}
         <label className="btn btn-ghost mt-3 cursor-pointer">
           <Upload className="h-4 w-4" />{t("rp.upload")}
           <input type="file" accept="audio/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) rec.upload(f); e.target.value = ""; }} />
@@ -74,10 +77,7 @@ function Record() {
       {rec.melody && (
         <section className="card-paper mt-6 p-4">
           <p className="label-caps">{t("rp.heard")}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {rec.melody.names.slice(0, 32).map((n, i) => <span key={i} className="flex h-9 min-w-8 items-center justify-center rounded-lg bg-beige px-1.5 font-display font-semibold text-ink">{noteName(n, lang)}</span>)}
-          </div>
-          <p className="mt-3 text-sm text-graphite">{t("rp.likely", { key: keyName(rec.melody.key, lang), bpm: rec.melody.bpm })}</p>
+          <MelodyCheck items={rec.melody.items} bpm={rec.melody.bpm} melodyKey={rec.melody.key} onChange={rec.edit} />
         </section>
       )}
 

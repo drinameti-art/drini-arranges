@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseMelody } from "./melody";
+import { analyseMelody, melodyAbc, rebuildMelody } from "./melody";
 
 /** Synthesise a hummed line: harmonics, slight vibrato, short gaps and a little noise. */
 function hum(notes: [midi: number, beats: number][], bpm: number, sr = 44100, noise = 0.01) {
@@ -64,5 +64,28 @@ describe("repeated notes", () => {
   it("does not split one long note", () => {
     const m = analyseMelody(take([[220, 0.5], [261.6, 1.8], [220, 0.5]]), SR);
     expect(m.notes.map((n) => n.midi)).toEqual([57, 60, 57]);
+  });
+});
+
+describe("with a metronome", () => {
+  it("uses the known tempo and hears dotted rhythms and sixteenths", () => {
+    const r = analyseMelody(hum([[67, 1.5], [69, 0.5], [71, 0.25], [72, 0.25], [74, 0.5], [76, 2]], 80), 44100, { bpm: 80, skip: 0.2 });
+    expect(r.bpm).toBe(80);
+    expect(r.items.map((i) => i.len)).toEqual([6, 2, 1, 1, 2, 8]);
+    expect(r.text).toContain("G4 (dotted quarter)");
+    expect(r.text).toContain("B4 (sixteenth)");
+  });
+});
+
+describe("check step", () => {
+  it("rebuilds text and names after an edit", () => {
+    const m = rebuildMelody([{ midi: 69, len: 4 }, { midi: -1, len: 2 }, { midi: 70, len: 2 }], 90, "D minor");
+    expect(m.text).toBe("A4 (quarter), rest (eighth), Bb4 (eighth)");
+    expect(m.names).toEqual(["A", "B♭"]);
+  });
+  it("draws a small score with bar lines and ties", () => {
+    const abc = melodyAbc([{ midi: 60, len: 12 }, { midi: 62, len: 8 }, { midi: 64, len: 12 }], "C major", 96);
+    expect(abc).toContain("K:C");
+    expect(abc.split("\n").pop()).toBe("C12 D4- | D4 E12 |]");
   });
 });
