@@ -153,18 +153,18 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta,
     <div className="grid gap-4 text-sm">
       <label className="flex flex-col gap-1.5">
         <span className="flex items-center justify-between font-medium text-ink">{t("pt.tempo")}<span className="meta text-ink">{tempo}%</span></span>
-        <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#B8925A]" />
+        <input type="range" min={50} max={150} step={5} value={tempo} onChange={(e) => { setTempo(Number(e.target.value)); changed(); }} className="accent-[#14171E]" />
       </label>
       <div className="flex flex-col gap-2">
         <label className="flex flex-wrap items-center gap-2">
-          <input type="checkbox" className="accent-[#B8925A]" checked={loopOn} onChange={(e) => { setLoopOn(e.target.checked); changed(); }} />
+          <input type="checkbox" className="accent-[#14171E]" checked={loopOn} onChange={(e) => { setLoopOn(e.target.checked); changed(); }} />
           <span className="font-medium text-ink">{t("pt.loop")}</span>
           <input type="number" min={1} max={score.bars || 999} value={from} onChange={(e) => { setFrom(Number(e.target.value) || 1); changed(); }} className="field meta min-h-8 w-16 px-2 py-1 text-ink" aria-label={t("pt.from")} />
           <span className="text-graphite">–</span>
           <input type="number" min={1} max={score.bars || 999} value={to} onChange={(e) => { setTo(Number(e.target.value) || 1); changed(); }} className="field meta min-h-8 w-16 px-2 py-1 text-ink" aria-label={t("pt.to")} />
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" className="accent-[#B8925A]" checked={countIn} disabled={loopOn} onChange={(e) => { setCountIn(e.target.checked); changed(); }} />
+          <input type="checkbox" className="accent-[#14171E]" checked={countIn} disabled={loopOn} onChange={(e) => { setCountIn(e.target.checked); changed(); }} />
           <span className={loopOn ? "text-graphite" : "text-ink"}>{t("pt.countIn")}</span>
         </label>
       </div>

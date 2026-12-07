@@ -43,7 +43,7 @@ export const ScoreSheet = forwardRef<ScoreSheetHandle, Props>(function ScoreShee
     if (bar === lastBar.current) return;
     lastBar.current = bar;
     el.current?.querySelectorAll(".drini-now").forEach((n) => n.remove());
-    if (bar > 0 && el.current) drawBox(el.current, bar, "drini-now", { fill: "#B8925A", fillOpacity: 0.1, stroke: "#B8925A", strokeOpacity: 0.55 });
+    if (bar > 0 && el.current) drawBox(el.current, bar, "drini-now", { fill: "#14171E", fillOpacity: 0.06, stroke: "#14171E", strokeOpacity: 0.45 });
     onBar?.(bar);
   };
   const ready = useRef<Promise<void>>(Promise.resolve());
@@ -223,14 +223,14 @@ function drawBox(root: HTMLElement, bar: number, cls: string, style: BoxStyle): 
   return { x: x1, y: y1 };
 }
 
-/** Marks a bar Drini left a note on: a faint brass box with a small label. */
+/** Marks a bar Drini left a note on: a faint ink box with a small label. */
 function drawHighlight(root: HTMLElement, bar: number, label: string) {
-  const at = drawBox(root, bar, "drini-hl", { fill: "#B8925A", fillOpacity: 0.06, stroke: "#B8925A", strokeOpacity: 0.35 });
+  const at = drawBox(root, bar, "drini-hl", { fill: "#14171E", fillOpacity: 0.035, stroke: "#14171E", strokeOpacity: 0.25 });
   const svg = root.querySelector("svg");
   if (!at || !svg) return;
   const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
   text.setAttribute("class", "drini-hl");
-  Object.entries({ x: at.x - 8, y: at.y - 16, fill: "#86663A", "font-size": "11", "font-family": "'IBM Plex Mono', ui-monospace, monospace", "font-weight": "500" })
+  Object.entries({ x: at.x - 8, y: at.y - 16, fill: "#3A3F4B", "font-size": "11", "font-family": "'IBM Plex Mono', ui-monospace, monospace", "font-weight": "500" })
     .forEach(([k, v]) => text.setAttribute(k, String(v)));
   text.textContent = label;
   svg.appendChild(text);

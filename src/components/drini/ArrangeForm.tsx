@@ -277,12 +277,12 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
               {extra.map((s) => <Select key={s.id} s={s} value={req[s.id]} onChange={(v) => setReq({ ...req, [s.id]: v })} />)}
             </div>
             <label className="flex cursor-pointer items-start gap-2.5 border-t border-border pt-4 text-sm text-graphite">
-              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={showLyrics || !!req.lyrics}
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#14171E]" checked={showLyrics || !!req.lyrics}
                 onChange={(e) => { setShowLyrics(e.target.checked); if (!e.target.checked) setReq({ ...req, lyrics: "" }); }} />
               <span className="font-medium text-ink">{t("form.addLyrics")}</span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 text-sm text-graphite">
-              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#B8925A]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#14171E]" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
               <span><span className="font-medium text-ink">{t("demo.label")}</span> · {t("demo.desc")}</span>
             </label>
           </PopoverContent>

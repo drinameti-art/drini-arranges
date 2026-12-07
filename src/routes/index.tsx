@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { ArrowRight, AtSign, FileMusic, Mic, Pause, PenLine, Play, Check } from "lucide-react";
+import { ArrowRight, AtSign, FileMusic, Mic, Pause, PenLine, Play } from "lucide-react";
 import { PageShell } from "@/components/drini/TopBar";
 import { LogoMark, Spark } from "@/components/drini/Logo";
 import { ScoreSheet, type ScoreSheetHandle } from "@/components/drini/ScoreSheet";
@@ -90,12 +90,12 @@ function Landing() {
     <PageShell>
       {/* hero */}
       <section className="relative overflow-hidden border-b border-border">
-        <svg className="pointer-events-none absolute inset-x-0 top-24 h-24 w-full text-brass/20" preserveAspectRatio="none" viewBox="0 0 100 24" aria-hidden>
+        <svg className="pointer-events-none absolute inset-x-0 top-24 h-24 w-full text-ink/10" preserveAspectRatio="none" viewBox="0 0 100 24" aria-hidden>
           {[2, 7, 12, 17, 22].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeWidth="0.25" />)}
         </svg>
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="label-caps flex items-center gap-2"><span className="h-px w-6 bg-brass" aria-hidden />DriniArranges</p>
+            <p className="label-caps flex items-center gap-2"><span className="h-3.5 w-[3px] bg-ink" aria-hidden />DriniArranges</p>
             <h1 className="mt-5 text-[3.25rem] leading-[1] tracking-[-0.03em] text-ink md:text-7xl">
               {L("Your music,", "Muzika jote,")}<br /><em className="font-normal text-brass-ink">{L("arranged.", "e aranzhuar.")}</em>
             </h1>
@@ -169,7 +169,7 @@ function Landing() {
             L("Download the score and a part for every player: PDF, MIDI, MusicXML", "Shkarko partiturën dhe pjesën e çdo instrumentisti: PDF, MIDI, MusicXML"),
           ].map((f) => (
             <li key={f} className="flex gap-3 text-ink">
-              <Check className="mt-1 h-4 w-4 shrink-0 text-brass-ink" />
+              <Spark className="mt-1.5 h-3.5 w-3.5 shrink-0 text-ink" />
               <span className="leading-relaxed">{f}</span>
             </li>
           ))}
@@ -183,7 +183,7 @@ function Landing() {
             <LogoMark className="h-32 w-32" inverted />
           </div>
           <div>
-            <p className="label-caps text-gold">{L("The arranger behind Drini", "Aranzhuesi pas Drinit")}</p>
+            <p className="label-caps text-cream/60 dark:text-graphite">{L("The arranger behind Drini", "Aranzhuesi pas Drinit")}</p>
             <h2 className="mt-3 text-4xl">Drin Ameti</h2>
             <p className="mt-4 max-w-3xl text-lg leading-relaxed opacity-80">
               {L(
@@ -222,7 +222,7 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6">
         <div className="rounded-[var(--radius-card)] bg-ink px-6 py-12 text-center text-paper md:py-16">
           <h2 className="text-4xl md:text-5xl">{L("What will you arrange first?", "Çfarë do të aranzhosh i pari?")}</h2>
-          <Link to="/studio" className="btn btn-accent mt-8 h-12 px-6 text-base"><Spark />{L("Open the Studio", "Hap Studion")}</Link>
+          <Link to="/studio" className="btn mt-8 h-12 bg-paper px-6 text-base text-ink hover:bg-cream"><Spark />{L("Open the Studio", "Hap Studion")}</Link>
         </div>
       </section>
     </PageShell>

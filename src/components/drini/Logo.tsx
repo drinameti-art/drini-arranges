@@ -43,10 +43,11 @@ export function Logo() {
   );
 }
 
+/** A small whole note, the logo's motif: used as the icon on the main actions and as list bullets. */
 export function Spark({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 10 10" className={className} aria-hidden>
-      <path d="M5 0l1.4 3.6L10 5 6.4 6.4 5 10 3.6 6.4 0 5l3.6-1.4z" fill="currentColor" />
+    <svg viewBox="0 0 20 20" className={className} aria-hidden fill="currentColor">
+      <path fillRule="evenodd" d="M19.5 10A9.5 6.6 0 0 1 0.5 10A9.5 6.6 0 0 1 19.5 10ZM11.9 11.4A2.2 4.5 38 1 0 8.1 8.6A2.2 4.5 38 1 0 11.9 11.4Z" />
     </svg>
   );
 }

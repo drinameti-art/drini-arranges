@@ -81,12 +81,13 @@
   --text: #14171E;
   --text-2: #3A3F4B;
   --text-muted: #6B707C;
-  --brass: #B8925A;
-  --brass-hover: #A07C47;
-  --brass-soft: rgb(184 146 90 / 0.12);
-  --brass-ink: #86663A;
-  --on-brass: #14171E;
-  --burgundy: #7B1F3A;
+  /* One ink, like the logo: the "accent" names stay so components keep working, but they are ink now */
+  --brass: var(--text);
+  --brass-hover: var(--text-2);
+  --brass-soft: rgb(20 23 30 / 0.06);
+  --brass-ink: var(--text);
+  --on-brass: var(--surface);
+  --burgundy: var(--text);
   --ok: #3F7A5A;
   --warn: #9A6B1F;
   --error: #B4442F;
@@ -140,11 +141,7 @@
   --text: #ECEAE4;
   --text-2: #C5C3BC;
   --text-muted: #8C919C;
-  --brass: #C9A76B;
-  --brass-hover: #D8B77C;
-  --brass-soft: rgb(201 167 107 / 0.14);
-  --brass-ink: #D8B77C;
-  --on-brass: #0F1217;
+  --brass-soft: rgb(236 234 228 / 0.08);
   --ok: #7DBF98;
   --warn: #D9B36A;
   --error: #E07A64;
@@ -256,7 +253,7 @@
 /* abcjs */
 .score-sheet svg { max-width: 100%; height: auto; }
 .score-sheet .abcjs-playing,
-.score-sheet .abcjs-note_selected, .score-sheet .abcjs-highlight { fill: #A07C47; }
+.score-sheet .abcjs-note_selected, .score-sheet .abcjs-highlight { fill: #6B707C; }
 
 /* Export PDF: print only the score card */
 @media print {
