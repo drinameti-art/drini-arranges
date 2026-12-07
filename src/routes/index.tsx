@@ -179,8 +179,8 @@ function Landing() {
       {/* about Drin */}
       <section className="border-y border-border bg-ink text-cream dark:bg-paper dark:text-ink">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:px-6 lg:grid-cols-[auto_1fr]">
-          <div className="flex h-36 w-36 items-center justify-center rounded-[var(--radius-card)] bg-burgundy">
-            <LogoMark className="h-20 w-20" />
+          <div className="flex h-36 w-36 items-center justify-center">
+            <LogoMark className="h-32 w-32" inverted />
           </div>
           <div>
             <p className="label-caps text-gold">{L("The arranger behind Drini", "Aranzhuesi pas Drinit")}</p>
