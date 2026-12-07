@@ -4,8 +4,10 @@ import { Link } from "@tanstack/react-router";
 const D_STEM = "M0 0h6.5v44H0Z";
 const D_BOWL = "M9.5 0h10a22 22 0 0 1 0 44h-10ZM25.91 25.45A5.6 11.6 38 1 0 17.09 18.55A5.6 11.6 38 1 0 25.91 25.45Z";
 
-/** The D on its own, in the current text colour. Size it with a height; the width follows. */
-export function BarlineD({ className = "h-[0.66em] w-auto" }: { className?: string }) {
+/** The D on its own, in the current text colour. Size it with a height; the width follows.
+ *  0.72em is Newsreader's real cap height (measured against an "H" on the same baseline),
+ *  so the D stops reading as a shrunken letter next to "Arranges". */
+export function BarlineD({ className = "h-[0.72em] w-auto" }: { className?: string }) {
   return (
     <svg viewBox="0 0 41.5 44" className={className} aria-hidden fill="currentColor">
       <path d={D_STEM} />
@@ -35,7 +37,7 @@ export function Logo() {
     <Link to="/" className="flex items-center gap-2.5" aria-label="DriniArranges home">
       <LogoMark className="h-8 w-8" />
       <span className="whitespace-nowrap font-display text-[1.375rem] leading-none tracking-[-0.015em] text-ink">
-        <BarlineD className="mr-[0.03em] inline-block h-[0.66em] w-auto align-baseline" />
+        <BarlineD className="mr-[0.09em] inline-block h-[0.72em] w-auto align-baseline" />
         <span className="font-medium">rini</span>
         <span className="font-normal text-graphite">Arranges</span>
       </span>
