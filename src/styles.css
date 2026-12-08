@@ -295,6 +295,7 @@
 .drini-note { opacity: 0; animation: note-in 5.2s ease-out infinite; transform-box: fill-box; }
 
 /* abcjs */
+.score-sheet { color: #14171E; }
 .score-sheet svg { max-width: 100%; height: auto; }
 .score-sheet .abcjs-playing,
 .score-sheet .abcjs-note_selected, .score-sheet .abcjs-highlight { fill: #6B707C; }

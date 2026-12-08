@@ -41,3 +41,4 @@ use the editor.
 - Sheet purchases match signed Paddle completion events to durable environment-scoped server checkout snapshots; only service-role writes grant downloads, so browser events cannot confer ownership.
 - Shop uploads stamp every PDF page in an added bottom margin and publish only a watermarked first-page preview; storage writes stay server-only to prevent unstamped files.
 - Request Anthropic arrangements as streamed plain-text JSON and validate with the existing arrangement schema; the configured model does not support forced tool choices.
+- Keep score-sheet text in the same fixed dark ink as abcjs notation, since instrument labels inherit currentColor on white score paper in both themes.
