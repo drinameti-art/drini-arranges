@@ -1,5 +1,6 @@
 # Account and cloud library scope
 ## Current requests
+- [ ] Revise the 60-second Reel to open driniarranges.app in a new browser tab and show real desktop-layout website footage within vertical 9:16; retain approved intro and music. Rendering delegated; awaits completed video and checks.
 - [x] Restore readable instrument names on white score examples in dark mode; landing and Studio browser checks pass, build OK, all 151 tests pass.
 - [x] Render and verify the approved 60-second vertical Reel using the previous intro, real website features and extended existing music; delivered at `media/videos/driniarranges_web_showcase_reel_60s.mp4` (1080×1920, 30 fps, exactly 60.000 s, AAC stereo). Frames sampled every 2.5 s and at every scene change; audio measured at −1.6 dBFS true peak, −13.1 LUFS, no silent gaps. Not watched in real time or listened to.
 
