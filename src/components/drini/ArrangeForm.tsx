@@ -176,7 +176,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
             {req.upload?.kind === "abc" && (
               <div>
                 <p className="mb-1.5 text-xs font-medium text-graphite">{t("up.read")}</p>
-                <div className="max-h-56 overflow-auto rounded-xl border border-border bg-paper px-2 py-2">
+                <div className="score-scroll max-h-56 overflow-auto rounded-xl border border-border bg-paper px-2 py-2">
                   <div className="min-w-[640px]"><ScoreSheet abc={previewAbc(req.upload.abc)} /></div>
                 </div>
               </div>

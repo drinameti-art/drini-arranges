@@ -154,6 +154,50 @@
 .dark .score-scroll { background: #FFFFFF; border-color: var(--hairline); }
 .dark .score-scroll .text-graphite { color: #6B707C; }
 
+/* Dark mode: the score examples stay on white paper, so the notation reads exactly as in the light theme.
+   The tokens are re-declared inside the card so every piece of it (title, play button, progress track,
+   fade, footer) keeps its light-mode colours instead of inheriting the night palette. */
+.dark .score-example {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-2: #FBFAF7;
+  --surface-hover: #F1EEE7;
+  --hairline: #E5E1D8;
+  --hairline-strong: #D6D1C5;
+  --text: #14171E;
+  --text-2: #3A3F4B;
+  --text-muted: #6B707C;
+  --ink: var(--text);
+  --ink-soft: var(--text-2);
+  --cream: var(--bg);
+  --paper: var(--surface);
+  --beige: var(--surface-hover);
+  --graphite: var(--text-muted);
+  --brass: var(--text);
+  --brass-hover: var(--text-2);
+  --brass-soft: rgb(20 23 30 / 0.06);
+  --brass-ink: var(--text);
+  --on-brass: var(--surface);
+  --burgundy: var(--text);
+  --primary: var(--text);
+  --primary-hover: var(--text-2);
+  --primary-foreground: var(--surface);
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --secondary: var(--surface-hover);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-hover);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text);
+  --border: var(--hairline);
+  --input: var(--hairline-strong);
+  background: var(--surface);
+  border-color: var(--hairline);
+}
+
 @layer base {
   * { border-color: var(--color-border); }
   body {

@@ -42,7 +42,7 @@ function ExamplePlayer({ abc, label, dark = false }: { abc: string; label: strin
     await sheet.current?.play();
   };
   return (
-    <div className={`overflow-hidden rounded-[var(--radius-card)] border ${dark ? "border-brass/50" : "border-border"} bg-paper`}>
+    <div className={`score-example overflow-hidden rounded-[var(--radius-card)] border ${dark ? "border-brass/50" : "border-border"} bg-paper`}>
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <p className="font-display text-[1.0625rem] text-ink">{label}</p>
         <button onClick={toggle} className="btn btn-accent min-h-9 px-3 text-xs" aria-pressed={playing}>
