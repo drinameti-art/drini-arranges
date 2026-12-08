@@ -1,7 +1,7 @@
 # Account and cloud library scope
 ## Current requests
 - [x] Restore readable instrument names on white score examples in dark mode; landing and Studio browser checks pass, build OK, all 151 tests pass.
-- [ ] Prepare the 60-second vertical Reel storyboard using the previous intro and real website features; wait for approval before rendering.
+- [ ] Render and verify the approved 60-second vertical Reel using the previous intro, real website features and extended existing music; rendering delegated, awaiting completed MP4.
 
 ## Sheet Music Shop
 - [x] Add owner admin role, products, verified purchases, and PDF storage. Preview bucket is private because workspace policy blocks public buckets; published previews use expiring read-only links.
