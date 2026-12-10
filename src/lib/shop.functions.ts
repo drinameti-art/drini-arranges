@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { paddleEnvironment } from "./paddle-rules";
+import { creemEnvironment, safeOrigin } from "./creem-rules";
 import { sheetMetadata, MAX_PDF_BYTES, DOWNLOAD_SECONDS, browserStorageUrl } from "./shop-rules";
 
 const productInput = z.object({ product_id: z.string().uuid() });
@@ -31,7 +31,7 @@ export const listShopProducts = createServerFn({ method: "GET" })
 
 export const getShopAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const environment = paddleEnvironment(process.env["PADDLE_ENV"]);
+    const environment = creemEnvironment(process.env["CREEM_API_KEY"]);
     const { data: admin } = await context.supabase.rpc("has_role", { user_id: context.userId, role: "admin" });
     const { data: purchases, error } = await context.supabase.from("shop_purchases").select("product_id").eq("user_id", context.userId).eq("environment", environment);
     if (error) throw new Error("Purchases unavailable");
@@ -39,29 +39,31 @@ export const getShopAccount = createServerFn({ method: "POST" }).middleware([req
   });
 
 export const createSheetCheckout = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => productInput.parse(input))
+  .inputValidator((input: unknown) => productInput.extend({ origin: z.string().url() }).parse(input))
   .handler(async ({ data, context }) => {
     try {
-      const environment = paddleEnvironment(process.env["PADDLE_ENV"]);
-      const apiKey = process.env["PADDLE_API_KEY"];
-      const clientToken = process.env["PADDLE_CLIENT_TOKEN"];
-      if (!apiKey || !clientToken || !process.env["PADDLE_WEBHOOK_SECRET"]) return { ok: false as const, reason: "unconfigured" as const };
+      const apiKey = process.env["CREEM_API_KEY"];
+      if (!apiKey || !process.env["CREEM_WEBHOOK_SECRET"]) return { ok: false as const, reason: "unconfigured" as const };
+      const environment = creemEnvironment(apiKey);
       const { data: auth } = await context.supabase.auth.getUser();
       if (!auth.user?.email || auth.user.id !== context.userId) throw new Error("Account unavailable");
       const { data: product, error } = await context.supabase.from("shop_products").select("*").eq("id", data.product_id).eq("published", true).single();
       if (error || !product) throw new Error("Product unavailable");
       const { data: owned } = await context.supabase.from("shop_purchases").select("id").eq("user_id", context.userId).eq("product_id", product.id).eq("environment", environment).limit(1);
       if (owned?.length) return { ok: false as const, reason: "owned" as const };
-      const { createSheetTransaction } = await import("./shop.server");
-      const transactionId = await createSheetTransaction({ environment, apiKey }, product, context.userId, auth.user.email);
-      return { ok: true as const, transactionId, clientToken, environment, email: auth.user.email, userId: context.userId };
-    } catch { return { ok: false as const, reason: "failed" as const }; }
+      const { createSheetCheckout: create } = await import("./creem.server");
+      const url = await create({ environment, apiKey }, product, context.userId, auth.user.email, safeOrigin(data.origin));
+      return { ok: true as const, url };
+    } catch (error) {
+      console.error("Sheet checkout failed", error instanceof Error ? error.message : "unknown");
+      return { ok: false as const, reason: "failed" as const };
+    }
   });
 
 export const getSheetDownload = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => productInput.parse(input))
   .handler(async ({ data, context }) => {
-    const environment = paddleEnvironment(process.env["PADDLE_ENV"]);
+    const environment = creemEnvironment(process.env["CREEM_API_KEY"]);
     const { data: admin } = await context.supabase.rpc("has_role", { user_id: context.userId, role: "admin" });
     const { data: purchase, error } = await context.supabase.from("shop_purchases").select("id").eq("user_id", context.userId).eq("product_id", data.product_id).eq("environment", environment).limit(1);
     if (error || (!admin && !purchase?.length)) throw new Error("Purchase required");
@@ -76,7 +78,7 @@ export const getSheetDownload = createServerFn({ method: "POST" }).middleware([r
 
 export const listSheetPurchases = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const environment = paddleEnvironment(process.env["PADDLE_ENV"]);
+    const environment = creemEnvironment(process.env["CREEM_API_KEY"]);
     const { data: purchases, error } = await context.supabase.from("shop_purchases").select("*").eq("user_id", context.userId).eq("environment", environment).order("created_at", { ascending: false });
     if (error) throw new Error("Purchases unavailable");
     if (!purchases?.length) return [];

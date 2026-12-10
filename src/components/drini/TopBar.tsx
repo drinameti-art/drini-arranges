@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Moon, Sun, UserRound, LogOut, CreditCard } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { openPaddlePortal } from "@/lib/paddle.functions";
+import { openCreemPortal } from "@/lib/creem.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export function TopBar() {
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const [openingPortal, setOpeningPortal] = useState(false);
-  const portal = useServerFn(openPaddlePortal);
+  const portal = useServerFn(openCreemPortal);
   async function manageSubscription() {
     setOpeningPortal(true);
     // Open synchronously on the gesture so browsers don't block the new tab.

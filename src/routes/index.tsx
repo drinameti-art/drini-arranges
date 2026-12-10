@@ -6,7 +6,7 @@ import { LogoMark, Spark } from "@/components/drini/Logo";
 import { ScoreSheet, type ScoreSheetHandle } from "@/components/drini/ScoreSheet";
 import { DEMOS } from "@/components/drini/demo";
 import { useLang } from "@/lib/i18n";
-import { PaddleCheckoutButton } from "@/components/drini/PaddleCheckout";
+import { CreemCheckoutButton } from "@/components/drini/CreemCheckout";
 import { ShopStrip } from "@/components/drini/SheetShop";
 
 export const Route = createFileRoute("/")({
@@ -209,7 +209,7 @@ function Landing() {
               <p className="label-caps">{p.name}</p>
               <p className="tabular mt-3 font-display text-[2.75rem] leading-none font-medium text-ink">{p.price}<span className="text-base font-normal text-graphite">{p.week ? L(" / week", " / javë") : L(" / month", " / muaj")}</span></p>
               <p className="mt-2 text-graphite">{p.week ? L(`${p.n} arrangements a week`, `${p.n} aranzhime në javë`) : L(`${p.n} arrangements a month`, `${p.n} aranzhime në muaj`)}</p>
-              {p.name === "Pro" || p.name === "Studio" ? <PaddleCheckoutButton plan={p.name === "Pro" ? "pro" : "studio"} /> : null}
+              {p.name === "Pro" || p.name === "Studio" ? <CreemCheckoutButton plan={p.name === "Pro" ? "pro" : "studio"} /> : null}
             </div>
           ))}
         </div>

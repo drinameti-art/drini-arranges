@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { PageShell } from "@/components/drini/TopBar";
 import { useLang } from "@/lib/i18n";
-import { PaddleCheckoutButton } from "@/components/drini/PaddleCheckout";
+import { CreemCheckoutButton } from "@/components/drini/CreemCheckout";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/pricing")({
@@ -56,7 +56,7 @@ function Pricing() {
                 ? <Button variant="ghost" disabled className="btn btn-outline mt-8 disabled:cursor-default disabled:opacity-80">{t("pr.current")}</Button>
                 : tier.name === "pr.free"
                   ? <Link to="/studio" className="btn btn-outline mt-8">{t(left?.unlimited || current ? "pr.openStudio" : "pr.startFree")}</Link>
-                  : left?.unlimited ? null : <PaddleCheckoutButton plan={tier.name === "pr.pro" ? "pro" : "studio"} className={`btn mt-8 ${tier.featured ? "btn-accent" : "btn-outline"}`} />}
+                  : left?.unlimited ? null : <CreemCheckoutButton plan={tier.name === "pr.pro" ? "pro" : "studio"} className={`btn mt-8 ${tier.featured ? "btn-accent" : "btn-outline"}`} />}
             </div>
           ))}
         </div>

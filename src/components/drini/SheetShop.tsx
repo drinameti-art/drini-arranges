@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { useLang, optionLabel, tr } from "@/lib/i18n";
 import { listShopProducts, getShopAccount, getSheetDownload, createSheetCheckout } from "@/lib/shop.functions";
 import { useAccount } from "./auth";
-import { checkoutPaddle, checkoutListeners } from "./PaddleCheckout";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 export const shopQueryOptions = queryOptions({ queryKey: ["shop", "products"], queryFn: () => listShopProducts(), staleTime: 60000 });
@@ -127,37 +126,33 @@ export function SheetBuyButton({ productId, owned = false }: { productId: string
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [paid, setPaid] = useState(false);
-  const transaction = useRef<string | null>(null);
+  // Back from Creem's checkout (?bought=<this product>): wait for the signed webhook to record the purchase.
   useEffect(() => {
+    if (!user) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("bought") !== productId) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let polling = false;
-    const listener: Parameters<typeof checkoutListeners.add>[0] = (event) => {
-      if (event.data?.transaction_id !== transaction.current) return;
-      if (event.name === "checkout.closed") { setBusy(false); return; }
-      if (event.name === "checkout.error" || event.name === "checkout.payment.failed") { setBusy(false); toast.error(tr("pay.error")); return; }
-      if (event.name !== "checkout.completed" || polling) return;
-      polling = true; setBusy(false); setConfirming(true);
-      let attempts = 0;
-      const poll = async () => {
+    let attempts = 0;
+    setConfirming(true);
+    const clear = () => { params.delete("bought"); const q = params.toString(); window.history.replaceState(null, "", window.location.pathname + (q ? `?${q}` : "")); };
+    const poll = async () => {
+      if (!alive) return;
+      try {
+        const account = await read();
         if (!alive) return;
-        try {
-          const account = await read();
-          if (!alive) return;
-          if (account.purchasedIds.includes(productId)) {
-            setPaid(true); setConfirming(false); toast.success(tr("shop.paid"));
-            void queryClient.invalidateQueries({ queryKey: ["shop"] }); return;
-          }
-        } catch { /* Payment is not an entitlement until the signed webhook records it. */ }
-        if (++attempts < 30) timer = setTimeout(() => void poll(), 2000);
-        else { setConfirming(false); toast.info(tr("shop.pending")); }
-      };
-      void poll();
+        if (account.purchasedIds.includes(productId)) {
+          setPaid(true); setConfirming(false); clear(); toast.success(tr("shop.paid"));
+          void queryClient.invalidateQueries({ queryKey: ["shop"] }); return;
+        }
+      } catch { /* Payment is not an entitlement until the signed webhook records it. */ }
+      if (++attempts < 30) timer = setTimeout(() => void poll(), 2000);
+      else { setConfirming(false); clear(); toast.info(tr("shop.pending")); }
     };
-    checkoutListeners.add(listener);
-    return () => { alive = false; clearTimeout(timer); checkoutListeners.delete(listener); };
+    void poll();
+    return () => { alive = false; clearTimeout(timer); };
   }, [productId, read, queryClient, user?.id]);
-  useEffect(() => { setPaid(false); transaction.current = null; }, [user?.id]);
+  useEffect(() => { setPaid(false); }, [user?.id]);
   async function open() {
     if (!user) {
       sessionStorage.setItem("drini:after-login", "/shop");
@@ -165,16 +160,13 @@ export function SheetBuyButton({ productId, owned = false }: { productId: string
     }
     setBusy(true);
     try {
-      const result = await begin({ data: { product_id: productId } });
+      const result = await begin({ data: { product_id: productId, origin: window.location.origin } });
       if (!result.ok) {
         if (result.reason === "owned") { void queryClient.invalidateQueries({ queryKey: ["shop"] }); setPaid(true); }
         else toast.error(t(result.reason === "unconfigured" ? "pay.unconfigured" : "pay.error"));
         setBusy(false); return;
       }
-      const paddle = await checkoutPaddle(result.clientToken, result.environment);
-      if (!paddle) throw new Error("Checkout unavailable");
-      transaction.current = result.transactionId;
-      paddle.Checkout.open({ transactionId: result.transactionId, customer: { email: result.email }, settings: { displayMode: "overlay", allowLogout: false } });
+      window.location.assign(result.url); // Creem's hosted checkout; it returns to this page when paid
     } catch { setBusy(false); toast.error(t("pay.error")); }
   }
   if (user && (owned || paid)) return <SheetDownloadButton productId={productId} />;
