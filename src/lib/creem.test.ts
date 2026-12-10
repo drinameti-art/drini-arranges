@@ -26,7 +26,10 @@ describe("Creem rules", () => {
     expect(planForProduct("prod_1N7HK41knBzL9oBLwSpP4C", products)).toBe("pro");
     expect(planForProduct("prod_784T8C7T8unR4qKXWIhP2i", products)).toBe("studio");
     expect(planForProduct("prod_sheet", products)).toBe(null);
-    expect(() => planProducts("production", {})).toThrow();
+    const live = planProducts("production", {});
+    expect(planForProduct("prod_5cLgmqm67DBImu2t4J1Yel", live)).toBe("pro");
+    expect(planForProduct("prod_48BlmYA6xr10rv1emOtPOO", live)).toBe("studio");
+    expect(planForProduct("prod_1N7HK41knBzL9oBLwSpP4C", live)).toBe(null);
   });
   it("keeps access while past due and removes it on cancel, expiry or pause", () => {
     expect(accessFor("subscription.paid", "active", "pro")).toBe("pro");

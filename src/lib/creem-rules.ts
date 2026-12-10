@@ -18,13 +18,16 @@ export function creemBase(environment: CreemEnvironment) {
   return environment === "sandbox" ? "https://test-api.creem.io" : "https://api.creem.io";
 }
 
-/** Test products created in the Creem dashboard (Dec 2026). Live products come from env vars at launch. */
-const TEST_PRODUCTS: Record<CreemPlan, string> = { pro: "prod_1N7HK41knBzL9oBLwSpP4C", studio: "prod_784T8C7T8unR4qKXWIhP2i" };
+/** Plan products created in the Creem dashboard (Dec 2026). Env vars can override them if the products are ever replaced. */
+const PRODUCTS: Record<CreemEnvironment, Record<CreemPlan, string>> = {
+  sandbox: { pro: "prod_1N7HK41knBzL9oBLwSpP4C", studio: "prod_784T8C7T8unR4qKXWIhP2i" },
+  production: { pro: "prod_5cLgmqm67DBImu2t4J1Yel", studio: "prod_48BlmYA6xr10rv1emOtPOO" },
+};
 export function planProducts(environment: CreemEnvironment, env: Record<string, string | undefined>): Record<CreemPlan, string> {
-  const pro = env["CREEM_PRO_PRODUCT_ID"] ?? (environment === "sandbox" ? TEST_PRODUCTS.pro : undefined);
-  const studio = env["CREEM_STUDIO_PRODUCT_ID"] ?? (environment === "sandbox" ? TEST_PRODUCTS.studio : undefined);
-  if (!pro || !studio) throw new Error("Live plan products are not configured");
-  return { pro, studio };
+  return {
+    pro: env["CREEM_PRO_PRODUCT_ID"] || PRODUCTS[environment].pro,
+    studio: env["CREEM_STUDIO_PRODUCT_ID"] || PRODUCTS[environment].studio,
+  };
 }
 export function planForProduct(productId: string, products: Record<CreemPlan, string>): CreemPlan | null {
   return productId === products.pro ? "pro" : productId === products.studio ? "studio" : null;
