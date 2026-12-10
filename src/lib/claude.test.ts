@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ModelMessage } from "ai";
-import { callClaude, toAnthropic } from "./claude.server";
+import { callClaude, parseAnswer, toAnthropic, WEB_SEARCH_TOOL } from "./claude.server";
 
 describe("toAnthropic", () => {
   it("turns text and sheet-music files into Claude content and merges same-side turns", () => {
@@ -74,12 +74,12 @@ describe("Claude plain-text arrangement requests", () => {
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   }
-  it("sends plain text without tools and returns the complete streamed score", async () => {
+  it("offers web search, never forces a tool, and returns the complete streamed score", async () => {
     const fetchMock = mockStream(JSON.stringify(arrangement), "end_turn", "\r\n");
     expect(await callClaude("test-key", "Keep musical rules.", messages)).toEqual(arrangement);
     const options = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
     const body = JSON.parse(String(options?.body)) as Record<string, unknown>;
-    expect(body).not.toHaveProperty("tools");
+    expect(body["tools"]).toEqual([WEB_SEARCH_TOOL]);
     expect(body).not.toHaveProperty("tool_choice");
     expect(body["stream"]).toBe(true);
     expect(JSON.stringify(body["system"])).toContain("Keep musical rules.");
@@ -96,6 +96,10 @@ describe("Claude plain-text arrangement requests", () => {
   it("rejects non-JSON text", async () => {
     mockStream("Sorry, there is no score.");
     await expect(callClaude("test-key", "Rules", messages)).rejects.toThrow("not valid JSON");
+  });
+  it("takes the JSON from the last text block when Claude wrote a line before searching", () => {
+    expect(parseAnswer(["I'll check whether this song is public domain.", JSON.stringify(arrangement)])).toEqual(arrangement);
+    expect(parseAnswer([`Here it is: ${JSON.stringify(arrangement)}`])).toEqual(arrangement);
   });
   it("preserves stream overload failures", async () => {
     vi.stubGlobal(

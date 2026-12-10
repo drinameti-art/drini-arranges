@@ -87,34 +87,75 @@ export class ClaudeError extends Error {
   }
 }
 
+/** Anthropic's web search, so Drini can check copyright status and find public-domain sources. */
+export const WEB_SEARCH_TOOL = { type: "web_search_20250305", name: "web_search", max_uses: 3 } as const;
+
+const ANSWER_RULES = (search: boolean) =>
+  `Return only one JSON object matching this schema:\n${JSON.stringify(ARRANGEMENT_SCHEMA)}\n` +
+  (search
+    ? "Use web search only to check whether a piece is still under copyright or to find a public-domain piece and a reliable transcription of it, and search at most a few times. Your final answer is the JSON object alone: no markdown fences and no text before or after it."
+    : "Do not use tools, markdown fences, or text outside the JSON.") +
+  " Put the ABC score in the abc string, escaping newlines and quotation marks as valid JSON.";
+
+/** The answer's text blocks, last first: with web search, Claude may write a line before searching. */
+export function parseAnswer(blocks: string[]): unknown {
+  const tidy = (t: string) =>
+    t
+      .trim()
+      .replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i, "$1")
+      .trim();
+  for (const b of [...blocks].reverse()) {
+    try {
+      return JSON.parse(tidy(b));
+    } catch {
+      /* try the next block */
+    }
+  }
+  const all = blocks.join("");
+  const start = all.indexOf("{");
+  const end = all.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      return JSON.parse(all.slice(start, end + 1));
+    } catch {
+      /* fall through */
+    }
+  }
+  throw new ClaudeError(500, "The arrangement response was not valid JSON.");
+}
+
 /** Runs a plain-text generation request; the caller validates the parsed arrangement. */
 export async function callClaude(
   apiKey: string,
   system: string,
   messages: ReturnType<typeof toAnthropic> & object,
 ): Promise<unknown> {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify({
-      model: CLAUDE_MODEL,
-      max_tokens: 32000,
-      stream: true,
-      // the long house-style prompt is the same for many requests: let Anthropic cache it
-      system: [
-        {
-          type: "text",
-          text: `${system}\n\nReturn only one JSON object matching this schema:\n${JSON.stringify(ARRANGEMENT_SCHEMA)}\nDo not use tools, markdown fences, or text outside the JSON. Put the ABC score in the abc string, escaping newlines and quotation marks as valid JSON.`,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages,
-    }),
-  });
+  const send = (search: boolean) =>
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: 32000,
+        stream: true,
+        // the long house-style prompt is the same for many requests: let Anthropic cache it
+        system: [
+          { type: "text", text: `${system}\n\n${ANSWER_RULES(search)}`, cache_control: { type: "ephemeral" } },
+        ],
+        ...(search ? { tools: [WEB_SEARCH_TOOL] } : {}),
+        messages,
+      }),
+    });
+  let res = await send(true);
+  if (res.status === 400) {
+    // web search switched off for this Claude organization: write without it rather than fail
+    const text = await res.clone().text().catch(() => "");
+    if (/web.?search|tool/i.test(text)) res = await send(false);
+  }
   if (!res.ok || !res.body) {
     const text = await res.text().catch(() => "");
     throw new ClaudeError(res.status, text.slice(0, 500));
@@ -122,7 +163,7 @@ export async function callClaude(
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = "";
-  let json = "";
+  const blocks: string[] = [];
   let stop = "";
   function consume(chunk: string) {
     const data = chunk
@@ -133,6 +174,8 @@ export async function callClaude(
     if (!data) return;
     let ev: {
       type?: string;
+      index?: number;
+      content_block?: { type?: string };
       delta?: { type?: string; text?: string; stop_reason?: string };
       error?: { type?: string; message?: string };
     };
@@ -141,8 +184,11 @@ export async function callClaude(
     } catch {
       return;
     }
-    if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta")
-      json += ev.delta.text ?? "";
+    if (ev.type === "content_block_start" && ev.content_block?.type === "text") blocks.push("");
+    else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
+      if (!blocks.length) blocks.push("");
+      blocks[blocks.length - 1] += ev.delta.text ?? "";
+    }
     else if (ev.type === "message_delta" && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
     else if (ev.type === "error")
       throw new ClaudeError(
@@ -169,14 +215,9 @@ export async function callClaude(
     reader.releaseLock();
   }
   if (stop === "max_tokens") throw new ClaudeError(413, "The arrangement was too long to finish.");
-  if (!json) throw new ClaudeError(500, "No arrangement in the answer.");
-  const text = json
-    .trim()
-    .replace(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i, "$1")
-    .trim();
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new ClaudeError(500, "The arrangement response was not valid JSON.");
+  if (!blocks.join("").trim()) {
+    if (stop === "pause_turn") throw new ClaudeError(504, "The source search took too long.");
+    throw new ClaudeError(500, "No arrangement in the answer.");
   }
+  return parseAnswer(blocks);
 }
