@@ -47,18 +47,31 @@ export function grantExpiry(grantedAt: Date): Date {
 }
 
 export type CreditGrant = { id: string; credits: number; expiresAt: Date; used: number };
-function monthStart(now: Date) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)); }
-function nextMonth(now: Date) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)); }
+/** The same moment one month later (31 Jan → 28/29 Feb, never spilling into March). */
+export function addMonth(d: Date, months = 1): Date {
+  const day = d.getUTCDate();
+  const r = new Date(d.getTime());
+  r.setUTCDate(1);
+  r.setUTCMonth(r.getUTCMonth() + months);
+  const last = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate();
+  r.setUTCDate(Math.min(day, last));
+  return r;
+}
+/** Start of the rolling free window: one month before now. */
+export function freeWindowStart(now: Date): Date { return addMonth(now, -1); }
 
 /**
- * Free arrangements (3 per calendar month) are used first; after that, paid arrangements from the grant
+ * Free arrangements (3, each renewed one month after it was used) are used first; after that, paid arrangements from the grant
  * that expires soonest. Unused paid arrangements carry over until their grant expires, whether or not the
  * subscription is renewed. `freeTimes` = this account's arrangements that used no grant.
  */
 export function creditUsage(plan: Plan, freeTimes: Date[], grants: CreditGrant[], now: Date): Usage & { grantToUse: string | null } {
-  const start = monthStart(now).getTime();
-  const freeUsed = Math.min(FREE_MONTHLY, freeTimes.filter((d) => d.getTime() >= start && d.getTime() <= now.getTime()).length);
+  const start = freeWindowStart(now).getTime();
+  const inWindow = freeTimes.map((d) => d.getTime()).filter((t) => t > start && t <= now.getTime()).sort((a, b) => a - b);
+  const freeUsed = Math.min(FREE_MONTHLY, inWindow.length);
   const freeLeft = FREE_MONTHLY - freeUsed;
+  // the next free arrangement comes back one month after the oldest one in the window
+  const freeBack = inWindow.length ? addMonth(new Date(inWindow[0]!)) : addMonth(now);
   const live = grants.filter((g) => g.expiresAt.getTime() > now.getTime()).sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime());
   const remaining = (g: CreditGrant) => Math.max(0, g.credits - g.used);
   const paidLeft = live.reduce((n, g) => n + remaining(g), 0);
@@ -69,7 +82,7 @@ export function creditUsage(plan: Plan, freeTimes: Date[], grants: CreditGrant[]
     limit: FREE_MONTHLY + paidTotal,
     used: freeUsed + (paidTotal - paidLeft),
     left: freeLeft + paidLeft,
-    resetsAt: nextMonth(now).toISOString(),
+    resetsAt: freeBack.toISOString(),
     paidLeft,
     paidExpiresAt: next ? next.expiresAt.toISOString() : null,
     grantToUse: freeLeft > 0 ? null : next?.id ?? null,

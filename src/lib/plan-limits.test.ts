@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { computeUsage, creditUsage, grantExpiry, meterArrangement, parseLimitError, PLAN_CREDITS, type Usage } from "./plan-limits";
+import { addMonth, computeUsage, creditUsage, grantExpiry, meterArrangement, parseLimitError, PLAN_CREDITS, type Usage } from "./plan-limits";
 
 const now = new Date("2026-11-27T13:00:00Z");
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000);
@@ -75,5 +75,25 @@ describe("paid arrangements that carry over", () => {
   it("gives each payment 12 months", () => {
     expect(grantExpiry(new Date("2026-12-10T08:53:16Z")).toISOString()).toBe("2027-12-10T08:53:16.000Z");
     expect(PLAN_CREDITS).toEqual({ pro: 15, studio: 30 });
+  });
+});
+
+describe("free arrangements renew one month after use", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  it("counts the last month, not the calendar month", () => {
+    const used = [new Date("2026-11-12T09:00:00Z"), new Date("2026-11-28T09:00:00Z"), new Date("2026-12-02T09:00:00Z")];
+    const u = creditUsage("free", used, [], now);
+    expect(u.left).toBe(0);
+    expect(u.resetsAt).toBe("2026-12-12T09:00:00.000Z");
+    const later = creditUsage("free", used, [], new Date("2026-12-12T10:00:00Z"));
+    expect(later.left).toBe(1);
+  });
+  it("one used more than a month ago is back", () => {
+    const u = creditUsage("free", [new Date("2026-11-09T12:00:00Z")], [], now);
+    expect(u.left).toBe(3);
+  });
+  it("handles short months", () => {
+    expect(addMonth(new Date("2027-01-31T10:00:00Z")).toISOString()).toBe("2027-02-28T10:00:00.000Z");
+    expect(addMonth(new Date("2026-12-10T12:00:00Z"), -1).toISOString()).toBe("2026-11-10T12:00:00.000Z");
   });
 });

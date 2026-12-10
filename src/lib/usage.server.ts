@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { creditUsage, toPlan, UNLIMITED, type CreditGrant, type Plan, type Usage } from "./plan-limits";
+import { creditUsage, freeWindowStart, toPlan, UNLIMITED, type CreditGrant, type Plan, type Usage } from "./plan-limits";
 
 /** Which payment mode's grants count: the one the configured Creem key belongs to. */
 function paymentEnvironment(): "production" | "sandbox" | null {
@@ -12,9 +12,8 @@ function paymentEnvironment(): "production" | "sandbox" | null {
 type Db = SupabaseClient<Database>;
 /** Free arrangements this month and paid grants with how many of each are used. Works with the user's client (RLS) or the service role. */
 async function readCredits(db: Db, userId: string, plan: Plan, now: Date) {
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
   const { data: free, error } = await db.from("arrangement_usage").select("created_at")
-    .eq("user_id", userId).is("grant_id", null).gte("created_at", monthStart).limit(50);
+    .eq("user_id", userId).is("grant_id", null).gt("created_at", freeWindowStart(now).toISOString()).limit(50);
   if (error) throw new Error("Could not read your usage");
   const env = paymentEnvironment();
   let grants: CreditGrant[] = [];
