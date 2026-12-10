@@ -3,7 +3,11 @@ export type Plan = "free" | "pro" | "studio";
 export const PLAN_LIMITS: Record<Plan, number> = { free: 3, pro: 15, studio: 30 };
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-export type Usage = { plan: Plan; limit: number; used: number; left: number; resetsAt: string; unlimited?: boolean };
+export type Usage = {
+  plan: Plan; limit: number; used: number; left: number; resetsAt: string; unlimited?: boolean;
+  /** Paid arrangements still available (all unexpired grants), and when the oldest of them runs out. */
+  paidLeft?: number; paidExpiresAt?: string | null;
+};
 /** Stand-in number for accounts without limits (JSON has no Infinity). */
 export const UNLIMITED = 9999;
 
@@ -31,6 +35,45 @@ export function computeUsage(plan: Plan, times: Date[], now: Date): Usage {
     resets = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
   }
   return { plan, limit, used, left: Math.max(0, limit - used), resetsAt: new Date(resets).toISOString() };
+}
+
+/** Arrangements each successful payment adds; each payment's arrangements stay usable for 12 months. */
+export const PLAN_CREDITS: Record<"pro" | "studio", number> = { pro: 15, studio: 30 };
+export const FREE_MONTHLY = PLAN_LIMITS.free;
+export function grantExpiry(grantedAt: Date): Date {
+  const d = new Date(grantedAt.getTime());
+  d.setUTCFullYear(d.getUTCFullYear() + 1);
+  return d;
+}
+
+export type CreditGrant = { id: string; credits: number; expiresAt: Date; used: number };
+function monthStart(now: Date) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)); }
+function nextMonth(now: Date) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)); }
+
+/**
+ * Free arrangements (3 per calendar month) are used first; after that, paid arrangements from the grant
+ * that expires soonest. Unused paid arrangements carry over until their grant expires, whether or not the
+ * subscription is renewed. `freeTimes` = this account's arrangements that used no grant.
+ */
+export function creditUsage(plan: Plan, freeTimes: Date[], grants: CreditGrant[], now: Date): Usage & { grantToUse: string | null } {
+  const start = monthStart(now).getTime();
+  const freeUsed = Math.min(FREE_MONTHLY, freeTimes.filter((d) => d.getTime() >= start && d.getTime() <= now.getTime()).length);
+  const freeLeft = FREE_MONTHLY - freeUsed;
+  const live = grants.filter((g) => g.expiresAt.getTime() > now.getTime()).sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime());
+  const remaining = (g: CreditGrant) => Math.max(0, g.credits - g.used);
+  const paidLeft = live.reduce((n, g) => n + remaining(g), 0);
+  const paidTotal = live.reduce((n, g) => n + g.credits, 0);
+  const next = live.find((g) => remaining(g) > 0) ?? null;
+  return {
+    plan,
+    limit: FREE_MONTHLY + paidTotal,
+    used: freeUsed + (paidTotal - paidLeft),
+    left: freeLeft + paidLeft,
+    resetsAt: nextMonth(now).toISOString(),
+    paidLeft,
+    paidExpiresAt: next ? next.expiresAt.toISOString() : null,
+    grantToUse: freeLeft > 0 ? null : next?.id ?? null,
+  };
 }
 
 export const LIMIT_REACHED = "LIMIT_REACHED";

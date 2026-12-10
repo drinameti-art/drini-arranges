@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { computeUsage, meterArrangement, parseLimitError, type Usage } from "./plan-limits";
+import { computeUsage, creditUsage, grantExpiry, meterArrangement, parseLimitError, PLAN_CREDITS, type Usage } from "./plan-limits";
 
 const now = new Date("2026-11-27T13:00:00Z");
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000);
@@ -39,5 +39,41 @@ describe("metering", () => {
     expect(record).not.toHaveBeenCalled();
     await meterArrangement({ usage, record }, async () => ({ ok: true }));
     expect(record).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("paid arrangements that carry over", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const free = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)));
+  const grant = (id: string, credits: number, used: number, expires: string) => ({ id, credits, used, expiresAt: new Date(expires) });
+  it("uses the 3 free ones first, then the grant that expires soonest", () => {
+    const g = [grant("later", 15, 0, "2027-12-01T00:00:00Z"), grant("sooner", 15, 2, "2027-06-01T00:00:00Z")];
+    const a = creditUsage("pro", free(1), g, now);
+    expect(a.grantToUse).toBe(null);
+    expect(a.left).toBe(2 + 13 + 15);
+    const b = creditUsage("pro", free(3), g, now);
+    expect(b.grantToUse).toBe("sooner");
+    expect(b.left).toBe(28);
+  });
+  it("keeps unused paid arrangements after the plan has ended", () => {
+    const u = creditUsage("free", free(3), [grant("old", 15, 11, "2027-03-01T00:00:00Z")], now);
+    expect(u.left).toBe(4);
+    expect(u.grantToUse).toBe("old");
+    expect(u.paidExpiresAt).toBe("2027-03-01T00:00:00.000Z");
+  });
+  it("drops expired grants and moves on from used-up ones", () => {
+    const u = creditUsage("studio", free(3), [grant("expired", 30, 0, "2026-12-01T00:00:00Z"), grant("done", 15, 15, "2027-01-01T00:00:00Z"), grant("next", 30, 0, "2027-05-01T00:00:00Z")], now);
+    expect(u.grantToUse).toBe("next");
+    expect(u.left).toBe(30);
+    expect(u.limit).toBe(3 + 15 + 30);
+  });
+  it("runs out when free and paid are both used", () => {
+    const u = creditUsage("pro", free(3), [grant("g", 15, 15, "2027-05-01T00:00:00Z")], now);
+    expect(u.left).toBe(0);
+    expect(u.grantToUse).toBe(null);
+  });
+  it("gives each payment 12 months", () => {
+    expect(grantExpiry(new Date("2026-12-10T08:53:16Z")).toISOString()).toBe("2027-12-10T08:53:16.000Z");
+    expect(PLAN_CREDITS).toEqual({ pro: 15, studio: 30 });
   });
 });

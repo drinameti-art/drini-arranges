@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { accessFor, creemBase, eventTime, modeMatches, planForProduct, planProducts, refId, type CreemEnvironment, type CreemEvent, type CreemPlan } from "./creem-rules";
+import { grantExpiry, PLAN_CREDITS } from "./plan-limits";
 import type { Database } from "@/integrations/supabase/types";
 type Product = Database["public"]["Tables"]["shop_products"]["Row"];
 export type CreemConfig = { apiKey: string; environment: CreemEnvironment };
@@ -100,7 +101,49 @@ export async function applyPlanEvent(event: CreemEvent, environment: CreemEnviro
     status, next_billed_at: renewalDate(event),
   } });
   if (error) throw new Error("Could not apply subscription event");
+  // A successful payment adds its arrangements (15 Pro / 30 Studio), usable for 12 months.
+  const paidWith = paymentTransaction(event);
+  if (paidWith) await grantArrangements(userId, environment, paidWith, plan, eventTime(event.created_at));
   return String(data);
+}
+
+/** The Creem transaction that paid: the first payment (checkout) or a renewal (subscription.paid). */
+function paymentTransaction(event: CreemEvent): string | null {
+  const obj = event.object as Record<string, unknown>;
+  if (event.eventType === "checkout.completed") {
+    const order = obj["order"] as Record<string, unknown> | null | undefined;
+    const tx = order?.["transaction"];
+    return typeof tx === "string" ? tx : tx && typeof tx === "object" && typeof (tx as { id?: unknown }).id === "string" ? (tx as { id: string }).id : null;
+  }
+  if (event.eventType === "subscription.paid") {
+    const last = obj["last_transaction"] as { id?: unknown } | null | undefined;
+    if (last && typeof last.id === "string") return last.id;
+    return typeof obj["last_transaction_id"] === "string" ? (obj["last_transaction_id"] as string) : null;
+  }
+  return null;
+}
+
+/** One grant per paying transaction; a repeat delivery or the second event for the same payment adds nothing. */
+async function grantArrangements(userId: string, environment: CreemEnvironment, transactionId: string, plan: CreemPlan, paidAt: string) {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const granted = new Date(paidAt);
+  const { error } = await db.from("arrangement_credit_grants").upsert({
+    user_id: userId, environment, source_id: transactionId, plan, credits: PLAN_CREDITS[plan],
+    granted_at: granted.toISOString(), expires_at: grantExpiry(granted).toISOString(),
+  }, { onConflict: "environment,source_id", ignoreDuplicates: true });
+  if (error) throw new Error("Could not add arrangements");
+}
+
+/** A refunded payment's unused arrangements end now; ones already used stay counted. */
+export async function applyRefund(event: CreemEvent, environment: CreemEnvironment) {
+  if (!modeMatches(event.object.mode, environment)) return "ignored";
+  const tx = (event.object as Record<string, unknown>)["transaction"];
+  const transactionId = typeof tx === "string" ? tx : tx && typeof tx === "object" && typeof (tx as { id?: unknown }).id === "string" ? (tx as { id: string }).id : null;
+  if (!transactionId) return "ignored";
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const { error } = await db.from("arrangement_credit_grants").update({ expires_at: new Date().toISOString() }).eq("environment", environment).eq("source_id", transactionId);
+  if (error) throw new Error("Could not apply refund");
+  return "applied";
 }
 
 /** One Creem one-time product per shop sheet and price, created on first purchase and remembered. */

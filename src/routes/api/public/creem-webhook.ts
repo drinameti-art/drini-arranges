@@ -39,6 +39,8 @@ export const Route = createFileRoute("/api/public/creem-webhook")({
         if (event.eventType === "checkout.completed") {
           if (event.object.metadata?.["kind"] === "sheet") await server.applySheetCheckout(event, environment);
           else await server.applyPlanEvent(event, environment);
+        } else if (event.eventType === "refund.created") {
+          await server.applyRefund(event, environment);
         } else if (SUBSCRIPTION_EVENTS.some((type) => type === event.eventType)) {
           await server.applyPlanEvent(event, environment);
         }
