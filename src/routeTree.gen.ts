@@ -26,6 +26,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as ShopAdminRouteImport } from './routes/shop.admin'
+import { Route as ApiPublicCreemWebhookRouteImport } from './routes/api/public/creem-webhook'
 import { Route as ApiPublicPaddleWebhookRouteImport } from './routes/api/public/paddle-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -113,6 +114,11 @@ const ShopAdminRoute = ShopAdminRouteImport.update({
   path: '/shop/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCreemWebhookRoute = ApiPublicCreemWebhookRouteImport.update({
+  id: '/api/public/creem-webhook',
+  path: '/api/public/creem-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaddleWebhookRoute = ApiPublicPaddleWebhookRouteImport.update({
   id: '/api/public/paddle-webhook',
   path: '/api/public/paddle-webhook',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/admin': typeof ShopAdminRoute
   '/shop/': typeof ShopIndexRoute
+  '/api/public/creem-webhook': typeof ApiPublicCreemWebhookRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/admin': typeof ShopAdminRoute
   '/shop': typeof ShopIndexRoute
+  '/api/public/creem-webhook': typeof ApiPublicCreemWebhookRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRoutesById {
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/admin': typeof ShopAdminRoute
   '/shop/': typeof ShopIndexRoute
+  '/api/public/creem-webhook': typeof ApiPublicCreemWebhookRoute
   '/api/public/paddle-webhook': typeof ApiPublicPaddleWebhookRoute
 }
 export interface FileRouteTypes {
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/admin'
     | '/shop/'
+    | '/api/public/creem-webhook'
     | '/api/public/paddle-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/admin'
     | '/shop'
+    | '/api/public/creem-webhook'
     | '/api/public/paddle-webhook'
   id:
     | '__root__'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/admin'
     | '/shop/'
+    | '/api/public/creem-webhook'
     | '/api/public/paddle-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   ShopAdminRoute: typeof ShopAdminRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  ApiPublicCreemWebhookRoute: typeof ApiPublicCreemWebhookRoute
   ApiPublicPaddleWebhookRoute: typeof ApiPublicPaddleWebhookRoute
 }
 
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/creem-webhook': {
+      id: '/api/public/creem-webhook'
+      path: '/api/public/creem-webhook'
+      fullPath: '/api/public/creem-webhook'
+      preLoaderRoute: typeof ApiPublicCreemWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/paddle-webhook': {
       id: '/api/public/paddle-webhook'
       path: '/api/public/paddle-webhook'
@@ -413,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   ShopAdminRoute: ShopAdminRoute,
   ShopIndexRoute: ShopIndexRoute,
+  ApiPublicCreemWebhookRoute: ApiPublicCreemWebhookRoute,
   ApiPublicPaddleWebhookRoute: ApiPublicPaddleWebhookRoute,
 }
 export const routeTree = rootRouteImport
