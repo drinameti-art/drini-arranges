@@ -241,7 +241,7 @@ export function useDrini() {
         if (!src) { say(tr("msg.needUpload")); return; }
         setArranging(true);
         try {
-          const base = { ensemble: r.ensemble, level: r.level, key: r.key, style: r.style, description: (text + lyricsNote).slice(0, 4000), lang };
+          const base = { ensemble: r.ensemble, level: r.level, key: r.key, style: r.style, description: (text + lyricsNote).slice(0, 4000), rights: !!r.rights, lang };
           const res = src.kind === "abc"
             ? await arrangeFn({ data: { ...base, source: src.abc.slice(0, 30000) } })
             : await arrangeFileFn({ data: { ...base, data: src.data, mediaType: src.mediaType as "image/jpeg" | "application/pdf", fileName: src.fileName.slice(0, 200) } });
@@ -259,7 +259,7 @@ export function useDrini() {
       setArranging(true);
       try {
         const res = await arrangeFn({
-          data: { description: (description + lyricsNote).slice(0, 4000), ensemble: r.ensemble, level: r.level, key: r.key, style: r.style, lang },
+          data: { description: (description + lyricsNote).slice(0, 4000), ensemble: r.ensemble, level: r.level, key: r.key, style: r.style, rights: !!r.rights, lang },
         });
         await apply(res, { id: newId(), ensemble: r.ensemble, level: r.level }, true);
       } catch (err) {

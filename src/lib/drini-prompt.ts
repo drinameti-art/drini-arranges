@@ -13,6 +13,8 @@ export type PromptContext = {
   text?: string;
   /** The current score, for revisions (instruments, drums and style are read from it). */
   abc?: string;
+  /** The user confirmed they may arrange the requested piece. */
+  rights?: boolean;
 };
 
 type Section = { num: number; title: string; body: string };

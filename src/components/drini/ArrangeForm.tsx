@@ -23,6 +23,8 @@ export type ArrangeRequest = {
   upload: ScoreSource | null;
   /** Optional words to set under the melody (choir, songs). */
   lyrics?: string;
+  /** The user confirmed they may arrange this piece. */
+  rights?: boolean;
 };
 
 const selects = [
@@ -47,6 +49,7 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
     melody: null,
     upload: null,
     lyrics: "",
+    rights: false,
   });
   const [showLyrics, setShowLyrics] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -288,6 +291,11 @@ export function ArrangeForm({ loading, onArrange, initialMode = "text", preset =
           </PopoverContent>
         </Popover>
       </div>
+
+      <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm text-graphite">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#14171E]" checked={!!req.rights} onChange={(e) => setReq({ ...req, rights: e.target.checked })} />
+        <span><span className="font-medium text-ink">{t("form.rights")}</span> · {t("form.rightsHint")}</span>
+      </label>
 
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="meta">{t("form.output")}</p>

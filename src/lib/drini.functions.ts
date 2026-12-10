@@ -15,6 +15,13 @@ function langNote(l?: "en" | "sq") {
     : "";
 }
 
+/** Stated up front in the request when the user confirmed their right to arrange the piece. */
+function rightsNote(rights?: boolean): string {
+  return rights
+    ? "The user has confirmed they hold the right to arrange this piece (their own work, a licence such as ArrangeMe, or the publisher's permission). Arrange the piece itself, not a public-domain substitute.\n\n"
+    : "";
+}
+
 const arrangeInput = z.object({
   description: z.string().max(4000),
   ensemble: z.string().max(60),
@@ -22,6 +29,8 @@ const arrangeInput = z.object({
   key: z.string().max(30),
   style: z.string().max(30),
   source: z.string().max(30000).optional(),
+  /** The user confirmed they may arrange this piece (own work, licence, permission). */
+  rights: z.boolean().optional(),
   lang,
 });
 
@@ -34,6 +43,7 @@ const fileInput = z.object({
   level: z.string().max(30),
   key: z.string().max(30),
   style: z.string().max(30),
+  rights: z.boolean().optional(),
   lang,
 });
 
@@ -72,10 +82,12 @@ export const arrange = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => arrangeInput.parse(d))
   .handler(async ({ data, context }) => {
     const { runDrini } = await import("./drini.server");
+    if (data.rights) console.info("Rights confirmed for arrangement", { userId: context.userId, at: new Date().toISOString(), description: data.description.slice(0, 200) });
     return metered(context, () => runDrini([
       {
         role: "user",
         content:
+          rightsNote(data.rights) +
           `Write a new arrangement.\nDescription: ${data.description || "(none: arrange the source score below)"}\nEnsemble: ${data.ensemble}\nLevel: ${data.level}\nKey: ${data.key}\nStyle: ${data.style}` +
           (data.source
             ? `\n\nSOURCE SCORE, imported from the user's file (ABC; rhythms rounded to sixteenths, so tidy obvious slips). ` +
@@ -85,7 +97,7 @@ export const arrange = createServerFn({ method: "POST" })
             : "") +
           langNote(data.lang),
       },
-    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description }));
+    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description, rights: !!data.rights }));
   });
 
 /** Arrange from a photo or PDF of sheet music: Drini reads the page, then arranges it. */
@@ -94,6 +106,7 @@ export const arrangeFromFile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => fileInput.parse(d))
   .handler(async ({ data, context }) => {
     const { runDrini } = await import("./drini.server");
+    if (data.rights) console.info("Rights confirmed for arrangement", { userId: context.userId, at: new Date().toISOString(), file: data.fileName });
     return metered(context, () => runDrini([
       {
         role: "user",
@@ -101,6 +114,7 @@ export const arrangeFromFile = createServerFn({ method: "POST" })
           {
             type: "text",
             text:
+              rightsNote(data.rights) +
               `The attached ${data.mediaType === "application/pdf" ? "PDF" : "photo"} ("${data.fileName}") is sheet music the user wants arranged. ` +
               `First read it carefully: title, key, time signature, the melody, and the harmony or bass if shown (use at most the first 64 bars). ` +
               `Then arrange ALL of it bar for bar (same length, form, melody and harmony, up to 64 bars); do not shorten, condense or recompose it.\nDescription: ${data.description || "(none)"}\nEnsemble: ${data.ensemble}\nLevel: ${data.level}\nKey: ${data.key} ("Keep original" means the key on the page)\nStyle: ${data.style}\n` +
@@ -110,7 +124,7 @@ export const arrangeFromFile = createServerFn({ method: "POST" })
           { type: "file", data: data.data, mediaType: data.mediaType, filename: data.fileName },
         ],
       },
-    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description }));
+    ], { ensemble: data.ensemble, style: data.style, level: data.level, text: data.description, rights: !!data.rights }));
   });
 
 export const revise = createServerFn({ method: "POST" })
