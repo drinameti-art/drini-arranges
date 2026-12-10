@@ -14,26 +14,79 @@ export type Database = {
   }
   public: {
     Tables: {
+      arrangement_credit_grants: {
+        Row: {
+          credits: number
+          environment: string
+          expires_at: string
+          granted_at: string
+          id: string
+          plan: string
+          source_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credits: number
+          environment: string
+          expires_at: string
+          granted_at?: string
+          id?: string
+          plan: string
+          source_id: string
+          user_id: string
+        }
+        Update: {
+          credits?: number
+          environment?: string
+          expires_at?: string
+          granted_at?: string
+          id?: string
+          plan?: string
+          source_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arrangement_credit_grants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       arrangement_usage: {
         Row: {
           created_at: string
+          grant_id: string | null
           id: string
           score_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          grant_id?: string | null
           id?: string
           score_id?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          grant_id?: string | null
           id?: string
           score_id?: string | null
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "arrangement_usage_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "arrangement_credit_grants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "arrangement_usage_user_id_fkey"
             columns: ["user_id"]
@@ -52,6 +105,7 @@ export type Database = {
           price_id: string | null
           product_id: string | null
         }
+        ComputedFields: never
         Insert: {
           environment: string
           lease_token?: string | null
@@ -76,6 +130,7 @@ export type Database = {
           occurred_at: string
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           occurred_at: string
@@ -99,6 +154,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           environment: string
@@ -141,6 +197,7 @@ export type Database = {
           plan: string
           plan_renews_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -173,6 +230,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           arrangement_id: string
           created_at?: string
@@ -207,11 +265,12 @@ export type Database = {
           key: string
           level: string
           meter: string
-          notes: Json
+          notes: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           abc: string
           bars: number
@@ -221,7 +280,7 @@ export type Database = {
           key: string
           level: string
           meter: string
-          notes?: Json
+          notes?: NonNullable<Json>
           title: string
           updated_at?: string
           user_id?: string
@@ -235,7 +294,7 @@ export type Database = {
           key?: string
           level?: string
           meter?: string
-          notes?: Json
+          notes?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -262,6 +321,7 @@ export type Database = {
           transaction_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -310,6 +370,7 @@ export type Database = {
           price_id: string | null
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           environment: string
@@ -356,6 +417,7 @@ export type Database = {
           subtitle: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -408,6 +470,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -453,6 +516,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

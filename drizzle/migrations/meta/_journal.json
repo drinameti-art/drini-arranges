@@ -85,6 +85,13 @@
       "when": 1796056438248,
       "tag": "0011_add_unlimited_role",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796897923119,
+      "tag": "0012_add_arrangement_credit_grants",
+      "breakpoints": true
     }
   ]
 }
