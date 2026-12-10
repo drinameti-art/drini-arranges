@@ -223,15 +223,16 @@ function drawBox(root: HTMLElement, bar: number, cls: string, style: BoxStyle): 
   return { x: x1, y: y1 };
 }
 
-/** Marks a bar Drini left a note on: a faint ink box with a small label. */
+/**
+ * Marks a bar Drini left a note on: a faint ink box. The label is a hover tooltip, not printed text:
+ * text above the box landed in the gap between systems and covered the tempo mark and the staff above.
+ * The tips themselves are listed under the score.
+ */
 function drawHighlight(root: HTMLElement, bar: number, label: string) {
-  const at = drawBox(root, bar, "drini-hl", { fill: "#14171E", fillOpacity: 0.035, stroke: "#14171E", strokeOpacity: 0.25 });
-  const svg = root.querySelector("svg");
-  if (!at || !svg) return;
-  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  text.setAttribute("class", "drini-hl");
-  Object.entries({ x: at.x - 8, y: at.y - 16, fill: "#3A3F4B", "font-size": "11", "font-family": "'IBM Plex Mono', ui-monospace, monospace", "font-weight": "500" })
-    .forEach(([k, v]) => text.setAttribute(k, String(v)));
-  text.textContent = label;
-  svg.appendChild(text);
+  if (!drawBox(root, bar, "drini-hl", { fill: "#14171E", fillOpacity: 0.035, stroke: "#14171E", strokeOpacity: 0.25 })) return;
+  const rect = root.querySelector("svg")?.querySelector("rect.drini-hl");
+  if (!rect) return;
+  const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+  title.textContent = label;
+  rect.appendChild(title);
 }

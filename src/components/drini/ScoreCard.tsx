@@ -128,7 +128,7 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta,
     }
   };
 
-  const highlights = score.notes.map((n) => ({ bar: n.bar, label: t("score.note", { n: n.bar }) }));
+  const highlights = score.notes.map((n) => ({ bar: n.bar, label: `${t("score.note", { n: n.bar })}: ${n.text}` }));
 
   const failed = checks.filter((c) => !c.ok);
   const tipCount = score.notes.length;
