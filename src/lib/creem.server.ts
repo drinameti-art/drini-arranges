@@ -63,6 +63,17 @@ async function userForCustomer(customerId: string, environment: CreemEnvironment
 }
 
 const uuid = z.string().uuid();
+/** Subscription events carry the date on the object; a checkout carries it on its nested subscription. */
+function renewalDate(event: CreemEvent): string | null {
+  const own = event.object.current_period_end_date;
+  if (own) return own;
+  const sub = event.object.subscription;
+  if (sub && typeof sub === "object") {
+    const nested = (sub as Record<string, unknown>)["current_period_end_date"];
+    if (typeof nested === "string" && !Number.isNaN(Date.parse(nested))) return nested;
+  }
+  return null;
+}
 const customerIdOf = (event: CreemEvent) => (typeof event.object.customer === "string" ? event.object.customer : event.object.customer?.id ?? null);
 
 /** Subscription events (and plan checkouts) → the same idempotent billing function the database already has. */
@@ -86,7 +97,7 @@ export async function applyPlanEvent(event: CreemEvent, environment: CreemEnviro
     event_id: `creem_${event.id}`, occurred_at: eventTime(event.created_at), user_id: userId, environment,
     customer_id: customerId, subscription_id: subscriptionId,
     plan: isCheckout ? plan : accessFor(event.eventType, event.object.status, plan),
-    status, next_billed_at: event.object.current_period_end_date ?? null,
+    status, next_billed_at: renewalDate(event),
   } });
   if (error) throw new Error("Could not apply subscription event");
   return String(data);
