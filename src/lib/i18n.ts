@@ -1,6 +1,6 @@
 // English / Albanian interface text. Albanian uses Drin's music terminology:
 // dur/mol, diez/bemol, German note names (H = B natural, B = B flat), takt, trokitje, koronë.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type Lang = "en" | "sq";
 const KEY = "drini:lang";
@@ -657,7 +657,8 @@ export function useLang() {
     window.addEventListener(EVENT, sync);
     return () => window.removeEventListener(EVENT, sync);
   }, []);
-  const t = (key: Key, vars?: Record<string, string | number>) => fill(DICT[lang][key], vars);
+  // stable between renders (changes only with the language), so it is safe in effect dependencies
+  const t = useCallback((key: Key, vars?: Record<string, string | number>) => fill(DICT[lang][key], vars), [lang]);
   return { lang, t, setLang };
 }
 

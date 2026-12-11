@@ -22,6 +22,10 @@ export function SheetPreview({ url, title, pages = 1 }: { url: string; title: st
   const box = useRef<HTMLDivElement>(null);
   const { t } = useLang();
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  // the label is read through a ref: `t` is a new function on every render, and having it as an
+  // effect dependency restarted the render forever, so previews never left "Loading…"
+  const label = useRef("");
+  label.current = t("shop.preview", { title });
   useEffect(() => {
     let alive = true;
     let cleanup: (() => void) | undefined;
@@ -44,7 +48,7 @@ export function SheetPreview({ url, title, pages = 1 }: { url: string; title: st
         const canvas = window.document.createElement("canvas");
         canvas.className = "mx-auto block h-auto max-w-full";
         canvas.setAttribute("role", "img");
-        canvas.setAttribute("aria-label", t("shop.preview", { title }));
+        canvas.setAttribute("aria-label", label.current);
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Preview unavailable");
         canvas.width = viewport.width; canvas.height = viewport.height;
@@ -56,7 +60,7 @@ export function SheetPreview({ url, title, pages = 1 }: { url: string; title: st
     }
     void render().catch(() => { if (alive) setState("error"); });
     return () => { alive = false; cleanup?.(); };
-  }, [url, pages, title, t]);
+  }, [url, pages]);
   return <div className={`relative overflow-hidden rounded-xl border border-border bg-paper p-2 ${pages > 1 ? "min-h-64" : "flex aspect-[3/4] items-center justify-center"}`}>
     <div ref={box} className={`${pages > 1 ? "flex flex-col gap-3" : "flex max-h-full items-center justify-center [&>canvas]:max-h-full"} ${state === "ready" ? "" : "invisible"}`} />
     {state !== "ready" && <p className="absolute inset-0 flex items-center justify-center text-sm text-graphite">{t(state === "error" ? "shop.previewError" : "shop.loading")}</p>}
