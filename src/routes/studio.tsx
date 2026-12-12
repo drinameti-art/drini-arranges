@@ -42,6 +42,24 @@ function Studio() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/studio" });
   const drini = useDrini();
+
+  // Ctrl/Cmd+Z undoes the last change to the score, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes it (not while typing)
+  const keys = useRef({ undo: drini.undo, redo: drini.redo, canUndo: drini.canUndo, canRedo: drini.canRedo });
+  keys.current = { undo: drini.undo, redo: drini.redo, canUndo: drini.canUndo, canRedo: drini.canRedo };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const k = e.key.toLowerCase();
+      const redo = (k === "z" && e.shiftKey) || (k === "y" && !e.shiftKey);
+      const undo = k === "z" && !e.shiftKey;
+      if (undo && keys.current.canUndo) { e.preventDefault(); keys.current.undo(); }
+      else if (redo && keys.current.canRedo) { e.preventDefault(); keys.current.redo(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const library = useLibrary();
   const template = search.template ? findTemplate(search.template) : null;
   const { t, lang } = useLang();
@@ -103,7 +121,7 @@ function Studio() {
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
           <div className="space-y-2.5">
             <StepHead n={3} label={t("form.step3")} className="px-1" />
-            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} onUndo={drini.undo} onRedo={drini.redo} canUndo={drini.canUndo} canRedo={drini.canRedo} onChat={() => setChatOpen(true)} chatBusy={drini.busy} />}
+            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} onUndo={drini.undo} onRedo={drini.redo} canUndo={drini.canUndo} canRedo={drini.canRedo} versions={drini.drafts.map((d) => ({ n: d.n, label: d.label, at: d.at }))} onJump={drini.restore} onChat={() => setChatOpen(true)} chatBusy={drini.busy} />}
           </div>
           {!drini.arranging && <ShopStrip compact />}
         </div>

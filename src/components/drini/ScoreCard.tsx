@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, MessageSquare, Redo2, SlidersHorizontal, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Download, History, Pause, Play, Check, AlertTriangle, Lightbulb, MessageSquare, Redo2, SlidersHorizontal, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
@@ -27,6 +27,9 @@ type Props = {
   onRedo?: () => void;
   canUndo?: boolean;
   canRedo?: boolean;
+  /** Every version of this score, oldest first, and a way to jump to one. */
+  versions?: { n: number; label: string; at?: number | undefined }[];
+  onJump?: (n: number) => void;
   /** Phones: the bottom bar's Chat button opens Drini's chat. */
   onChat?: () => void;
   chatBusy?: boolean;
@@ -41,7 +44,17 @@ const steps = [
   { n: -12, label: "step.down12" },
 ] as const;
 
-export function ScoreCard({ score, checks, draft, refreshing, onTranspose, onUndo, onRedo, canUndo = false, canRedo = false, meta, onChat, chatBusy = false }: Props) {
+/** "just now", "5 min ago", "2 h ago", or a date. */
+function ago(at: number, lang: string): string {
+  const s = Math.max(0, (Date.now() - at) / 1000);
+  const sq = lang === "sq";
+  if (s < 60) return sq ? "tani" : "just now";
+  if (s < 3600) return sq ? `${Math.round(s / 60)} min më parë` : `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return sq ? `${Math.round(s / 3600)} orë më parë` : `${Math.round(s / 3600)} h ago`;
+  return new Date(at).toLocaleDateString(sq ? "sq" : "en", { day: "numeric", month: "short" });
+}
+
+export function ScoreCard({ score, checks, draft, refreshing, onTranspose, onUndo, onRedo, canUndo = false, canRedo = false, versions = [], onJump, meta, onChat, chatBusy = false }: Props) {
   const shopAccount = useShopAccount();
   const navigate = useNavigate();
   // admin only: turn this score into a shop product (PDF + listening preview), then finish on the admin page
@@ -236,6 +249,31 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, onUnd
             <div className="flex items-center">
               <button className="btn btn-quiet min-h-9 px-2.5" onClick={onUndo} disabled={!canUndo} title={t("score.undo")} aria-label={t("score.undo")}><Undo2 className="h-4 w-4" /><span className="hidden xl:inline">{t("score.undo")}</span></button>
               <button className="btn btn-quiet min-h-9 px-2.5" onClick={onRedo} disabled={!canRedo} title={t("score.redo")} aria-label={t("score.redo")}><Redo2 className="h-4 w-4" /></button>
+              {versions.length > 1 && onJump && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="btn btn-quiet min-h-9 px-2.5" disabled={refreshing} title={t("hist.title")} aria-label={t("hist.title")}><History className="h-4 w-4" /><span className="meta text-xs text-graphite">{versions.findIndex((v) => v.n === draft) + 1}/{versions.length}</span></button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="max-h-80 w-72 overflow-y-auto">
+                    <DropdownMenuLabel className="font-mono text-xs font-normal">{t("hist.title")} · {t("hist.hint")}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {[...versions].reverse().map((v, i) => {
+                      const on = v.n === draft;
+                      const num = versions.length - i;
+                      return (
+                        <DropdownMenuItem key={v.n} onSelect={() => { if (!on) onJump(v.n); }} className="flex items-start gap-2">
+                          <span className="meta w-6 shrink-0 pt-0.5 text-xs text-graphite">{num}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className={`block truncate text-sm ${on ? "font-semibold text-ink" : "text-ink"}`}>{v.label || t(num === 1 ? "hist.first" : "hist.change")}</span>
+                            {v.at ? <span className="meta block text-[11px] text-graphite">{ago(v.at, lang)}</span> : null}
+                          </span>
+                          {on && <Check className="mt-0.5 h-4 w-4 shrink-0" aria-label={t("chat.current")} />}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           )}
           {transposeMenu}

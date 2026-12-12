@@ -45,7 +45,8 @@ type Arrangement = Extract<DriniResult, { ok: true }>["arrangement"];
 export type Msg = { from: "user" | "drini"; text: string; key?: "chat.welcome"; link?: { to: "/pricing" | "/login"; label: string } };
 export type Score = Pick<Arrangement, "title" | "key" | "meter" | "bars" | "abc" | "notes"> & { example?: boolean };
 /** One version of the arrangement on screen, so the user can go back to an earlier draft. */
-export type Draft = { n: number; score: Score; checks: Check[]; label: string };
+/** `label` says what changed (a chat request, "Up a tone"…; empty for the first version); `at` is when. */
+export type Draft = { n: number; score: Score; checks: Check[]; label: string; at?: number };
 
 const initialScore: Score = {
   title: "Greensleeves — String quartet",
@@ -96,7 +97,7 @@ export function useDrini() {
   const [checks, setChecks] = useState<Check[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "drini", text: "", key: "chat.welcome" }]);
   const [draft, setDraft] = useState(1);
-  const [drafts, setDrafts] = useState<Draft[]>([{ n: 1, score: initialScore, checks: [], label: "" }]);
+  const [drafts, setDrafts] = useState<Draft[]>([{ n: 1, score: initialScore, checks: [], label: "", at: Date.now() }]);
   /** Record the score now on screen as a draft; a new arrangement starts the list again.
    *  Every earlier version stays in the list (restoring one never deletes the later ones). */
   const remember = (next: Score, nextChecks: Check[], label: string, fresh: boolean) => {
@@ -104,7 +105,7 @@ export function useDrini() {
       const base = fresh ? [] : list;
       const n = (base[base.length - 1]?.n ?? 0) + 1;
       setDraft(n);
-      return [...base, { n, score: next, checks: nextChecks, label }].slice(-MAX_VERSIONS);
+      return [...base, { n, score: next, checks: nextChecks, label, at: Date.now() }].slice(-MAX_VERSIONS);
     });
   };
   const [arranging, setArranging] = useState(false);
