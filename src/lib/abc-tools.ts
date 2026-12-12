@@ -21,9 +21,12 @@ export function keyName(abc: string): string | null {
 /** Transposes the whole score by a number of semitones and returns the new ABC. */
 export async function transposeAbc(abc: string, semitones: number): Promise<string> {
   const lib = await abcjs();
-  const [visual] = lib.renderAbc("*", abc);
-  const out: unknown = lib.strTranspose(abc, visual, semitones);
+  // strTranspose wants everything renderAbc returns (one entry per tune), not just the first tune:
+  // given only the first tune it silently returns the score unchanged
+  const visuals = lib.renderAbc("*", abc);
+  const out: unknown = lib.strTranspose(abc, visuals, semitones);
   if (typeof out !== "string" || !out.trim()) throw new Error("transpose failed");
+  if (semitones !== 0 && out === abc) throw new Error("transpose changed nothing");
   return out;
 }
 
