@@ -103,7 +103,7 @@ function Studio() {
           <ArrangeForm loading={drini.arranging} onArrange={(r) => void arrange(r)} initialMode={search.tab === "audio" || template?.request.mode === "audio" ? "audio" : "text"} preset={preset} />
           <div className="space-y-2.5">
             <StepHead n={3} label={t("form.step3")} className="px-1" />
-            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} onChat={() => setChatOpen(true)} chatBusy={drini.busy} />}
+            {drini.arranging ? <DriniProgress /> : <ScoreCard score={drini.score} meta={drini.meta} checks={drini.checks} draft={drini.draft} refreshing={drini.busy} onTranspose={(n, label) => void drini.transpose(n, label)} onUndo={drini.undo} onRedo={drini.redo} canUndo={drini.canUndo} canRedo={drini.canRedo} onChat={() => setChatOpen(true)} chatBusy={drini.busy} />}
           </div>
           {!drini.arranging && <ShopStrip compact />}
         </div>

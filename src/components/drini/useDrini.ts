@@ -17,6 +17,28 @@ import { parseLimitError } from "@/lib/plan-limits";
 import { supabase } from "@/integrations/supabase/client";
 
 type DriniResult = Awaited<ReturnType<typeof arrangeFn>>;
+
+/** How many versions of one score are kept. */
+const MAX_VERSIONS = 50;
+const historyKey = (id: string) => `drini:history:${id}`;
+function loadHistory(id: string): { drafts: Draft[]; draft: number } | null {
+  try {
+    const raw = localStorage.getItem(historyKey(id));
+    if (!raw) return null;
+    const h = JSON.parse(raw) as { drafts?: Draft[]; draft?: number };
+    return Array.isArray(h.drafts) && h.drafts.length && typeof h.draft === "number" ? { drafts: h.drafts, draft: h.draft } : null;
+  } catch {
+    return null;
+  }
+}
+function saveHistory(id: string, drafts: Draft[], draft: number) {
+  try {
+    localStorage.setItem(historyKey(id), JSON.stringify({ drafts, draft }));
+  } catch {
+    // storage full: keep the newest half and try once more
+    try { localStorage.setItem(historyKey(id), JSON.stringify({ drafts: drafts.slice(-Math.ceil(drafts.length / 2)), draft })); } catch { /* history stays in memory */ }
+  }
+}
 type Arrangement = Extract<DriniResult, { ok: true }>["arrangement"];
 
 /** A chat message; `key` marks built-in messages that are shown in the current language. */
@@ -75,13 +97,14 @@ export function useDrini() {
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "drini", text: "", key: "chat.welcome" }]);
   const [draft, setDraft] = useState(1);
   const [drafts, setDrafts] = useState<Draft[]>([{ n: 1, score: initialScore, checks: [], label: "" }]);
-  /** Record the score now on screen as a draft; a new arrangement starts the list again. */
+  /** Record the score now on screen as a draft; a new arrangement starts the list again.
+   *  Every earlier version stays in the list (restoring one never deletes the later ones). */
   const remember = (next: Score, nextChecks: Check[], label: string, fresh: boolean) => {
     setDrafts((list) => {
       const base = fresh ? [] : list;
       const n = (base[base.length - 1]?.n ?? 0) + 1;
       setDraft(n);
-      return [...base, { n, score: next, checks: nextChecks, label }].slice(-12);
+      return [...base, { n, score: next, checks: nextChecks, label }].slice(-MAX_VERSIONS);
     });
   };
   const [arranging, setArranging] = useState(false);
@@ -295,6 +318,11 @@ export function useDrini() {
     [apply, score.abc],
   );
 
+  // each saved score keeps its versions on this device, so Undo still works after a reload or reopening it
+  useEffect(() => {
+    if (currentId) saveHistory(currentId, drafts, draft);
+  }, [currentId, drafts, draft]);
+
   /** Show a saved score again. */
   const open = useCallback(async (saved: SavedScore) => {
     current.current = { id: saved.id, ensemble: saved.ensemble, level: saved.level };
@@ -305,7 +333,14 @@ export function useDrini() {
     setScore(opened);
     const c = (await checkAbc(abc, saved.level).catch(() => null))?.checks ?? [];
     setChecks(c);
-    remember(opened, c, "", true);
+    const kept = loadHistory(saved.id);
+    const match = kept?.drafts.find((d) => d.n === kept.draft && beamAbc(d.score.abc) === abc);
+    if (kept && match) {
+      setDrafts(kept.drafts);
+      setDraft(kept.draft);
+    } else {
+      remember(opened, c, "", true);
+    }
     say(tr("msg.opened", { title: saved.title }));
   }, []);
 
@@ -340,6 +375,13 @@ export function useDrini() {
     say(tr("msg.restored", { n }));
   }, [drafts]);
 
+  /** Undo / redo step through the versions in order: the one before or after the version on screen. */
+  const at = drafts.findIndex((d) => d.n === draft);
+  const undo = useCallback(() => { const d = drafts[at - 1]; if (d) restore(d.n); }, [drafts, at, restore]);
+  const redo = useCallback(() => { const d = drafts[at + 1]; if (d) restore(d.n); }, [drafts, at, restore]);
+  const canUndo = at > 0 && !arranging && !revising;
+  const canRedo = at >= 0 && at < drafts.length - 1 && !arranging && !revising;
+
   /** Show a ready-made example (not saved, not counted), e.g. from the empty Recent list. */
   const preview = useCallback(async (abc: string) => {
     const fixed = beamAbc(abc);
@@ -356,7 +398,7 @@ export function useDrini() {
     remember(next, result.checks, "", true);
   }, []);
 
-  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, preview, left, meta: current.current ? { ensemble: current.current.ensemble, level: current.current.level } : undefined };
+  return { score, checks, msgs, draft, drafts, arranging, revising, busy: arranging || revising, currentId, arrange, revise, open, transpose, restore, undo, redo, canUndo, canRedo, preview, left, meta: current.current ? { ensemble: current.current.ensemble, level: current.current.level } : undefined };
 }
 
 // ---- demo helpers ----

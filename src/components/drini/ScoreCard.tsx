@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, MessageSquare, SlidersHorizontal, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Download, Pause, Play, Check, AlertTriangle, Lightbulb, MessageSquare, Redo2, SlidersHorizontal, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import type { Check as CheckItem } from "@/lib/abc-check";
@@ -22,6 +22,11 @@ type Props = {
   draft: number;
   refreshing: boolean;
   onTranspose: (semitones: number, label: string) => void;
+  /** Step back / forward through the versions of this score. */
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
   /** Phones: the bottom bar's Chat button opens Drini's chat. */
   onChat?: () => void;
   chatBusy?: boolean;
@@ -36,7 +41,7 @@ const steps = [
   { n: -12, label: "step.down12" },
 ] as const;
 
-export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta, onChat, chatBusy = false }: Props) {
+export function ScoreCard({ score, checks, draft, refreshing, onTranspose, onUndo, onRedo, canUndo = false, canRedo = false, meta, onChat, chatBusy = false }: Props) {
   const shopAccount = useShopAccount();
   const navigate = useNavigate();
   // admin only: turn this score into a shop product (PDF + listening preview), then finish on the admin page
@@ -227,6 +232,12 @@ export function ScoreCard({ score, checks, draft, refreshing, onTranspose, meta,
             </PopoverTrigger>
             <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2rem))] rounded-lg p-4">{practicePanel}</PopoverContent>
           </Popover>
+          {onUndo && (
+            <div className="flex items-center">
+              <button className="btn btn-quiet min-h-9 px-2.5" onClick={onUndo} disabled={!canUndo} title={t("score.undo")} aria-label={t("score.undo")}><Undo2 className="h-4 w-4" /><span className="hidden xl:inline">{t("score.undo")}</span></button>
+              <button className="btn btn-quiet min-h-9 px-2.5" onClick={onRedo} disabled={!canRedo} title={t("score.redo")} aria-label={t("score.redo")}><Redo2 className="h-4 w-4" /></button>
+            </div>
+          )}
           {transposeMenu}
           <div className="ml-auto flex items-center gap-1">
             <div className="hidden items-center rounded-md border border-border sm:flex">
