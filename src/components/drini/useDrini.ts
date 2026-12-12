@@ -7,7 +7,7 @@ import { keyName as abcKeyName, transposeAbc } from "@/lib/abc-tools";
 import { getLang, tr } from "@/lib/i18n";
 import { beamAbc } from "@/lib/abc-beam";
 import { toAbc, type ImportedNote } from "@/lib/score-import";
-import { sampleScoreAbc } from "./data";
+import { sampleScoreAbc, studioExampleAbc } from "./data";
 import type { ArrangeRequest } from "./ArrangeForm";
 import { loadEnsemble, loadMelody, type StoredMelody } from "./useMelodyRecorder";
 import { newId, saveScore, type SavedScore } from "./library";
@@ -26,12 +26,15 @@ export type Score = Pick<Arrangement, "title" | "key" | "meter" | "bars" | "abc"
 export type Draft = { n: number; score: Score; checks: Check[]; label: string };
 
 const initialScore: Score = {
-  title: "Folk melody — Piano 4 hands",
-  key: "G major",
-  meter: "4/4",
-  bars: 8,
-  abc: sampleScoreAbc,
-  notes: [{ bar: 3, text: "wide leap in primo" }],
+  title: "Greensleeves — String quartet",
+  key: "A minor",
+  meter: "3/4",
+  bars: 16,
+  abc: beamAbc(studioExampleAbc),
+  notes: [
+    { bar: 7, text: "E major under the melody: the G♯ in violin 1 leads back to A" },
+    { bar: 10, text: "second phrase: a little louder (mf), same harmony" },
+  ],
   example: true,
 };
 
